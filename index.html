@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Quản lý tài chính">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Quản lý tài chính</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#151f30;--panel2:#202c40;--line:#304057;--text:#f3f6fb;--muted:#aab6c8;--green:#32c48d;--red:#ff6878;--blue:#66aaff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 14px calc(28px + env(safe-area-inset-bottom))}
+main{max-width:760px;margin:auto}.top{display:flex;align-items:center;gap:12px;padding:20px 2px}.logo{font-size:30px}.top h1{font-size:20px;margin:0}.sub{color:var(--muted);font-size:12px;margin-top:4px}
+section,.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:15px;margin:12px 0}
+h2{font-size:17px;margin:0 0 13px}.muted{color:var(--muted)}.small{font-size:12px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.metric{background:#222d40;border-radius:13px;padding:12px;min-width:0}.metric .v{font-size:21px;font-weight:750;margin-top:6px;overflow-wrap:anywhere}.income{color:var(--green)}.expense{color:var(--red)}
+button,select,input{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:11px;min-height:42px}
+button{cursor:pointer;font-weight:650}button.primary{background:#2468b5;border-color:#2468b5}button.danger{color:#ff8a96}button.ghost{background:transparent}button:active{opacity:.75}
+input,select{width:100%;min-width:0}label{display:block;font-size:12px;color:var(--muted);margin:8px 0 5px}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.row .fit{flex:0 0 auto}.between{display:flex;align-items:center;justify-content:space-between;gap:10px}
+details{border:1px solid var(--line);border-radius:12px;margin-top:10px;padding:11px}summary{font-weight:650;cursor:pointer}
+.pills{display:flex;gap:7px;flex-wrap:wrap}.pills button{flex:1}.active{border-color:var(--blue);background:#183454}
+.group{padding:12px;border:1px solid var(--line);border-radius:12px;text-align:left;background:var(--panel2)}
+.group.active{border:2px solid var(--blue)}.listitem{padding:11px 0;border-bottom:1px solid var(--line)}.listitem:last-child{border:0}
+.barwrap{height:190px;display:flex;align-items:end;gap:5px;padding:8px 0 0}.monthbar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:end;height:100%;gap:5px;min-width:0}.bars{height:150px;width:100%;display:flex;align-items:end;justify-content:center;gap:2px}.bar{width:42%;min-height:2px;border-radius:4px 4px 0 0}.bar.in{background:var(--green)}.bar.out{background:var(--red)}.monthbar span{font-size:10px;color:var(--muted)}
+.progress{height:8px;background:#303d52;border-radius:20px;overflow:hidden}.progress>i{display:block;height:100%;background:var(--blue)}
+.hidden{display:none!important}.actions{display:flex;gap:6px;justify-content:flex-end;margin-top:8px}.actions button{padding:7px 10px;min-height:34px;font-size:12px}
+.notice{font-size:12px;color:var(--muted);line-height:1.5}.total{font-size:20px;font-weight:750}
+@media(min-width:600px){.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+</head>
+<body><main>
+<header class="top"><div class="logo">💰</div><div><h1>QUẢN LÝ TÀI CHÍNH</h1><div class="sub">Thu nhập · Phân bổ · Chi phí · Báo cáo</div></div></header>
+
+<section><h2>Biểu đồ thu nhập và chi phí 12 tháng</h2><div id="chart" class="barwrap"></div><div class="pills small"><span>🟢 Thu nhập</span><span>🔴 Chi phí</span></div></section>
+
+<section>
+<div class="between"><h2>Nhập giao dịch</h2><span class="small">Tháng đang chọn</span></div>
+<div class="pills"><button id="typeExpense" class="active" onclick="setType('expense')">Chi phí</button><button id="typeIncome" onclick="setType('income')">Thu nhập</button></div>
+<div id="expenseGroupFields"><label>Nhóm chi phí</label><select id="entryGroup" onchange="syncCategories()"></select></div>
+<label>Danh mục</label><select id="entryCategory"></select>
+<label>Số tiền</label><input id="entryAmount" type="number" min="1" inputmode="decimal" placeholder="Nhập số tiền">
+<label>Ngày giao dịch</label><input id="entryDate" type="date">
+<button class="primary" style="width:100%;margin-top:12px" onclick="addTransaction()">Lưu giao dịch</button>
+</section>
+
+<section><h2>Thời gian quản lý</h2><div class="grid"><div><label>Tháng</label><select id="month" onchange="render()"></select></div><div><label>Năm</label><input id="year" inputmode="numeric" value="2026" onchange="render()"></div></div></section>
+
+<section><h2>1. Quản lý thu nhập</h2><div id="incomeMetrics" class="grid"></div>
+<details><summary>Quản lý danh mục thu nhập</summary><div class="row" style="margin-top:10px"><input id="newIncome" placeholder="Tên nguồn thu mới"><button class="fit" onclick="addIncomeCategory()">Thêm</button></div><div id="incomeCategories"></div></details></section>
+
+<section><h2>2. Phân bổ thu nhập</h2><div id="allocation"></div><details><summary>Thiết lập tỷ lệ phân bổ</summary><div id="allocationInputs" style="margin-top:10px"></div><div class="between" style="margin-top:12px"><b>Tổng tỷ lệ</b><b id="allocationTotal">100%</b></div></details></section>
+
+<section><h2>3. Quản lý chi phí 6 nhóm</h2><div id="groups" class="grid"></div><div class="card" style="margin:12px 0 0"><h2 id="selectedTitle">Sinh hoạt</h2><div class="grid"><div class="metric"><div class="small">Ngân sách phân bổ</div><div class="v" id="budget">0</div></div><div class="metric"><div class="small">Chi thực tế</div><div class="v expense" id="spent">0</div></div></div><label>Hạn mức chi phí riêng (tùy chọn)</label><input id="limit" type="number" inputmode="decimal" placeholder="Nhập hạn mức riêng" onchange="saveLimit()"><div id="categoryMetrics" class="grid" style="margin-top:10px"></div>
+<details><summary>Quản lý danh mục chi phí</summary><div class="row" style="margin-top:10px"><input id="newExpense" placeholder="Tên danh mục mới"><button class="fit" onclick="addExpenseCategory()">Thêm</button></div><div id="expenseCategories"></div></details></div></section>
+
+<section><h2>4. Lịch sử giao dịch</h2><div class="pills"><button class="active" data-filter="all" onclick="setFilter('all',this)">Tất cả</button><button data-filter="income" onclick="setFilter('income',this)">Thu nhập</button><button data-filter="expense" onclick="setFilter('expense',this)">Chi phí</button></div><div id="history"></div></section>
+
+<section><h2>5. Báo cáo tổng hợp</h2><label>Năm cần xem</label><input id="reportYear" value="2026" inputmode="numeric" onchange="render()"><div class="grid"><div class="metric"><div class="small">Tổng thu năm</div><div class="v income" id="annualIncome">0</div></div><div class="metric"><div class="small">Tổng chi năm</div><div class="v expense" id="annualExpense">0</div></div><div class="metric" style="grid-column:1/-1"><div class="small">Chênh lệch thu − chi năm</div><div class="v" id="annualBalance">0</div></div></div></section>
+<p class="notice">Dữ liệu được lưu trên trình duyệt của thiết bị này bằng bộ nhớ cục bộ. Hãy dùng nút Sao lưu để tải bản JSON dự phòng và Khôi phục để nạp lại dữ liệu khi đổi thiết bị hoặc trình duyệt.</p>
+<section><div class="row"><button onclick="backup()">Sao lưu dữ liệu</button><button onclick="document.getElementById('restoreFile').click()">Khôi phục dữ liệu</button></div><input id="restoreFile" type="file" accept="application/json" class="hidden" onchange="restore(event)"></section>
+</main>
+<script>
+const defaults={
+ groups:["Sinh hoạt","Giáo dục","Gia đình","Tình cảm","Sức khỏe","Đầu tư"],
+ cats:{"Sinh hoạt":["Ăn uống","Mua sắm","Lưu trú","Mạng wifi","Đi lại","Khác"],"Giáo dục":["Học phí","Khác"],"Gia đình":["Hỗ trợ gia đình","Khác"],"Tình cảm":["Quà tặng","Khác"],"Sức khỏe":["Khám bệnh","Khác"],"Đầu tư":["Bitcoin","Khác"]},
+ incomes:["Lương","Thu nhập khác"],alloc:{"Sinh hoạt":25,"Giáo dục":25,"Gia đình":10,"Tình cảm":10,"Sức khỏe":5,"Đầu tư":25},
+ tx:[{id:1,type:"expense",group:"Sinh hoạt",category:"Lưu trú",amount:700,date:"2026-12-06"},{id:2,type:"expense",group:"Sinh hoạt",category:"Đi lại",amount:919,date:"2026-12-06"},{id:3,type:"expense",group:"Sinh hoạt",category:"Khác",amount:2639,date:"2026-12-06"},{id:4,type:"expense",group:"Sinh hoạt",category:"Khác",amount:2871,date:"2026-12-06"},{id:5,type:"expense",group:"Sinh hoạt",category:"Mạng wifi",amount:2198,date:"2026-12-06"}],limits:{}
+};
+let data;try{data=JSON.parse(localStorage.getItem("financeBoardV1"))||structuredClone(defaults)}catch(e){data=structuredClone(defaults)}
+let selected="Sinh hoạt",type="expense",filter="all",editingId=null;
+const $=id=>document.getElementById(id), money=n=>Number(n||0).toLocaleString("en-US"), monthKey=()=>`${$('year').value}-${String($('month').value).padStart(2,"0")}`;
+function persist(){localStorage.setItem("financeBoardV1",JSON.stringify(data))}
+function sum(list){return list.reduce((s,t)=>s+Number(t.amount),0)}
+function current(){return data.tx.filter(t=>t.date.startsWith(monthKey()))}
+function setType(t){type=t;$('typeExpense').classList.toggle('active',t==='expense');$('typeIncome').classList.toggle('active',t==='income');$('expenseGroupFields').classList.toggle('hidden',t==='income');syncCategories()}
+function syncCategories(){let cats=type==='income'?data.incomes:data.cats[$('entryGroup').value||selected];$('entryCategory').innerHTML=cats.map(c=>`<option>${esc(c)}</option>`).join('')}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function addTransaction(){let amount=Number($('entryAmount').value),date=$('entryDate').value,category=$('entryCategory').value,group=type==='income'?'Thu nhập':$('entryGroup').value;if(!amount||amount<=0||!date||!category)return alert('Vui lòng nhập danh mục, số tiền và ngày hợp lệ.');data.tx.push({id:Date.now(),type,group,category,amount,date});$('entryAmount').value='';persist();render()}
+function addIncomeCategory(){let v=$('newIncome').value.trim();if(v&&!data.incomes.includes(v)){data.incomes.push(v);$('newIncome').value='';persist();render()}}
+function addExpenseCategory(){let v=$('newExpense').value.trim();if(v&&!data.cats[selected].includes(v)){data.cats[selected].push(v);$('newExpense').value='';persist();render()}}
+function renameCategory(kind,old){let v=prompt('Nhập tên mới:',old);if(!v||!v.trim()||v.trim()===old)return;v=v.trim();let arr=kind==='income'?data.incomes:data.cats[selected];if(arr.includes(v))return alert('Tên này đã tồn tại.');let i=arr.indexOf(old);arr[i]=v;data.tx.forEach(t=>{if(t.category===old&&(kind==='income'?t.type==='income':t.type==='expense'&&t.group===selected))t.category=v});persist();render()}
+function deleteCategory(kind,name){let used=data.tx.some(t=>t.category===name&&(kind==='income'?t.type==='income':t.type==='expense'&&t.group===selected));if(used)return alert('Danh mục đã có giao dịch, không thể xóa.');if(!confirm('Xóa danh mục '+name+'?'))return;if(kind==='income')data.incomes=data.incomes.filter(x=>x!==name);else data.cats[selected]=data.cats[selected].filter(x=>x!==name);persist();render()}
+function editTx(id){editingId=id;renderHistory()}
+function cancelEdit(){editingId=null;renderHistory()}
+function saveEdit(id){
+ const t=data.tx.find(x=>x.id===id);if(!t)return;
+ const amount=Number($('editAmount').value),date=$('editDate').value,category=$('editCategory').value;
+ const group=t.type==='expense'?$('editGroup').value:'Thu nhập';
+ if(!Number.isFinite(amount)||amount<=0||!date||!category)return alert('Vui lòng kiểm tra số tiền, ngày và danh mục.');
+ if(t.type==='expense'&&(!data.groups.includes(group)||!data.cats[group].includes(category)))return alert('Nhóm hoặc danh mục không hợp lệ.');
+ if(t.type==='income'&&!data.incomes.includes(category))return alert('Nguồn thu không hợp lệ.');
+ t.amount=amount;t.date=date;t.category=category;t.group=group;
+ editingId=null;persist();render();
+}
+function deleteTx(id){if(confirm('Xóa giao dịch này?')){data.tx=data.tx.filter(t=>t.id!==id);persist();render()}}
+function setFilter(f,el){filter=f;document.querySelectorAll('[data-filter]').forEach(b=>b.classList.toggle('active',b===el));renderHistory()}
+function selectGroup(g){selected=g;render()}
+function saveLimit(){data.limits[monthKey()+'-'+selected]=Number($('limit').value)||0;persist();render()}
+function render(){let m=Number($('month').value),yr=$('year').value,rows=current(),income=sum(rows.filter(t=>t.type==='income')),expense=sum(rows.filter(t=>t.type==='expense')),groupRows=rows.filter(t=>t.type==='expense'&&t.group===selected),spent=sum(groupRows),budget=income*(Number(data.alloc[selected])||0)/100;
+$('entryGroup').innerHTML=data.groups.map(g=>`<option ${g===selected?'selected':''}>${esc(g)}</option>`).join('');syncCategories();
+$('incomeMetrics').innerHTML=data.incomes.map(c=>`<div class="metric"><div class="small">${esc(c)}</div><div class="v">${money(sum(rows.filter(t=>t.type==='income'&&t.category===c)))}</div></div>`).join('');
+$('incomeCategories').innerHTML=data.incomes.map(c=>`<div class="listitem between"><span>${esc(c)}</span><div class="actions"><button onclick="renameCategory('income','${esc(c)}')">Đổi tên</button><button class="danger" onclick="deleteCategory('income','${esc(c)}')">Xóa</button></div></div>`).join('');
+$('allocation').innerHTML=data.groups.map(g=>`<div class="between" style="margin:9px 0"><b>${esc(g)}</b><span>${Number(data.alloc[g])||0}% · ${money(income*(Number(data.alloc[g])||0)/100)}</span></div><div class="progress"><i style="width:${Math.max(0,Math.min(100,Number(data.alloc[g])||0))}%"></i></div>`).join('');
+$('allocationInputs').innerHTML=data.groups.map(g=>`<div class="row" style="margin:7px 0"><b>${esc(g)}</b><input type="number" min="0" max="100" value="${Number(data.alloc[g])||0}" onchange="data.alloc['${esc(g)}']=Number(this.value)||0;persist();render()" aria-label="Tỷ lệ ${esc(g)}"><span class="fit">%</span></div>`).join('');
+let pct=data.groups.reduce((s,g)=>s+(Number(data.alloc[g])||0),0);$('allocationTotal').textContent=pct+'%';$('allocationTotal').style.color=pct===100?'var(--green)':'var(--red)';
+$('groups').innerHTML=data.groups.map(g=>`<button class="group ${g===selected?'active':''}" onclick="selectGroup('${esc(g)}')">${esc(g)}</button>`).join('');
+$('selectedTitle').textContent=selected;$('budget').textContent=money(budget);$('spent').textContent=money(spent);
+let lk=monthKey()+'-'+selected;$('limit').value=data.limits[lk]||'';
+$('categoryMetrics').innerHTML=data.cats[selected].map(c=>`<div class="metric"><div class="small">${esc(c)}</div><div class="v">${money(sum(groupRows.filter(t=>t.category===c)))}</div></div>`).join('');
+$('expenseCategories').innerHTML=data.cats[selected].map(c=>`<div class="listitem between"><span>${esc(c)}</span><div class="actions"><button onclick="renameCategory('expense','${esc(c)}')">Đổi tên</button><button class="danger" onclick="deleteCategory('expense','${esc(c)}')">Xóa</button></div></div>`).join('');
+let annual=data.tx.filter(t=>t.date.startsWith($('reportYear').value)),ai=sum(annual.filter(t=>t.type==='income')),ae=sum(annual.filter(t=>t.type==='expense'));$('annualIncome').textContent=money(ai);$('annualExpense').textContent=money(ae);$('annualBalance').textContent=money(ai-ae);$('annualBalance').style.color=ai>=ae?'var(--green)':'var(--red)';
+renderChart();renderHistory();persist()}
+function renderChart(){let yr=$('year').value,months=Array.from({length:12},(_,i)=>{let k=yr+'-'+String(i+1).padStart(2,'0'),a=data.tx.filter(t=>t.date.startsWith(k));return {i:i+1,inc:sum(a.filter(t=>t.type==='income')),out:sum(a.filter(t=>t.type==='expense'))}}),max=Math.max(1,...months.flatMap(x=>[x.inc,x.out]));$('chart').innerHTML=months.map(x=>`<div class="monthbar"><div class="bars"><i class="bar in" style="height:${x.inc/max*100}%"></i><i class="bar out" style="height:${x.out/max*100}%"></i></div><span>${x.i}</span></div>`).join('')}
+function renderHistory(){
+ let rows=current().filter(t=>filter==='all'||t.type===filter).sort((a,b)=>b.date.localeCompare(a.date));
+ $('history').innerHTML=rows.length?rows.map(t=>{
+  const editor=t.id===editingId?`<div style="margin-top:10px">
+   <label>Số tiền</label><input id="editAmount" type="number" min="1" inputmode="decimal" value="${Number(t.amount)}">
+   <label>Ngày giao dịch</label><input id="editDate" type="date" value="${esc(t.date)}">
+   ${t.type==='expense'?`<label>Nhóm chi phí</label><select id="editGroup" onchange="syncEditCategories()">${data.groups.map(g=>`<option value="${esc(g)}" ${g===t.group?'selected':''}>${esc(g)}</option>`).join('')}</select>`:''}
+   <label>Danh mục</label><select id="editCategory">${(t.type==='income'?data.incomes:data.cats[t.group]||[]).map(c=>`<option value="${esc(c)}" ${c===t.category?'selected':''}>${esc(c)}</option>`).join('')}</select>
+   <div class="actions"><button class="ghost" onclick="cancelEdit()">Hủy</button><button class="primary" onclick="saveEdit(${t.id})">Lưu</button></div>
+  </div>`:'';
+  return `<div class="listitem"><div class="between"><div><b>${esc(t.category)}</b><div class="small">${esc(t.date)} · ${t.type==='income'?'Thu nhập':esc(t.group)}</div></div><b class="${t.type==='income'?'income':'expense'}">${t.type==='income'?'+':'−'}${money(t.amount)}</b></div><div class="actions"><button onclick="editTx(${t.id})">Sửa</button><button class="danger" onclick="deleteTx(${t.id})">Xóa</button></div>${editor}</div>`;
+ }).join(''):'<p class="muted">Chưa có giao dịch.</p>';
+}
+function syncEditCategories(){
+ const g=$('editGroup').value,old=$('editCategory').value,cats=data.cats[g]||[];
+ $('editCategory').innerHTML=cats.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');
+ if(cats.includes(old))$('editCategory').value=old;
+}
+function backup(){let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='sao-luu-tai-chinh.json';a.click();URL.revokeObjectURL(a.href)}
+function restore(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!d.tx||!d.cats||!d.groups)throw Error();data=d;persist();render();alert('Đã khôi phục dữ liệu.')}catch(err){alert('Tệp sao lưu không hợp lệ.')}};r.readAsText(f)}
+(function init(){for(let i=1;i<=12;i++)$('month').add(new Option('Tháng '+i,String(i)));$('month').value='12';$('entryDate').value=new Date().toISOString().slice(0,10);render()})();
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(err => console.warn('Không đăng ký được offline cache:', err));
+  });
+}
+</script></body></html>
