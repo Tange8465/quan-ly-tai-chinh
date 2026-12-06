@@ -13,7 +13,7 @@
 <style>
 :root{color-scheme:dark;--bg:#0b1220;--panel:#151f30;--panel2:#202c40;--line:#304057;--text:#f3f6fb;--muted:#aab6c8;--green:#32c48d;--red:#ff6878;--blue:#66aaff}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 14px calc(28px + env(safe-area-inset-bottom))}
-main{max-width:760px;margin:auto}.top{display:flex;align-items:center;gap:12px;padding:20px 2px}.logo{font-size:30px}.top h1{font-size:20px;margin:0}.currency-select{width:auto;min-width:86px;max-width:105px;margin-left:auto;padding:8px;font-size:13px}.sub{color:var(--muted);font-size:12px;margin-top:4px}
+main{max-width:760px;margin:auto}.top{display:flex;align-items:center;gap:12px;padding:20px 2px}.logo{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border:1px solid rgba(218,177,86,.42);border-radius:14px;background:linear-gradient(145deg,rgba(218,177,86,.16),rgba(218,177,86,.04));box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}.logo svg{width:36px;height:36px;display:block}.top h1{font-size:20px;margin:0}.brand-title{flex:1;text-align:center;min-width:0}.brand-title .sub{text-align:center}.legend-dot{display:inline-block;width:8px;height:8px;border-radius:50%;vertical-align:middle;margin-right:4px}.legend-income{background:var(--green)}.legend-expense{background:var(--red)}.currency-select{width:auto;min-width:86px;max-width:105px;margin-left:auto;padding:8px;font-size:13px}.sub{color:var(--muted);font-size:12px;margin-top:4px}
 section,.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:15px;margin:12px 0}
 h2{font-size:17px;margin:0 0 13px}.muted{color:var(--muted)}.small{font-size:12px;color:var(--muted)}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.metric{background:#222d40;border-radius:13px;padding:12px;min-width:0}.metric .v{font-size:21px;font-weight:750;margin-top:6px;overflow-wrap:anywhere}.income{color:var(--green)}.expense{color:var(--red)}
@@ -40,9 +40,9 @@ details{border:1px solid var(--line);border-radius:12px;margin-top:10px;padding:
 </style>
 </head>
 <body><main>
-<header class="top"><div class="logo">💰</div><div><h1>QUẢN LÝ TÀI CHÍNH</h1><div class="sub">Thu nhập · Phân bổ · Chi phí · Báo cáo</div></div><select id="currency" class="currency-select" aria-label="Chọn đơn vị tiền tệ" onchange="changeCurrency()"><option value="USD">USD</option><option value="TWD">TWD</option><option value="VND">VND</option></select></header>
+<header class="top"><div class="logo" aria-label="Logo chữ T"><svg viewBox="0 0 64 64" role="img" aria-hidden="true"><defs><linearGradient id="goldMark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6df9a"/><stop offset=".52" stop-color="#d8ad4e"/><stop offset="1" stop-color="#a87927"/></linearGradient></defs><path d="M13 15.5Q13 12 16.5 12h31Q51 12 51 15.5v5Q51 24 47.5 24H37v27.5Q37 55 33.5 55h-3Q27 55 27 51.5V24H16.5Q13 24 13 20.5z" fill="url(#goldMark)"/><path d="M18 17.5h28" stroke="#fff2c9" stroke-width="2" stroke-linecap="round" opacity=".65"/></svg></div><div class="brand-title"><h1>QUẢN LÝ TÀI CHÍNH</h1><div class="sub">Thu nhập · Phân bổ · Chi phí · Báo cáo</div></div><select id="currency" class="currency-select" aria-label="Chọn đơn vị tiền tệ" onchange="changeCurrency()"><option value="USD">USD</option><option value="TWD">TWD</option><option value="VND">VND</option></select></header>
 
-<section><div class="timebar"><h2>Tange</h2><select id="month" aria-label="Chọn tháng" onchange="render()"></select><input id="year" aria-label="Nhập năm" inputmode="numeric" value="2026" onchange="render()" placeholder="Năm"></div><div id="chart" class="barwrap"></div><div class="pills small"><span>🟢 Thu nhập</span><span>🔴 Chi phí</span></div></section>
+<section><div class="timebar"><h2>Tange</h2><select id="month" aria-label="Chọn tháng" onchange="render()"></select><input id="year" aria-label="Nhập năm" inputmode="numeric" value="2026" onchange="render()" placeholder="Năm"></div><div id="chart" class="barwrap"></div><div class="pills small"><span><i class="legend-dot legend-income"></i>Thu nhập</span><span><i class="legend-dot legend-expense"></i>Chi phí</span></div></section>
 
 <section>
 <div class="between"><h2>Nhập giao dịch</h2><span class="small">Tháng đang chọn</span></div>
@@ -76,21 +76,52 @@ details{border:1px solid var(--line);border-radius:12px;margin-top:10px;padding:
 
 <section><h2>5. Báo cáo tổng hợp</h2><div class="report-year"><label>Năm cần xem</label><input id="reportYear" value="2026" inputmode="numeric" onchange="render()"></div><div class="grid"><div class="metric"><div class="small">Tổng thu năm</div><div class="v income" id="annualIncome">0</div></div><div class="metric"><div class="small">Tổng chi năm</div><div class="v expense" id="annualExpense">0</div></div><div class="metric" style="grid-column:1/-1"><div class="small">Chênh lệch thu − chi năm</div><div class="v" id="annualBalance">0</div></div></div></section>
 <p class="notice">Dữ liệu được lưu trên trình duyệt của thiết bị này bằng bộ nhớ cục bộ. Hãy dùng nút Sao lưu để tải bản JSON dự phòng và Khôi phục để nạp lại dữ liệu khi đổi thiết bị hoặc trình duyệt.</p>
+
+<section>
+ <h2>6. Sao lưu qua Gmail</h2>
+ <label for="backupEmail">Gmail nhận bản sao lưu</label>
+ <input id="backupEmail" type="email" inputmode="email" autocomplete="email" placeholder="Nhập địa chỉ Gmail">
+ <label for="backupEndpoint">URL Google Apps Script</label>
+ <input id="backupEndpoint" type="url" inputmode="url" value="https://script.google.com/macros/s/AKfycbyw-kTxI8B5ANimoWnMpa4EskFNiCHAM0773CWHM3kYw9p7_uZiuZhDo3Q6wEB6r3V6kQ/exec" placeholder="Dán URL kết thúc bằng /exec">
+ <label for="backupToken">Mã bảo mật API_TOKEN</label>
+ <input id="backupToken" type="password" autocomplete="off" placeholder="Nhập đúng mã đã đặt trong Apps Script">
+ <button class="primary" style="width:100%;margin-top:10px" onclick="saveBackupConfig()">Lưu cấu hình sao lưu</button>
+ <button style="width:100%;margin-top:8px" onclick="syncBackupNow()">Đồng bộ dữ liệu ngay</button>
+ <p class="notice" id="backupEmailStatus">Sau khi lưu cấu hình, ứng dụng sẽ tự đồng bộ dữ liệu khi có thay đổi. Email hằng ngày lúc 23:00 sẽ được bật riêng trong Apps Script sau khi kiểm tra đồng bộ thành công.</p>
+</section>
 <section><div class="row"><button onclick="backup()">Sao lưu dữ liệu</button><button onclick="document.getElementById('restoreFile').click()">Khôi phục dữ liệu</button></div><input id="restoreFile" type="file" accept="application/json" class="hidden" onchange="restore(event)"></section>
 </main>
 <script>
-const defaults={
- groups:["Sinh hoạt","Giáo dục","Gia đình","Tình cảm","Sức khỏe","Đầu tư"],
- cats:{"Sinh hoạt":["Ăn uống","Mua sắm","Lưu trú","Mạng wifi","Đi lại","Khác"],"Giáo dục":["Học phí","Khác"],"Gia đình":["Hỗ trợ gia đình","Khác"],"Tình cảm":["Quà tặng","Khác"],"Sức khỏe":["Khám bệnh","Khác"],"Đầu tư":["Bitcoin","Khác"]},
- incomes:["Lương","Thu nhập khác"],alloc:{"Sinh hoạt":25,"Giáo dục":25,"Gia đình":10,"Tình cảm":10,"Sức khỏe":5,"Đầu tư":25},
- tx:[{id:1,type:"expense",group:"Sinh hoạt",category:"Lưu trú",amount:700,date:"2026-12-06"},{id:2,type:"expense",group:"Sinh hoạt",category:"Đi lại",amount:919,date:"2026-12-06"},{id:3,type:"expense",group:"Sinh hoạt",category:"Khác",amount:2639,date:"2026-12-06"},{id:4,type:"expense",group:"Sinh hoạt",category:"Khác",amount:2871,date:"2026-12-06"},{id:5,type:"expense",group:"Sinh hoạt",category:"Mạng wifi",amount:2198,date:"2026-12-06"}],limits:{}
-};
+const defaults={"groups":["Sinh hoạt","Giáo dục","Đầu tư","Gia đình","Tình cảm","Sức khoẻ"],"cats":{"Sinh hoạt":["Ăn uống","Mua sắm","Lưu trú","Đi lại","Wifi 5G","Khác"],"Giáo dục":["Học phí","Khác"],"Đầu tư":["Bitcoin","Khác"],"Gia đình":["Hỗ trợ","Khác"],"Tình cảm":["Quà tặng","Khác"],"Sức khoẻ":["Khám chữa bệnh","Khác"]},"incomes":["Lương","Thu nhập khác"],"alloc":{"Sinh hoạt":25,"Giáo dục":25,"Đầu tư":25,"Gia đình":10,"Tình cảm":10,"Sức khoẻ":5},"tx":[],"limits":{},"settings":{"currency":"TWD"}};
 let data;try{data=JSON.parse(localStorage.getItem("financeBoardV1"))||structuredClone(defaults)}catch(e){data=structuredClone(defaults)}
 if(!data.settings)data.settings={currency:"TWD"};
 if(!["USD","TWD","VND"].includes(data.settings.currency))data.settings.currency="TWD";
 let selected="Sinh hoạt",type="expense",filter="all",editingId=null;
 const $=id=>document.getElementById(id), money=n=>Number(n||0).toLocaleString("en-US")+" "+(data.settings?.currency||"TWD"), monthKey=()=>`${$('year').value}-${String($('month').value).padStart(2,"0")}`;
-function persist(){localStorage.setItem("financeBoardV1",JSON.stringify(data))}
+let backupSyncTimer=null;
+const BACKUP_CONFIG_KEY="financeBackupConfigV1";
+function getBackupConfig(){try{return JSON.parse(localStorage.getItem(BACKUP_CONFIG_KEY))||{}}catch(e){return {}}}
+function persist(){localStorage.setItem("financeBoardV1",JSON.stringify(data));scheduleBackupSync()}
+function scheduleBackupSync(){
+ clearTimeout(backupSyncTimer);
+ const cfg=getBackupConfig();
+ if(!cfg.url||!cfg.token||!data.settings?.backupEmail)return;
+ backupSyncTimer=setTimeout(syncBackupNow,1200);
+}
+async function syncBackupNow(){
+ const cfg=getBackupConfig(),email=(data.settings?.backupEmail||"").trim();
+ if(!email)return alert("Vui lòng nhập và lưu Gmail nhận sao lưu trước.");
+ if(!cfg.url||!cfg.token)return alert("Vui lòng nhập URL Apps Script và API_TOKEN, sau đó lưu cấu hình.");
+ if(!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(cfg.url))return alert("URL Apps Script chưa đúng định dạng. URL phải kết thúc bằng /exec.");
+ const payload={token:cfg.token,email:email,data:data};
+ $("backupEmailStatus").textContent="Đang gửi dữ liệu lên Google Drive...";
+ try{
+   await fetch(cfg.url,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)});
+   $("backupEmailStatus").textContent="Đã gửi yêu cầu đồng bộ lên Google. Do chế độ bảo mật trình duyệt, ứng dụng không đọc được phản hồi xác nhận; hãy kiểm tra file trên Google Drive trước khi bật lịch email.";
+ }catch(err){
+   $("backupEmailStatus").textContent="Không gửi được dữ liệu: "+String(err)+". Kiểm tra mạng và URL Apps Script.";
+ }
+}
 function changeCurrency(){data.settings.currency=$("currency").value;persist();render()}
 function sum(list){return list.reduce((s,t)=>s+Number(t.amount),0)}
 function current(){return data.tx.filter(t=>t.date.startsWith(monthKey()))}
@@ -189,9 +220,28 @@ function syncEditCategories(){
  $('editCategory').innerHTML=cats.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');
  if(cats.includes(old))$('editCategory').value=old;
 }
+function saveBackupConfig(){
+ const email=$('backupEmail').value.trim();
+ const url=$('backupEndpoint').value.trim();
+ const token=$('backupToken').value.trim();
+ if(!email||! /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email))return alert('Vui lòng nhập Gmail hợp lệ.');
+ if(!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(url))return alert('URL Apps Script phải có dạng https://script.google.com/macros/s/.../exec');
+ if(!token)return alert('Vui lòng nhập API_TOKEN đã đặt trong Apps Script.');
+ if(!data.settings)data.settings={currency:'TWD'};
+ data.settings.backupEmail=email;
+ localStorage.setItem(BACKUP_CONFIG_KEY,JSON.stringify({url:url,token:token}));
+ $('backupEmailStatus').textContent='Đã lưu cấu hình trên thiết bị này. Đang đồng bộ dữ liệu lần đầu...';
+ persist();
+ syncBackupNow();
+}
+function loadBackupConfig(){
+ const cfg=getBackupConfig();
+ $('backupEndpoint').value=cfg.url||'';
+ $('backupToken').value=cfg.token||'';
+}
 function backup(){let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='sao-luu-tai-chinh.json';a.click();URL.revokeObjectURL(a.href)}
 function restore(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!d.tx||!d.cats||!d.groups)throw Error();data=d;if(!data.settings)data.settings={currency:"TWD"};if(!["USD","TWD","VND"].includes(data.settings.currency))data.settings.currency="TWD";$("currency").value=data.settings.currency;persist();render();alert('Đã khôi phục dữ liệu.')}catch(err){alert('Tệp sao lưu không hợp lệ.')}};r.readAsText(f)}
-(function init(){for(let i=1;i<=12;i++)$('month').add(new Option('Tháng '+i,String(i)));$('month').value='12';$('entryDate').value=new Date().toISOString().slice(0,10);$('currency').value=data.settings.currency;render()})();
+(function init(){for(let i=1;i<=12;i++)$('month').add(new Option('Tháng '+i,String(i)));$('month').value='12';$('entryDate').value=new Date().toISOString().slice(0,10);$('currency').value=data.settings.currency;$('backupEmail').value=data.settings.backupEmail||'';loadBackupConfig();render()})();
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js').catch(err => console.warn('Không đăng ký được offline cache:', err));
