@@ -224,7 +224,7 @@ function saveBackupConfig(){
  const email=$('backupEmail').value.trim();
  const url=$('backupEndpoint').value.trim();
  const token=$('backupToken').value.trim();
- if(!email||! /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email))return alert('Vui lòng nhập Gmail hợp lệ.');
+ if(!email||! /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return alert('Vui lòng nhập Gmail hợp lệ.');
  if(!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(url))return alert('URL Apps Script phải có dạng https://script.google.com/macros/s/.../exec');
  if(!token)return alert('Vui lòng nhập API_TOKEN đã đặt trong Apps Script.');
  if(!data.settings)data.settings={currency:'TWD'};
