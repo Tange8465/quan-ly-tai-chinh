@@ -27,9 +27,13 @@ details{border:1px solid var(--line);border-radius:12px;margin-top:10px;padding:
 .pills{display:flex;gap:7px;flex-wrap:wrap}.pills button{flex:1}.active{border-color:var(--blue);background:#183454}
 .group{padding:12px;border:1px solid var(--line);border-radius:12px;text-align:left;background:var(--panel2)}
 .group.active{border:2px solid var(--blue)}.listitem{padding:11px 0;border-bottom:1px solid var(--line)}.listitem:last-child{border:0}
-.barwrap{height:190px;display:flex;align-items:end;gap:5px;padding:8px 0 0}.monthbar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:end;height:100%;gap:5px;min-width:0}.bars{height:150px;width:100%;display:flex;align-items:end;justify-content:center;gap:2px}.bar{width:42%;min-height:2px;border-radius:4px 4px 0 0}.bar.in{background:var(--green)}.bar.out{background:var(--red)}.monthbar span{font-size:10px;color:var(--muted)}
+.barwrap{height:190px;display:flex;align-items:end;gap:5px;padding:8px 0 0;margin-bottom:10px}.monthbar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:end;height:100%;gap:5px;min-width:0}.bars{height:150px;width:100%;display:flex;align-items:end;justify-content:center;gap:2px}.bar{width:42%;min-height:2px;border-radius:4px 4px 0 0}.bar.in{background:var(--green)}.bar.out{background:var(--red)}.monthbar span{font-size:10px;color:var(--muted)}
 .progress{height:8px;background:#303d52;border-radius:20px;overflow:hidden}.progress>i{display:block;height:100%;background:var(--blue)}
 .report-year{margin:10px 0 14px}
+.timebar{display:grid;grid-template-columns:auto minmax(105px,1fr) minmax(78px,.75fr);gap:8px;align-items:center;margin-bottom:12px}
+.timebar h2{margin:0;white-space:nowrap}
+.timebar select,.timebar input{padding:9px 8px;min-width:0}
+@media(max-width:380px){.timebar{grid-template-columns:auto minmax(92px,1fr) minmax(70px,.7fr);gap:6px}.timebar h2{font-size:15px}}
 .hidden{display:none!important}.actions{display:flex;gap:6px;justify-content:flex-end;margin-top:8px}.actions button{padding:7px 10px;min-height:34px;font-size:12px}
 .notice{font-size:12px;color:var(--muted);line-height:1.5}.total{font-size:20px;font-weight:750}
 @media(min-width:600px){.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -38,7 +42,7 @@ details{border:1px solid var(--line);border-radius:12px;margin-top:10px;padding:
 <body><main>
 <header class="top"><div class="logo">💰</div><div><h1>QUẢN LÝ TÀI CHÍNH</h1><div class="sub">Thu nhập · Phân bổ · Chi phí · Báo cáo</div></div></header>
 
-<section><h2>Biểu đồ thu nhập và chi phí 12 tháng</h2><div id="chart" class="barwrap"></div><div class="pills small"><span>🟢 Thu nhập</span><span>🔴 Chi phí</span></div></section>
+<section><div class="timebar"><h2>Tange</h2><select id="month" aria-label="Chọn tháng" onchange="render()"></select><input id="year" aria-label="Nhập năm" inputmode="numeric" value="2026" onchange="render()" placeholder="Năm"></div><div id="chart" class="barwrap"></div><div class="pills small"><span>🟢 Thu nhập</span><span>🔴 Chi phí</span></div></section>
 
 <section>
 <div class="between"><h2>Nhập giao dịch</h2><span class="small">Tháng đang chọn</span></div>
@@ -50,14 +54,22 @@ details{border:1px solid var(--line);border-radius:12px;margin-top:10px;padding:
 <button class="primary" style="width:100%;margin-top:12px" onclick="addTransaction()">Lưu giao dịch</button>
 </section>
 
-<section><h2>Thời gian quản lý</h2><div class="grid"><div><label>Tháng</label><select id="month" onchange="render()"></select></div><div><label>Năm</label><input id="year" inputmode="numeric" value="2026" onchange="render()"></div></div></section>
+
 
 <section><h2>1. Quản lý thu nhập</h2><div id="incomeMetrics" class="grid"></div>
 <details><summary>Quản lý danh mục thu nhập</summary><div class="row" style="margin-top:10px"><input id="newIncome" placeholder="Tên nguồn thu mới"><button class="fit" onclick="addIncomeCategory()">Thêm</button></div><div id="incomeCategories"></div></details></section>
 
-<section><h2>2. Phân bổ thu nhập</h2><div id="allocation"></div><details><summary>Thiết lập tỷ lệ phân bổ</summary><div id="allocationInputs" style="margin-top:10px"></div><div class="between" style="margin-top:12px"><b>Tổng tỷ lệ</b><b id="allocationTotal">100%</b></div></details></section>
+<section><h2>2. Phân bổ thu nhập</h2><div id="allocation"></div><details><summary>Thiết lập tỷ lệ và quản lý nhóm phân bổ</summary>
+<div id="allocationInputs" style="margin-top:10px"></div>
+<div class="between" style="margin-top:12px"><b>Tổng tỷ lệ</b><b id="allocationTotal">100%</b></div>
+<div style="border-top:1px solid var(--line);margin-top:14px;padding-top:12px">
+<b>Thêm nhóm phân bổ</b>
+<div class="row" style="margin-top:9px"><input id="newAllocationGroup" placeholder="Nhập tên nhóm mới"><button class="fit" type="button" onclick="addAllocationGroup()">Thêm</button></div>
+<div class="small" style="margin:7px 0">Có thể đổi tên hoặc xóa nhóm bên dưới. Nhóm có giao dịch sẽ không thể xóa.</div>
+<div id="allocationGroupManager"></div>
+</div></details></section>
 
-<section><h2>3. Quản lý chi phí 6 nhóm</h2><div id="groups" class="grid"></div><div class="card" style="margin:12px 0 0"><h2 id="selectedTitle">Sinh hoạt</h2><div class="grid"><div class="metric"><div class="small">Ngân sách phân bổ</div><div class="v" id="budget">0</div></div><div class="metric"><div class="small">Chi thực tế</div><div class="v expense" id="spent">0</div></div></div><label>Hạn mức chi phí riêng (tùy chọn)</label><input id="limit" type="number" inputmode="decimal" placeholder="Nhập hạn mức riêng" onchange="saveLimit()"><div id="categoryMetrics" class="grid" style="margin-top:10px"></div>
+<section><h2>3. Quản lý chi phí</h2><div id="groups" class="grid"></div><div class="card" style="margin:12px 0 0"><h2 id="selectedTitle">Sinh hoạt</h2><div class="grid"><div class="metric"><div class="small">Ngân sách phân bổ</div><div class="v" id="budget">0</div></div><div class="metric"><div class="small">Chi thực tế</div><div class="v expense" id="spent">0</div></div></div><label>Hạn mức chi phí riêng (tùy chọn)</label><input id="limit" type="number" inputmode="decimal" placeholder="Nhập hạn mức riêng" onchange="saveLimit()"><div id="categoryMetrics" class="grid" style="margin-top:10px"></div>
 <details><summary>Quản lý danh mục chi phí</summary><div class="row" style="margin-top:10px"><input id="newExpense" placeholder="Tên danh mục mới"><button class="fit" onclick="addExpenseCategory()">Thêm</button></div><div id="expenseCategories"></div></details></div></section>
 
 <section><h2>4. Lịch sử giao dịch</h2><div class="pills"><button class="active" data-filter="all" onclick="setFilter('all',this)">Tất cả</button><button data-filter="income" onclick="setFilter('income',this)">Thu nhập</button><button data-filter="expense" onclick="setFilter('expense',this)">Chi phí</button></div><div id="history"></div></section>
@@ -102,13 +114,51 @@ function saveEdit(id){
 function deleteTx(id){if(confirm('Xóa giao dịch này?')){data.tx=data.tx.filter(t=>t.id!==id);persist();render()}}
 function setFilter(f,el){filter=f;document.querySelectorAll('[data-filter]').forEach(b=>b.classList.toggle('active',b===el));renderHistory()}
 function selectGroup(g){selected=g;render()}
+function ensureAllocationData(){
+ if(!Array.isArray(data.groups))data.groups=[];
+ if(!data.cats||typeof data.cats!=="object")data.cats={};
+ if(!data.alloc||typeof data.alloc!=="object")data.alloc={};
+ if(!data.limits||typeof data.limits!=="object")data.limits={};
+ data.groups.forEach(g=>{if(!Array.isArray(data.cats[g]))data.cats[g]=["Khác"];if(!Number.isFinite(Number(data.alloc[g])))data.alloc[g]=0;});
+ if(!data.groups.length){data.groups=["Sinh hoạt"];data.cats["Sinh hoạt"]=["Khác"];data.alloc["Sinh hoạt"]=100;selected="Sinh hoạt";}
+ if(!data.groups.includes(selected))selected=data.groups[0];
+}
+function addAllocationGroup(){
+ const input=$("newAllocationGroup"),name=(input.value||"").trim();
+ if(!name)return alert("Vui lòng nhập tên nhóm.");
+ if(data.groups.some(g=>g.toLocaleLowerCase()===name.toLocaleLowerCase()))return alert("Tên nhóm đã tồn tại.");
+ data.groups.push(name);data.cats[name]=["Khác"];data.alloc[name]=0;input.value="";persist();render();
+}
+function renameAllocationGroup(index){
+ const old=data.groups[index];if(!old)return;
+ const answer=prompt("Nhập tên mới cho nhóm:",old);if(answer===null)return;
+ const name=answer.trim();if(!name)return alert("Tên nhóm không được để trống.");
+ if(name===old)return;
+ if(data.groups.some((g,i)=>i!==index&&g.toLocaleLowerCase()===name.toLocaleLowerCase()))return alert("Tên nhóm đã tồn tại.");
+ data.groups[index]=name;data.cats[name]=data.cats[old]||["Khác"];delete data.cats[old];
+ data.alloc[name]=Number(data.alloc[old])||0;delete data.alloc[old];
+ data.tx.forEach(t=>{if(t.type==="expense"&&t.group===old)t.group=name;});
+ Object.keys(data.limits).forEach(k=>{if(k.endsWith("-"+old)){const nk=k.slice(0,-old.length)+name;data.limits[nk]=data.limits[k];delete data.limits[k];}});
+ if(selected===old)selected=name;
+ persist();render();
+}
+function deleteAllocationGroup(index){
+ const name=data.groups[index];if(!name)return;
+ if(data.groups.length<=1)return alert("Phải giữ lại ít nhất một nhóm phân bổ.");
+ if(data.tx.some(t=>t.type==="expense"&&t.group===name))return alert("Nhóm này đã có giao dịch chi phí. Hãy chuyển hoặc xóa các giao dịch thuộc nhóm trước khi xóa.");
+ if(!confirm('Xóa nhóm phân bổ "'+name+'"?'))return;
+ data.groups.splice(index,1);delete data.cats[name];delete data.alloc[name];
+ Object.keys(data.limits).forEach(k=>{if(k.endsWith("-"+name))delete data.limits[k];});
+ if(selected===name)selected=data.groups[0];persist();render();
+}
 function saveLimit(){data.limits[monthKey()+'-'+selected]=Number($('limit').value)||0;persist();render()}
-function render(){let m=Number($('month').value),yr=$('year').value,rows=current(),income=sum(rows.filter(t=>t.type==='income')),expense=sum(rows.filter(t=>t.type==='expense')),groupRows=rows.filter(t=>t.type==='expense'&&t.group===selected),spent=sum(groupRows),budget=income*(Number(data.alloc[selected])||0)/100;
+function render(){ensureAllocationData();let m=Number($('month').value),yr=$('year').value,rows=current(),income=sum(rows.filter(t=>t.type==='income')),expense=sum(rows.filter(t=>t.type==='expense')),groupRows=rows.filter(t=>t.type==='expense'&&t.group===selected),spent=sum(groupRows),budget=income*(Number(data.alloc[selected])||0)/100;
 $('entryGroup').innerHTML=data.groups.map(g=>`<option ${g===selected?'selected':''}>${esc(g)}</option>`).join('');syncCategories();
 $('incomeMetrics').innerHTML=data.incomes.map(c=>`<div class="metric"><div class="small">${esc(c)}</div><div class="v">${money(sum(rows.filter(t=>t.type==='income'&&t.category===c)))}</div></div>`).join('');
 $('incomeCategories').innerHTML=data.incomes.map(c=>`<div class="listitem between"><span>${esc(c)}</span><div class="actions"><button onclick="renameCategory('income','${esc(c)}')">Đổi tên</button><button class="danger" onclick="deleteCategory('income','${esc(c)}')">Xóa</button></div></div>`).join('');
 $('allocation').innerHTML=data.groups.map(g=>`<div class="between" style="margin:9px 0"><b>${esc(g)}</b><span>${Number(data.alloc[g])||0}% · ${money(income*(Number(data.alloc[g])||0)/100)}</span></div><div class="progress"><i style="width:${Math.max(0,Math.min(100,Number(data.alloc[g])||0))}%"></i></div>`).join('');
-$('allocationInputs').innerHTML=data.groups.map(g=>`<div class="row" style="margin:7px 0"><b>${esc(g)}</b><input type="number" min="0" max="100" value="${Number(data.alloc[g])||0}" onchange="data.alloc['${esc(g)}']=Number(this.value)||0;persist();render()" aria-label="Tỷ lệ ${esc(g)}"><span class="fit">%</span></div>`).join('');
+$('allocationInputs').innerHTML=data.groups.map((g,i)=>`<div class="row" style="margin:7px 0"><b>${esc(g)}</b><input type="number" min="0" max="100" value="${Number(data.alloc[g])||0}" onchange="data.alloc[data.groups[${i}]]=Math.max(0,Math.min(100,Number(this.value)||0));persist();render()" aria-label="Tỷ lệ ${esc(g)}"><span class="fit">%</span></div>`).join('');
+$('allocationGroupManager').innerHTML=data.groups.map((g,i)=>`<div class="listitem between"><span>${esc(g)}</span><div class="actions"><button type="button" onclick="renameAllocationGroup(${i})">Đổi tên</button><button type="button" class="danger" onclick="deleteAllocationGroup(${i})">Xóa</button></div></div>`).join('');
 let pct=data.groups.reduce((s,g)=>s+(Number(data.alloc[g])||0),0);$('allocationTotal').textContent=pct+'%';$('allocationTotal').style.color=pct===100?'var(--green)':'var(--red)';
 $('groups').innerHTML=data.groups.map(g=>`<button class="group ${g===selected?'active':''}" onclick="selectGroup('${esc(g)}')">${esc(g)}</button>`).join('');
 $('selectedTitle').textContent=selected;$('budget').textContent=money(budget);$('spent').textContent=money(spent);
