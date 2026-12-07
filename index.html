@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#111827">
+<meta name="theme-color" content="#171717">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Quản lý tài chính">
@@ -11,38 +11,38 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>Quản lý tài chính</title>
 <style>
-:root{color-scheme:dark;--bg:#0b1220;--panel:#151f30;--panel2:#202c40;--line:#304057;--text:#f3f6fb;--muted:#aab6c8;--green:#32c48d;--red:#ff6878;--blue:#66aaff}
+:root{color-scheme:dark;--bg:#111111;--panel:#1c1c1e;--panel2:#29292c;--line:#3a3a3d;--text:#f5f3ee;--muted:#aaa8a2;--green:#32c48d;--red:#ff6878;--blue:#d6b56d}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 14px calc(28px + env(safe-area-inset-bottom))}
-main{max-width:760px;margin:auto}.top{display:flex;align-items:center;gap:12px;padding:20px 2px}.logo{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border:1px solid rgba(218,177,86,.42);border-radius:14px;background:linear-gradient(145deg,rgba(218,177,86,.16),rgba(218,177,86,.04));box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}.logo svg{width:36px;height:36px;display:block}.top h1{font-size:20px;margin:0}.brand-title{flex:1;text-align:center;min-width:0}.brand-title .sub{text-align:center}.legend-dot{display:inline-block;width:8px;height:8px;border-radius:50%;vertical-align:middle;margin-right:4px}.legend-income{background:var(--green)}.legend-expense{background:var(--red)}.currency-select{width:auto;min-width:86px;max-width:105px;margin-left:auto;padding:8px;font-size:13px}.sub{color:var(--muted);font-size:12px;margin-top:4px}
+main{max-width:760px;margin:auto}.top{display:flex;align-items:center;justify-content:center;padding:42px 2px 6px}.top h1{font-size:20px;margin:0}.brand-title{width:100%;flex:1;text-align:center;min-width:0}.brand-title .sub{text-align:center}.legend-dot{display:inline-block;width:8px;height:8px;border-radius:50%;vertical-align:middle;margin-right:4px}.legend-income{background:var(--green)}.legend-expense{background:var(--red)}.currency-select{width:100%;min-width:0;max-width:none;margin:0;padding:9px 8px;font-size:13px}.sub{color:var(--muted);font-size:12px;margin-top:4px}
 section,.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:15px;margin:12px 0}
 h2{font-size:17px;margin:0 0 13px}.muted{color:var(--muted)}.small{font-size:12px;color:var(--muted)}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.metric{background:#222d40;border-radius:13px;padding:12px;min-width:0}.metric .v{font-size:21px;font-weight:750;margin-top:6px;overflow-wrap:anywhere}.income{color:var(--green)}.expense{color:var(--red)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.metric{background:#262629;border-radius:13px;padding:12px;min-width:0}.metric .v{font-size:21px;font-weight:750;margin-top:6px;overflow-wrap:anywhere}.income{color:var(--green)}.expense{color:var(--red)}
 button,select,input{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:11px;min-height:42px}
-button{cursor:pointer;font-weight:650}button.primary{background:#2468b5;border-color:#2468b5}button.danger{color:#ff8a96}button.ghost{background:transparent}button:active{opacity:.75}
+button{cursor:pointer;font-weight:650}button.primary{background:#b18a45;border-color:#b18a45;color:#171717}button.danger{color:#ff8a96}button.ghost{background:transparent}button:active{opacity:.75}
 input,select{width:100%;min-width:0}
 input[type="date"]{display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box;-webkit-appearance:none;appearance:none}
 label{display:block;font-size:12px;color:var(--muted);margin:8px 0 5px}
 .row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.row .fit{flex:0 0 auto}.between{display:flex;align-items:center;justify-content:space-between;gap:10px}
 details{border:1px solid var(--line);border-radius:12px;margin-top:10px;padding:11px}summary{font-weight:650;cursor:pointer}
-.pills{display:flex;gap:7px;flex-wrap:wrap}.pills button{flex:1}.active{border-color:var(--blue);background:#183454}
+.pills{display:flex;gap:7px;flex-wrap:wrap}.pills button{flex:1}.active{border-color:var(--blue);background:#3a3020}
 .group{padding:12px;border:1px solid var(--line);border-radius:12px;text-align:left;background:var(--panel2)}
 .group.active{border:2px solid var(--blue)}.listitem{padding:11px 0;border-bottom:1px solid var(--line)}.listitem:last-child{border:0}
 .barwrap{height:190px;display:flex;align-items:end;gap:5px;padding:8px 0 0;margin-bottom:10px}.monthbar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:end;height:100%;gap:5px;min-width:0}.bars{height:150px;width:100%;display:flex;align-items:end;justify-content:center;gap:2px}.bar{width:42%;min-height:2px;border-radius:4px 4px 0 0}.bar.in{background:var(--green)}.bar.out{background:var(--red)}.monthbar span{font-size:10px;color:var(--muted)}
-.progress{height:8px;background:#303d52;border-radius:20px;overflow:hidden}.progress>i{display:block;height:100%;background:var(--blue)}
+.progress{height:8px;background:#3a3a3d;border-radius:20px;overflow:hidden}.progress>i{display:block;height:100%;background:var(--blue)}
 .report-year{margin:10px 0 14px}
-.timebar{display:grid;grid-template-columns:auto minmax(105px,1fr) minmax(78px,.75fr);gap:8px;align-items:center;margin-bottom:12px}
-.timebar h2{margin:0;white-space:nowrap}
+.timebar{display:grid;grid-template-columns:minmax(78px,.72fr) minmax(105px,1fr) minmax(78px,.75fr);gap:8px;align-items:center;margin-bottom:12px}
 .timebar select,.timebar input{padding:9px 8px;min-width:0}
-@media(max-width:380px){.timebar{grid-template-columns:auto minmax(92px,1fr) minmax(70px,.7fr);gap:6px}.timebar h2{font-size:15px}}
 .hidden{display:none!important}.actions{display:flex;gap:6px;justify-content:flex-end;margin-top:8px}.actions button{padding:7px 10px;min-height:34px;font-size:12px}
 .notice{font-size:12px;color:var(--muted);line-height:1.5}.total{font-size:20px;font-weight:750}
 @media(min-width:600px){.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+.metric .v.positive{color:var(--green)}.metric .v.negative{color:var(--red)}.btc-trade{padding:10px 0;border-bottom:1px solid var(--line)}.btc-trade:last-child{border-bottom:0}.btc-trade .actions{margin-top:6px}.fx-row{display:grid;grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr);gap:8px;align-items:stretch}.fx-side{display:flex;flex-direction:column;gap:8px;min-width:0}.fx-equals{display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;min-width:34px}.history-detail{margin-top:0}.history-detail summary{padding:2px 0}.history-detail .pills{margin-top:10px}
 </style>
 </head>
 <body><main>
-<header class="top"><div class="logo" aria-label="Logo chữ T"><svg viewBox="0 0 64 64" role="img" aria-hidden="true"><defs><linearGradient id="goldMark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6df9a"/><stop offset=".52" stop-color="#d8ad4e"/><stop offset="1" stop-color="#a87927"/></linearGradient></defs><path d="M13 15.5Q13 12 16.5 12h31Q51 12 51 15.5v5Q51 24 47.5 24H37v27.5Q37 55 33.5 55h-3Q27 55 27 51.5V24H16.5Q13 24 13 20.5z" fill="url(#goldMark)"/><path d="M18 17.5h28" stroke="#fff2c9" stroke-width="2" stroke-linecap="round" opacity=".65"/></svg></div><div class="brand-title"><h1>QUẢN LÝ TÀI CHÍNH</h1><div class="sub">Thu nhập · Phân bổ · Chi phí · Báo cáo</div></div><select id="currency" class="currency-select" aria-label="Chọn đơn vị tiền tệ" onchange="changeCurrency()"><option value="USD">USD</option><option value="TWD">TWD</option><option value="VND">VND</option></select></header>
+<header class="top"><div class="brand-title"><h1>QUẢN LÝ TÀI CHÍNH</h1><div class="sub">Thu nhập · Phân bổ · Chi phí · Báo cáo</div></div></header>
 
-<section><div class="timebar"><h2>Tange</h2><select id="month" aria-label="Chọn tháng" onchange="render()"></select><input id="year" aria-label="Nhập năm" inputmode="numeric" value="2026" onchange="render()" placeholder="Năm"></div><div id="chart" class="barwrap"></div><div class="pills small"><span><i class="legend-dot legend-income"></i>Thu nhập</span><span><i class="legend-dot legend-expense"></i>Chi phí</span></div></section>
+<section><div class="timebar"><select id="currency" class="currency-select" aria-label="Chọn đơn vị tiền tệ" onchange="changeCurrency()"><option value="USD">USD</option><option value="TWD">TWD</option><option value="VND">VND</option></select><select id="month" aria-label="Chọn tháng" onchange="render()"></select><input id="year" aria-label="Nhập năm" inputmode="numeric" value="2026" onchange="render()" placeholder="Năm"></div><div id="chart" class="barwrap"></div><div class="pills small"><span><i class="legend-dot legend-income"></i>Thu nhập</span><span><i class="legend-dot legend-expense"></i>Chi phí</span></div></section>
 
 <section>
 <div class="between"><h2>Nhập giao dịch</h2><span class="small">Tháng đang chọn</span></div>
@@ -72,13 +72,42 @@ details{border:1px solid var(--line);border-radius:12px;margin-top:10px;padding:
 <section><h2>3. Quản lý chi phí</h2><div id="groups" class="grid"></div><div class="card" style="margin:12px 0 0"><h2 id="selectedTitle">Sinh hoạt</h2><div class="grid"><div class="metric"><div class="small">Ngân sách phân bổ</div><div class="v" id="budget">0</div></div><div class="metric"><div class="small">Chi thực tế</div><div class="v expense" id="spent">0</div></div><div class="metric" style="grid-column:1/-1"><div class="small">Còn lại</div><div class="v" id="remaining">0</div></div></div><label>Hạn mức chi phí riêng (tùy chọn)</label><input id="limit" type="number" inputmode="decimal" placeholder="Nhập hạn mức riêng" onchange="saveLimit()"><div id="categoryMetrics" class="grid" style="margin-top:10px"></div>
 <details><summary>Quản lý danh mục chi phí</summary><div class="row" style="margin-top:10px"><input id="newExpense" placeholder="Tên danh mục mới"><button class="fit" onclick="addExpenseCategory()">Thêm</button></div><div id="expenseCategories"></div></details></div></section>
 
-<section><h2>4. Lịch sử giao dịch</h2><div class="pills"><button class="active" data-filter="all" onclick="setFilter('all',this)">Tất cả</button><button data-filter="income" onclick="setFilter('income',this)">Thu nhập</button><button data-filter="expense" onclick="setFilter('expense',this)">Chi phí</button></div><div id="history"></div></section>
+<section><h2>4. Lịch sử giao dịch</h2><details class="history-detail"><summary>Chi tiết</summary><div class="pills"><button class="active" data-filter="all" onclick="setFilter('all',this)">Tất cả</button><button data-filter="expense" onclick="setFilter('expense',this)">Chi tiêu</button><button data-filter="income" onclick="setFilter('income',this)">Thu nhập</button></div><div id="history"></div></details></section>
 
 <section><h2>5. Báo cáo tổng hợp</h2><div class="report-year"><label>Năm cần xem</label><input id="reportYear" value="2026" inputmode="numeric" onchange="render()"></div><div class="grid"><div class="metric"><div class="small">Tổng thu năm</div><div class="v income" id="annualIncome">0</div></div><div class="metric"><div class="small">Tổng chi năm</div><div class="v expense" id="annualExpense">0</div></div><div class="metric" style="grid-column:1/-1"><div class="small">Chênh lệch thu − chi năm</div><div class="v" id="annualBalance">0</div></div></div></section>
 <p class="notice">Dữ liệu được lưu trên thiết bị này. Hãy tải file JSON và lưu vào ứng dụng Tệp để có bản dự phòng khi đổi hoặc mất thiết bị.</p>
 
+<section id="btcInvestment">
+<h2>6. Quản lý danh mục đầu tư</h2>
+<div class="grid">
+ <div class="metric"><div class="small">Tổng vốn đã mua</div><div class="v" id="btcCost">0 USD</div></div>
+ <div class="metric"><div class="small">Giá vốn trung bình</div><div class="v" id="btcAvg">0 USD</div></div>
+ <div class="metric"><div class="small">Giá trị tài sản hiện tại</div><div class="v" id="btcValue">—</div></div>
+ <div class="metric"><div class="small">Lãi/lỗ đã thực hiện</div><div class="v" id="btcRealized">0 USD</div></div>
+</div>
+<div class="between" style="margin-top:12px"><span class="notice" id="btcPriceStatus">Giá tham chiếu từ Binance.</span><button type="button" class="fit" onclick="refreshBtcMarket(true)">Cập nhật giá</button></div>
+<details open>
+ <summary id="btcFormTitle">Thêm giao dịch</summary>
+ <div class="pills" style="margin-top:10px"><button type="button" id="btcBuyTab" class="active" onclick="setBtcType('buy')">MUA</button><button type="button" id="btcSellTab" onclick="setBtcType('sell')">BÁN</button></div>
+ <label>Ngày giao dịch</label><input id="btcDate" type="date">
+ <label>Đơn vị tiền giao dịch</label><select id="btcCurrency"><option>USD</option><option>TWD</option><option>VND</option></select>
+ <label>Số tiền cần mua hoặc bán</label><input id="btcAmount" type="number" min="0" step="any" inputmode="decimal" placeholder="Nhập số tiền">
+ <label>Giá tại thời điểm giao dịch (theo đơn vị tiền đã chọn)</label><input id="btcTradePrice" type="number" min="0" step="any" inputmode="decimal" placeholder="Ví dụ: 45000">
+ <label>Quy đổi tỷ giá</label>
+ <div class="fx-row">
+  <div class="fx-side"><select id="btcFxFromCur"><option>USD</option><option>TWD</option><option>VND</option></select><input id="btcFxFromVal" type="number" min="0" step="any" inputmode="decimal" value="1" placeholder="Giá trị"></div>
+  <div class="fx-equals" aria-hidden="true">=</div>
+  <div class="fx-side"><select id="btcFxToCur"><option>TWD</option><option>USD</option><option>VND</option></select><input id="btcFxToVal" type="number" min="0" step="any" inputmode="decimal" value="1" placeholder="Giá trị"></div>
+ </div>
+ <p class="notice" id="btcFxStatus">Nhập tỷ giá thực tế giữa hai loại tiền. Một bên cần là USD để hệ thống quy đổi giá vốn và lãi/lỗ.</p>
+ <div class="row" style="margin-top:10px"><button type="button" class="primary" onclick="saveBtcTrade()" id="btcSaveBtn">Lưu giao dịch</button><button type="button" onclick="cancelBtcEdit()" id="btcCancelBtn" class="hidden">Hủy sửa</button></div>
+</details>
+<details><summary>Lịch sử giao dịch</summary><div id="btcHistory" style="margin-top:8px"></div></details>
+<p class="notice">Giá trực tuyến là giá tham chiếu từ Binance, không đảm bảo trùng giá khớp lệnh tại sàn của bạn. Giá vốn dùng bình quân gia quyền. Tỷ giá nhập được lưu cố định theo từng giao dịch.</p>
+</section>
+
 <section>
-<h2>6. Sao lưu và khôi phục</h2>
+<h2>7. Sao lưu và khôi phục</h2>
 <p class="notice">Sao lưu tạo một file JSON chứa toàn bộ dữ liệu tài chính. Trên iPhone, hãy chọn lưu vào ứng dụng Tệp → Trên iPhone của tôi hoặc iCloud Drive. Khi cần, dùng Khôi phục từ file để nạp lại dữ liệu.</p>
 <div class="row"><button class="primary" onclick="backup()">Lưu bản sao lưu JSON</button><button onclick="document.getElementById('restoreFile').click()">Khôi phục từ file</button></div>
 <input id="restoreFile" type="file" accept="application/json,.json" class="hidden" onchange="restore(event)">
@@ -89,6 +118,7 @@ details{border:1px solid var(--line);border-radius:12px;margin-top:10px;padding:
 const defaults={"groups":["Sinh hoạt","Giáo dục","Đầu tư","Gia đình","Tình cảm","Sức khoẻ"],"cats":{"Sinh hoạt":["Ăn uống","Mua sắm","Lưu trú","Đi lại","Wifi 5G","Khác"],"Giáo dục":["Học phí","Khác"],"Đầu tư":["Bitcoin","Khác"],"Gia đình":["Hỗ trợ","Khác"],"Tình cảm":["Quà tặng","Khác"],"Sức khoẻ":["Khám chữa bệnh","Khác"]},"incomes":["Lương","Thu nhập khác"],"alloc":{"Sinh hoạt":25,"Giáo dục":25,"Đầu tư":25,"Gia đình":10,"Tình cảm":10,"Sức khoẻ":5},"tx":[],"limits":{},"settings":{"currency":"TWD"}};
 let data;try{data=JSON.parse(localStorage.getItem("financeBoardV1"))||structuredClone(defaults)}catch(e){data=structuredClone(defaults)}
 if(!data.settings)data.settings={currency:"TWD"};
+if(!Array.isArray(data.btcTrades))data.btcTrades=[];
 if(!["USD","TWD","VND"].includes(data.settings.currency))data.settings.currency="TWD";
 let selected="Sinh hoạt",type="expense",filter="all",editingId=null;
 const $=id=>document.getElementById(id), money=n=>Number(n||0).toLocaleString("en-US")+" "+(data.settings?.currency||"TWD"), monthKey=()=>`${$('year').value}-${String($('month').value).padStart(2,"0")}`;
@@ -174,7 +204,7 @@ let lk=monthKey()+'-'+selected;$('limit').value=data.limits[lk]||'';
 $('categoryMetrics').innerHTML=data.cats[selected].map(c=>`<div class="metric"><div class="small">${esc(c)}</div><div class="v">${money(sum(groupRows.filter(t=>t.category===c)))}</div></div>`).join('');
 $('expenseCategories').innerHTML=data.cats[selected].map(c=>`<div class="listitem between"><span>${esc(c)}</span><div class="actions"><button onclick="renameCategory('expense','${esc(c)}')">Đổi tên</button><button class="danger" onclick="deleteCategory('expense','${esc(c)}')">Xóa</button></div></div>`).join('');
 let annual=data.tx.filter(t=>t.date.startsWith($('reportYear').value)),ai=sum(annual.filter(t=>t.type==='income')),ae=sum(annual.filter(t=>t.type==='expense'));$('annualIncome').textContent=money(ai);$('annualExpense').textContent=money(ae);$('annualBalance').textContent=money(ai-ae);$('annualBalance').style.color=ai>=ae?'var(--green)':'var(--red)';
-renderChart();renderHistory();localStorage.setItem("financeBoardV1",JSON.stringify(data))}
+renderChart();renderHistory();renderBtcPortfolio();localStorage.setItem("financeBoardV1",JSON.stringify(data))}
 function renderChart(){let yr=$('year').value,months=Array.from({length:12},(_,i)=>{let k=yr+'-'+String(i+1).padStart(2,'0'),a=data.tx.filter(t=>t.date.startsWith(k));return {i:i+1,inc:sum(a.filter(t=>t.type==='income')),out:sum(a.filter(t=>t.type==='expense'))}}),max=Math.max(1,...months.flatMap(x=>[x.inc,x.out]));$('chart').innerHTML=months.map(x=>`<div class="monthbar"><div class="bars"><i class="bar in" style="height:${x.inc/max*100}%"></i><i class="bar out" style="height:${x.out/max*100}%"></i></div><span>${x.i}</span></div>`).join('')}
 function renderHistory(){
  let rows=current().filter(t=>filter==='all'||t.type===filter).sort((a,b)=>b.date.localeCompare(a.date));
@@ -194,6 +224,38 @@ function syncEditCategories(){
  $('editCategory').innerHTML=cats.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');
  if(cats.includes(old))$('editCategory').value=old;
 }
+// ===== BTC INVESTMENT MODULE =====
+let btcType='buy',btcEditingId=null,btcMarketPrice=null,btcMarketUpdated=null,btcDisplayRates={USD:1};
+const btcFmt=(n,cur='USD',digits=2)=>Number(n||0).toLocaleString('en-US',{minimumFractionDigits:digits,maximumFractionDigits:digits})+' '+cur;
+function setBtcType(t){btcType=t;$('btcBuyTab').classList.toggle('active',t==='buy');$('btcSellTab').classList.toggle('active',t==='sell');$('btcFormTitle').textContent=(btcEditingId?'Sửa':'Thêm')+' giao dịch '+(t==='buy'?'MUA':'BÁN');}
+function btcFxRateFor(cur){
+ const fc=$('btcFxFromCur').value,tc=$('btcFxToCur').value,fv=Number($('btcFxFromVal').value),tv=Number($('btcFxToVal').value);
+ if(!(fv>0&&tv>0)||fc===tc)return null;
+ if(fc==='USD')return cur===tc?fv/tv:(cur==='USD'?1:null);
+ if(tc==='USD')return cur===fc?tv/fv:(cur==='USD'?1:null);
+ return null;
+}
+function btcCalculate(){const amount=Number($('btcAmount').value),p=Number($('btcTradePrice').value),q=(amount>0&&p>0)?amount/p:0,fx=btcFxRateFor($('btcCurrency').value);return {q,p,amount,fee:0,fx,cur:$('btcCurrency').value,date:$('btcDate').value};}
+['btcAmount','btcTradePrice','btcCurrency','btcFxFromCur','btcFxToCur','btcFxFromVal','btcFxToVal'].forEach(id=>document.addEventListener('input',e=>{if(e.target&&e.target.id===id)btcCalculate()}));
+['btcFxFromCur','btcFxToCur','btcCurrency'].forEach(id=>$(id).addEventListener('change',()=>{btcCalculate();}));
+function btcHistoryValid(trades){let qty=0;for(const t of [...trades].sort((a,b)=>a.date.localeCompare(b.date)||Number(a.id)-Number(b.id))){const q=Number(t.qty);if(t.type==='buy')qty+=q;else{if(q>qty+1e-10)return false;qty-=q;if(qty<1e-10)qty=0}}return true;}
+function btcLedger(){let qty=0,cost=0,realized=0,totalBought=0;const trades=[...(data.btcTrades||[])].sort((a,b)=>a.date.localeCompare(b.date)||Number(a.id)-Number(b.id));for(const t of trades){const q=Number(t.qty),gross=q*Number(t.price)*Number(t.fx);if(t.type==='buy'){qty+=q;cost+=gross;totalBought+=gross}else{if(q>qty+1e-10)continue;const avg=qty>0?cost/qty:0;realized+=gross-avg*q;cost-=avg*q;qty-=q;if(qty<1e-10){qty=0;cost=0}}}return {qty,cost,avg:qty?cost/qty:0,realized,totalBought};}
+async function refreshBtcMarket(showAlert=false){const status=$('btcPriceStatus');if(status)status.textContent='Đang cập nhật giá…';try{const r=await fetch('https://api.binance.com/api/v3/ticker/price?symbol=BTCUSDT',{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const j=await r.json();btcMarketPrice=Number(j.price);if(!Number.isFinite(btcMarketPrice)||btcMarketPrice<=0)throw Error('Giá không hợp lệ');btcMarketUpdated=new Date();renderBtcPortfolio();if(status)status.textContent='Nguồn Binance · Cập nhật '+btcMarketUpdated.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit',second:'2-digit',timeZone:'Asia/Taipei'})+' (giờ Đài Loan).'}catch(e){if(status)status.textContent='Không cập nhật được giá. '+(btcMarketPrice?'Đang giữ giá gần nhất.':'Chưa có giá thị trường.');if(showAlert)alert('Không lấy được giá trực tuyến. Kiểm tra kết nối mạng rồi thử lại.')}}
+async function fetchBtcDisplayRates(){try{const r=await fetch('https://open.er-api.com/v6/latest/USD',{cache:'no-store'});if(!r.ok)throw Error();const j=await r.json();if(j.result==='success'){btcDisplayRates={USD:1,TWD:Number(j.rates.TWD)||null,VND:Number(j.rates.VND)||null};renderBtcPortfolio()}}catch(e){/* keep last known display rates */}}
+function renderBtcPortfolio(){if(!Array.isArray(data.btcTrades))data.btcTrades=[];const l=btcLedger(),cur=data.settings.currency||'TWD',rate=btcDisplayRates[cur]||null,displayCur=rate?cur:'USD',convert=n=>n*(rate||1),fmt=n=>btcFmt(convert(n),displayCur,displayCur==='VND'?0:2),val=btcMarketPrice===null?null:l.qty*btcMarketPrice;
+$('btcCost').textContent=fmt(l.totalBought);$('btcAvg').textContent=l.qty?btcFmt(convert(l.avg),displayCur,displayCur==='VND'?0:2):'—';$('btcValue').textContent=val===null?'—':fmt(val);$('btcRealized').textContent=fmt(l.realized);
+const realizedEl=$('btcRealized');realizedEl.classList.remove('positive','negative');realizedEl.classList.add(l.realized>=0?'positive':'negative');
+if(!rate&&cur!=='USD')$('btcPriceStatus').textContent='Chưa lấy được tỷ giá hiện tại '+cur+'/USD; các chỉ tiêu tạm hiển thị bằng USD.';
+$('btcHistory').innerHTML=data.btcTrades.length?[...data.btcTrades].sort((a,b)=>b.date.localeCompare(a.date)||Number(b.id)-Number(a.id)).map(t=>`<div class="btc-trade"><div class="between"><div><b class="${t.type==='buy'?'income':'expense'}">${t.type==='buy'?'MUA':'BÁN'}</b><div class="small">${esc(t.date)}</div></div><b>${btcFmt(Number(t.qty)*Number(t.price),t.currency,2)}</b></div><div class="small">Giá: ${btcFmt(t.price,t.currency,2)} / đơn vị</div><div class="actions"><button onclick="editBtcTrade(${Number(t.id)})">Sửa</button><button class="danger" onclick="deleteBtcTrade(${Number(t.id)})">Xóa</button></div></div>`).join(''):'<p class="muted">Chưa có giao dịch.</p>';
+}
+function saveBtcTrade(){const v=btcCalculate();if(!v.date||!(v.amount>0)||!(v.p>0)||!(v.fx>0))return alert('Kiểm tra ngày, số tiền, giá và tỷ giá. Hãy nhập cặp tỷ giá có USD ở một bên.');if(btcType==='sell'){const l=btcLedger(),old=btcEditingId?data.btcTrades.find(t=>t.id===btcEditingId):null;let available=l.qty;if(old&&old.type==='sell'){// Restore the edited sale for validation by recalculating without it.
+ const saved=data.btcTrades;data.btcTrades=saved.filter(t=>t.id!==btcEditingId);available=btcLedger().qty;data.btcTrades=saved;
+ }if(v.q>available+1e-10)return alert('Số tiền bán vượt quá giá trị BTC hiện có theo giá giao dịch.')}
+ const trade={id:btcEditingId||Date.now(),type:btcType,date:v.date,qty:v.q,price:v.p,currency:v.cur,fx:v.fx};const previousTrades=[...data.btcTrades];if(btcEditingId){const i=data.btcTrades.findIndex(t=>t.id===btcEditingId);if(i>=0)data.btcTrades[i]=trade}else data.btcTrades.push(trade);if(!btcHistoryValid(data.btcTrades)){data.btcTrades=previousTrades;return alert('Lịch sử không hợp lệ: tại ngày bán, số BTC bán lớn hơn số BTC đã mua trước ngày đó.');}btcEditingId=null;$('btcFormTitle').textContent='Thêm giao dịch';$('btcSaveBtn').textContent='Lưu giao dịch';$('btcCancelBtn').classList.add('hidden');$('btcAmount').value='';$('btcTradePrice').value='';setBtcType('buy');persist();renderBtcPortfolio();alert('Đã lưu giao dịch. Giá vốn và lãi/lỗ đã được tính lại.')}
+function editBtcTrade(id){const t=data.btcTrades.find(x=>x.id===id);if(!t)return;btcEditingId=id;setBtcType(t.type);$('btcDate').value=t.date;$('btcCurrency').value=t.currency;$('btcAmount').value=(Number(t.qty)*Number(t.price)).toFixed(2);$('btcTradePrice').value=t.price;$('btcFxFromCur').value=t.currency;$('btcFxToCur').value='USD';$('btcFxFromVal').value='1';$('btcFxToVal').value=String(t.fx);if(t.currency==='USD'){$('btcFxFromCur').value='USD';$('btcFxToCur').value='TWD';$('btcFxFromVal').value='1';$('btcFxToVal').value='1'}$('btcFormTitle').textContent='Sửa giao dịch';$('btcSaveBtn').textContent='Lưu thay đổi';$('btcCancelBtn').classList.remove('hidden');btcCalculate();$('btcInvestment').scrollIntoView({behavior:'smooth',block:'start'})}
+function cancelBtcEdit(){btcEditingId=null;$('btcFormTitle').textContent='Thêm giao dịch';$('btcSaveBtn').textContent='Lưu giao dịch';$('btcCancelBtn').classList.add('hidden');$('btcAmount').value='';$('btcTradePrice').value='';setBtcType('buy');btcCalculate()}
+function deleteBtcTrade(id){if(!confirm('Xóa giao dịch BTC này? Giá vốn và lãi/lỗ sẽ được tính lại.'))return;data.btcTrades=data.btcTrades.filter(t=>t.id!==id);if(btcEditingId===id)cancelBtcEdit();persist();renderBtcPortfolio()}
+
 function backup(){
  const stamp=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Taipei'}).replaceAll('-','');
  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
@@ -203,8 +265,8 @@ function backup(){
  setTimeout(()=>URL.revokeObjectURL(url),1000);
  alert('Đã tạo file sao lưu. Trên iPhone, mở mục Tải về của Safari hoặc chọn Chia sẻ → Lưu vào Tệp để cất giữ file JSON.');
 }
-function restore(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!d.tx||!d.cats||!d.groups)throw Error();data=d;if(!data.settings)data.settings={currency:"TWD"};delete data.settings.backupEmail;if(!["USD","TWD","VND"].includes(data.settings.currency))data.settings.currency="TWD";$("currency").value=data.settings.currency;persist();render();alert('Đã khôi phục dữ liệu.')}catch(err){alert('Tệp sao lưu không hợp lệ.')}finally{e.target.value=''}};r.readAsText(f)}
-(function init(){for(let i=1;i<=12;i++)$('month').add(new Option('Tháng '+i,String(i)));$('month').value='12';$('entryDate').value=new Date().toISOString().slice(0,10);$('currency').value=data.settings.currency;render()})();
+function restore(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!d.tx||!d.cats||!d.groups)throw Error();data=d;if(!data.settings)data.settings={currency:"TWD"};if(!Array.isArray(data.btcTrades))data.btcTrades=[];delete data.settings.backupEmail;if(!["USD","TWD","VND"].includes(data.settings.currency))data.settings.currency="TWD";$("currency").value=data.settings.currency;persist();render();alert('Đã khôi phục dữ liệu.')}catch(err){alert('Tệp sao lưu không hợp lệ.')}finally{e.target.value=''}};r.readAsText(f)}
+(function init(){for(let i=1;i<=12;i++)$('month').add(new Option('Tháng '+i,String(i)));$('month').value='12';$('entryDate').value=new Date().toISOString().slice(0,10);$('currency').value=data.settings.currency;render();$('btcDate').value=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Taipei'});$('btcCurrency').value='USD';$('btcFx').value='1';renderBtcPortfolio();refreshBtcMarket();fetchBtcDisplayRates();setInterval(refreshBtcMarket,60000);setInterval(fetchBtcDisplayRates,300000)})();
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js').catch(err => console.warn('Không đăng ký được offline cache:', err));
