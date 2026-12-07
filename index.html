@@ -267,7 +267,7 @@ async function restoreFromDrive(){
 
 function saveBackupEmail(){
  const email=$('backupEmail').value.trim();
- if(email&&!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email))return alert('Địa chỉ Gmail chưa hợp lệ.');
+ if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return alert('Địa chỉ Gmail chưa hợp lệ.');
  if(!data.settings)data.settings={currency:'TWD'};
  data.settings.backupEmail=email;
  persist();
