@@ -82,7 +82,7 @@ details{border:1px solid var(--line);border-radius:12px;margin-top:10px;padding:
  <label for="backupEmail">Gmail nhận bản sao lưu</label>
  <input id="backupEmail" type="email" inputmode="email" autocomplete="email" placeholder="Nhập địa chỉ Gmail">
  <button class="primary" style="width:100%;margin-top:10px" onclick="saveBackupEmail()">Lưu địa chỉ</button>
- <p class="notice" id="backupEmailStatus">Địa chỉ Gmail sẽ được lưu trên thiết bị này. Chức năng tự động gửi email cần cấu hình kết nối Google Apps Script.</p>
+ <p class="notice" id="backupEmailStatus">Địa chỉ Gmail được lưu trên thiết bị này. Sau khi kết nối thành công, mỗi lần thêm, sửa hoặc xóa dữ liệu, ứng dụng sẽ tự đồng bộ lên Drive. Email sao lưu vẫn được gửi lúc 23:00.</p>
 </section>
 <section>
 <h2>7. Sao lưu và khôi phục</h2>
@@ -104,7 +104,39 @@ if(!data.settings)data.settings={currency:"TWD"};
 if(!["USD","TWD","VND"].includes(data.settings.currency))data.settings.currency="TWD";
 let selected="Sinh hoạt",type="expense",filter="all",editingId=null;
 const $=id=>document.getElementById(id), money=n=>Number(n||0).toLocaleString("en-US")+" "+(data.settings?.currency||"TWD"), monthKey=()=>`${$('year').value}-${String($('month').value).padStart(2,"0")}`;
-function persist(){localStorage.setItem("financeBoardV1",JSON.stringify(data))}
+const BACKUP_TOKEN_KEY = "financeBackupApiTokenV1";
+let autoSyncTimer = null;
+let autoSyncBusy = false;
+let autoSyncQueued = false;
+function persist(){
+ localStorage.setItem("financeBoardV1",JSON.stringify(data));
+ scheduleAutoSync();
+}
+function scheduleAutoSync(){
+ const email=(data.settings&&data.settings.backupEmail||"").trim();
+ const token=localStorage.getItem(BACKUP_TOKEN_KEY)||"";
+ if(!email||!token)return;
+ clearTimeout(autoSyncTimer);
+ autoSyncTimer=setTimeout(()=>runAutoSync(),1800);
+}
+async function runAutoSync(){
+ const email=(data.settings&&data.settings.backupEmail||"").trim();
+ const token=localStorage.getItem(BACKUP_TOKEN_KEY)||"";
+ if(!email||!token)return;
+ if(autoSyncBusy){autoSyncQueued=true;return;}
+ autoSyncBusy=true;
+ const status=$("backupEmailStatus");
+ status.textContent="Đang tự động đồng bộ dữ liệu mới lên Google Drive...";
+ try{
+  await fetch(BACKUP_WEB_APP_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({token,email,data})});
+  status.textContent="Đã gửi yêu cầu tự động đồng bộ lên Drive. Apps Script xử lý ở máy chủ; email sao lưu gửi theo lịch 23:00.";
+ }catch(err){
+  status.textContent="Tự động đồng bộ chưa gửi được: "+err.message+". Hãy kiểm tra kết nối mạng và thử Đồng bộ lên Drive.";
+ }finally{
+  autoSyncBusy=false;
+  if(autoSyncQueued){autoSyncQueued=false;scheduleAutoSync();}
+ }
+}
 function changeCurrency(){data.settings.currency=$("currency").value;persist();render()}
 function sum(list){return list.reduce((s,t)=>s+Number(t.amount),0)}
 function current(){return data.tx.filter(t=>t.date.startsWith(monthKey()))}
@@ -183,7 +215,7 @@ let lk=monthKey()+'-'+selected;$('limit').value=data.limits[lk]||'';
 $('categoryMetrics').innerHTML=data.cats[selected].map(c=>`<div class="metric"><div class="small">${esc(c)}</div><div class="v">${money(sum(groupRows.filter(t=>t.category===c)))}</div></div>`).join('');
 $('expenseCategories').innerHTML=data.cats[selected].map(c=>`<div class="listitem between"><span>${esc(c)}</span><div class="actions"><button onclick="renameCategory('expense','${esc(c)}')">Đổi tên</button><button class="danger" onclick="deleteCategory('expense','${esc(c)}')">Xóa</button></div></div>`).join('');
 let annual=data.tx.filter(t=>t.date.startsWith($('reportYear').value)),ai=sum(annual.filter(t=>t.type==='income')),ae=sum(annual.filter(t=>t.type==='expense'));$('annualIncome').textContent=money(ai);$('annualExpense').textContent=money(ae);$('annualBalance').textContent=money(ai-ae);$('annualBalance').style.color=ai>=ae?'var(--green)':'var(--red)';
-renderChart();renderHistory();persist()}
+renderChart();renderHistory();localStorage.setItem("financeBoardV1",JSON.stringify(data))}
 function renderChart(){let yr=$('year').value,months=Array.from({length:12},(_,i)=>{let k=yr+'-'+String(i+1).padStart(2,'0'),a=data.tx.filter(t=>t.date.startsWith(k));return {i:i+1,inc:sum(a.filter(t=>t.type==='income')),out:sum(a.filter(t=>t.type==='expense'))}}),max=Math.max(1,...months.flatMap(x=>[x.inc,x.out]));$('chart').innerHTML=months.map(x=>`<div class="monthbar"><div class="bars"><i class="bar in" style="height:${x.inc/max*100}%"></i><i class="bar out" style="height:${x.out/max*100}%"></i></div><span>${x.i}</span></div>`).join('')}
 function renderHistory(){
  let rows=current().filter(t=>filter==='all'||t.type===filter).sort((a,b)=>b.date.localeCompare(a.date));
@@ -219,17 +251,25 @@ function callBackupApi(params){
  });
 }
 async function syncToDrive(){
- const email=(data.settings&&data.settings.backupEmail||'').trim();
- if(!email)return alert('Hãy nhập và lưu Gmail nhận sao lưu trước.');
- const token=prompt('Nhập API_TOKEN đang đặt trong Apps Script:');
- if(token===null)return;
- if(!token.trim())return alert('Bạn chưa nhập API_TOKEN.');
- const status=$('driveRestoreStatus');
- status.textContent='Đang gửi dữ liệu lên Google Drive...';
+ const email=(data.settings&&data.settings.backupEmail||"").trim();
+ if(!email)return alert("Hãy nhập và lưu Gmail nhận sao lưu trước.");
+ let token=localStorage.getItem(BACKUP_TOKEN_KEY)||"";
+ if(!token){
+  token=prompt("Nhập API_TOKEN đang đặt trong Apps Script. Mã này sẽ được lưu riêng trên thiết bị để tự động đồng bộ:");
+  if(token===null)return;
+  token=token.trim();
+  if(!token)return alert("Bạn chưa nhập API_TOKEN.");
+  localStorage.setItem(BACKUP_TOKEN_KEY,token);
+ }
+ const status=$("backupEmailStatus");
+ status.textContent="Đang gửi dữ liệu lên Google Drive...";
  try{
-  await fetch(BACKUP_WEB_APP_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({token:token.trim(),email:email,data:data})});
-  status.textContent='Đã gửi yêu cầu đồng bộ. Hãy kiểm tra mục Thực thi trong Apps Script để xác nhận doPost hoàn tất.';
- }catch(err){status.textContent='Không gửi được dữ liệu: '+err.message;alert('Đồng bộ thất bại: '+err.message);}
+  await fetch(BACKUP_WEB_APP_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({token,email,data})});
+  status.textContent="Đã gửi yêu cầu đồng bộ. Từ nay ứng dụng sẽ tự đồng bộ sau mỗi lần thêm, sửa hoặc xóa dữ liệu. Hãy kiểm tra mục Thực thi trong Apps Script để xác nhận doPost hoàn tất.";
+ }catch(err){
+  status.textContent="Không gửi được dữ liệu: "+err.message;
+  alert("Đồng bộ thất bại: "+err.message);
+ }
 }
 
 async function restoreFromDrive(){
@@ -275,7 +315,7 @@ function saveBackupEmail(){
 }
 function backup(){let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='sao-luu-tai-chinh.json';a.click();URL.revokeObjectURL(a.href)}
 function restore(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!d.tx||!d.cats||!d.groups)throw Error();data=d;if(!data.settings)data.settings={currency:"TWD"};if(!["USD","TWD","VND"].includes(data.settings.currency))data.settings.currency="TWD";$("currency").value=data.settings.currency;persist();render();alert('Đã khôi phục dữ liệu.')}catch(err){alert('Tệp sao lưu không hợp lệ.')}};r.readAsText(f)}
-(function init(){for(let i=1;i<=12;i++)$('month').add(new Option('Tháng '+i,String(i)));$('month').value='12';$('entryDate').value=new Date().toISOString().slice(0,10);$('currency').value=data.settings.currency;$('backupEmail').value=data.settings.backupEmail||'';render()})();
+(function init(){for(let i=1;i<=12;i++)$('month').add(new Option('Tháng '+i,String(i)));$('month').value='12';$('entryDate').value=new Date().toISOString().slice(0,10);$('currency').value=data.settings.currency;$('backupEmail').value=data.settings.backupEmail||'';render();scheduleAutoSync()})();
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js').catch(err => console.warn('Không đăng ký được offline cache:', err));
