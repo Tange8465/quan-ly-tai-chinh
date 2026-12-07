@@ -81,15 +81,21 @@ details{border:1px solid var(--line);border-radius:12px;margin-top:10px;padding:
  <h2>6. Sao lưu qua Gmail</h2>
  <label for="backupEmail">Gmail nhận bản sao lưu</label>
  <input id="backupEmail" type="email" inputmode="email" autocomplete="email" placeholder="Nhập địa chỉ Gmail">
- <label for="backupEndpoint">URL Google Apps Script</label>
- <input id="backupEndpoint" type="url" inputmode="url" value="https://script.google.com/macros/s/AKfycbyw-kTxI8B5ANimoWnMpa4EskFNiCHAM0773CWHM3kYw9p7_uZiuZhDo3Q6wEB6r3V6kQ/exec" placeholder="Dán URL kết thúc bằng /exec">
- <label for="backupToken">Mã bảo mật API_TOKEN</label>
- <input id="backupToken" type="password" autocomplete="off" placeholder="Nhập đúng mã đã đặt trong Apps Script">
- <button class="primary" style="width:100%;margin-top:10px" onclick="saveBackupConfig()">Lưu cấu hình sao lưu</button>
- <button style="width:100%;margin-top:8px" onclick="syncBackupNow()">Đồng bộ dữ liệu ngay</button>
- <p class="notice" id="backupEmailStatus">Sau khi lưu cấu hình, ứng dụng sẽ tự đồng bộ dữ liệu khi có thay đổi. Email hằng ngày lúc 23:00 sẽ được bật riêng trong Apps Script sau khi kiểm tra đồng bộ thành công.</p>
+ <button class="primary" style="width:100%;margin-top:10px" onclick="saveBackupEmail()">Lưu địa chỉ</button>
+ <p class="notice" id="backupEmailStatus">Địa chỉ Gmail sẽ được lưu trên thiết bị này. Chức năng tự động gửi email cần cấu hình kết nối Google Apps Script.</p>
 </section>
-<section><div class="row"><button onclick="backup()">Sao lưu dữ liệu</button><button onclick="document.getElementById('restoreFile').click()">Khôi phục dữ liệu</button></div><input id="restoreFile" type="file" accept="application/json" class="hidden" onchange="restore(event)"></section>
+<section>
+<h2>7. Sao lưu và khôi phục</h2>
+<div class="row"><button class="primary" onclick="syncToDrive()">Đồng bộ lên Drive</button><button onclick="backup()">Tải bản JSON</button></div>
+<div class="row" style="margin-top:8px"><button onclick="document.getElementById('restoreFile').click()">Khôi phục từ file</button></div>
+<input id="restoreFile" type="file" accept="application/json" class="hidden" onchange="restore(event)">
+<div style="border-top:1px solid var(--line);margin-top:14px;padding-top:12px">
+<b>Khôi phục trực tiếp từ Google Drive</b>
+<p class="notice">Không cần tải file về iPhone. Chọn bản sao lưu lưu trên Google Drive rồi xác nhận để thay thế dữ liệu hiện tại.</p>
+<button class="primary" style="width:100%" onclick="restoreFromDrive()">Chọn bản sao lưu trên Drive</button>
+<div id="driveRestoreStatus" class="notice" style="margin-top:8px"></div>
+</div>
+</section>
 </main>
 <script>
 const defaults={"groups":["Sinh hoạt","Giáo dục","Đầu tư","Gia đình","Tình cảm","Sức khoẻ"],"cats":{"Sinh hoạt":["Ăn uống","Mua sắm","Lưu trú","Đi lại","Wifi 5G","Khác"],"Giáo dục":["Học phí","Khác"],"Đầu tư":["Bitcoin","Khác"],"Gia đình":["Hỗ trợ","Khác"],"Tình cảm":["Quà tặng","Khác"],"Sức khoẻ":["Khám chữa bệnh","Khác"]},"incomes":["Lương","Thu nhập khác"],"alloc":{"Sinh hoạt":25,"Giáo dục":25,"Đầu tư":25,"Gia đình":10,"Tình cảm":10,"Sức khoẻ":5},"tx":[],"limits":{},"settings":{"currency":"TWD"}};
@@ -98,30 +104,7 @@ if(!data.settings)data.settings={currency:"TWD"};
 if(!["USD","TWD","VND"].includes(data.settings.currency))data.settings.currency="TWD";
 let selected="Sinh hoạt",type="expense",filter="all",editingId=null;
 const $=id=>document.getElementById(id), money=n=>Number(n||0).toLocaleString("en-US")+" "+(data.settings?.currency||"TWD"), monthKey=()=>`${$('year').value}-${String($('month').value).padStart(2,"0")}`;
-let backupSyncTimer=null;
-const BACKUP_CONFIG_KEY="financeBackupConfigV1";
-function getBackupConfig(){try{return JSON.parse(localStorage.getItem(BACKUP_CONFIG_KEY))||{}}catch(e){return {}}}
-function persist(){localStorage.setItem("financeBoardV1",JSON.stringify(data));scheduleBackupSync()}
-function scheduleBackupSync(){
- clearTimeout(backupSyncTimer);
- const cfg=getBackupConfig();
- if(!cfg.url||!cfg.token||!data.settings?.backupEmail)return;
- backupSyncTimer=setTimeout(syncBackupNow,1200);
-}
-async function syncBackupNow(){
- const cfg=getBackupConfig(),email=(data.settings?.backupEmail||"").trim();
- if(!email)return alert("Vui lòng nhập và lưu Gmail nhận sao lưu trước.");
- if(!cfg.url||!cfg.token)return alert("Vui lòng nhập URL Apps Script và API_TOKEN, sau đó lưu cấu hình.");
- if(!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(cfg.url))return alert("URL Apps Script chưa đúng định dạng. URL phải kết thúc bằng /exec.");
- const payload={token:cfg.token,email:email,data:data};
- $("backupEmailStatus").textContent="Đang gửi dữ liệu lên Google Drive...";
- try{
-   await fetch(cfg.url,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)});
-   $("backupEmailStatus").textContent="Đã gửi yêu cầu đồng bộ lên Google. Do chế độ bảo mật trình duyệt, ứng dụng không đọc được phản hồi xác nhận; hãy kiểm tra file trên Google Drive trước khi bật lịch email.";
- }catch(err){
-   $("backupEmailStatus").textContent="Không gửi được dữ liệu: "+String(err)+". Kiểm tra mạng và URL Apps Script.";
- }
-}
+function persist(){localStorage.setItem("financeBoardV1",JSON.stringify(data))}
 function changeCurrency(){data.settings.currency=$("currency").value;persist();render()}
 function sum(list){return list.reduce((s,t)=>s+Number(t.amount),0)}
 function current(){return data.tx.filter(t=>t.date.startsWith(monthKey()))}
@@ -220,30 +203,79 @@ function syncEditCategories(){
  $('editCategory').innerHTML=cats.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');
  if(cats.includes(old))$('editCategory').value=old;
 }
-function saveBackupConfig(){
- const email=$('backupEmail').value.replace(/[\u200B-\u200D\uFEFF]/g,'').trim();
- const url=$('backupEndpoint').value.trim();
- const token=$('backupToken').value.trim();
- // Validate a normal email address after removing invisible characters.
- const emailOK = /^[A-Z0-9.!#$%&'*+\/=?^_`{|}~-]+@[A-Z0-9](?:[A-Z0-9-]*[A-Z0-9])?(?:\.[A-Z0-9](?:[A-Z0-9-]*[A-Z0-9])?)+$/i.test(email);
- if(!emailOK)return alert('Địa chỉ email chưa hợp lệ. Hãy xóa ô Gmail và tự nhập lại, không có dấu cách.');
- if(!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(url))return alert('URL Apps Script phải có dạng https://script.google.com/macros/s/.../exec');
- if(!token)return alert('Vui lòng nhập API_TOKEN đã đặt trong Apps Script.');
+// URL Web App cua Apps Script - dung URL /exec da trien khai.
+const BACKUP_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyw-kTxI8B5ANimoWnMpa4EskFNiCHAM0773CWHM3kYw9p7_uZiuZhDo3Q6wEB6r3V6kQ/exec';
+function callBackupApi(params){
+ return new Promise((resolve,reject)=>{
+  const callback='financeRestoreCallback_'+Date.now()+'_'+Math.floor(Math.random()*100000);
+  const timer=setTimeout(()=>{cleanup();reject(new Error('Het thoi gian cho phan hoi tu Google Drive.'));},20000);
+  const script=document.createElement('script');
+  function cleanup(){clearTimeout(timer);delete window[callback];script.remove();}
+  window[callback]=(result)=>{cleanup();resolve(result)};
+  script.onerror=()=>{cleanup();reject(new Error('Khong ket noi duoc Apps Script.'))};
+  const query=new URLSearchParams({...params,callback});
+  script.src=BACKUP_WEB_APP_URL+'?'+query.toString();
+  document.body.appendChild(script);
+ });
+}
+async function syncToDrive(){
+ const email=(data.settings&&data.settings.backupEmail||'').trim();
+ if(!email)return alert('Hãy nhập và lưu Gmail nhận sao lưu trước.');
+ const token=prompt('Nhập API_TOKEN đang đặt trong Apps Script:');
+ if(token===null)return;
+ if(!token.trim())return alert('Bạn chưa nhập API_TOKEN.');
+ const status=$('driveRestoreStatus');
+ status.textContent='Đang gửi dữ liệu lên Google Drive...';
+ try{
+  await fetch(BACKUP_WEB_APP_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({token:token.trim(),email:email,data:data})});
+  status.textContent='Đã gửi yêu cầu đồng bộ. Hãy kiểm tra mục Thực thi trong Apps Script để xác nhận doPost hoàn tất.';
+ }catch(err){status.textContent='Không gửi được dữ liệu: '+err.message;alert('Đồng bộ thất bại: '+err.message);}
+}
+
+async function restoreFromDrive(){
+ const status=$('driveRestoreStatus');
+ const pin=prompt('Nhập mã khôi phục riêng đã đặt trong Apps Script:');
+ if(pin===null)return;
+ if(!pin.trim())return alert('Bạn chưa nhập mã khôi phục.');
+ status.textContent='Đang tải danh sách bản sao lưu từ Google Drive...';
+ try{
+  const result=await callBackupApi({action:'list',pin:pin.trim()});
+  if(!result.ok)throw new Error(result.error==='unauthorized'?'Mã khôi phục không đúng.':'Không lấy được danh sách bản sao lưu.');
+  if(!result.files||!result.files.length){status.textContent='Chưa tìm thấy bản sao lưu trên Drive. Hãy đồng bộ dữ liệu lên Drive trước.';return;}
+  const choices=result.files.map((f,i)=>`${i+1}. ${f.name} — ${new Date(f.updated).toLocaleString('vi-VN',{timeZone:'Asia/Taipei'})}`).join('\n');
+  const choice=prompt('Chọn số thứ tự bản sao lưu cần khôi phục:\n'+choices+'\n\nNhập số thứ tự:','1');
+  if(choice===null)return;
+  const index=Number(choice)-1;
+  if(!Number.isInteger(index)||index<0||index>=result.files.length)return alert('Số thứ tự không hợp lệ.');
+  const file=result.files[index];
+  if(!confirm('Khôi phục bản sao lưu '+file.name+'? Dữ liệu hiện tại trên thiết bị sẽ bị thay thế.'))return;
+  status.textContent='Đang lấy dữ liệu sao lưu...';
+  const restored=await callBackupApi({action:'restore',pin:pin.trim(),id:file.id});
+  if(!restored.ok)throw new Error(restored.error||'Không đọc được bản sao lưu.');
+  const d=restored.data;
+  if(!d||!Array.isArray(d.tx)||!Array.isArray(d.groups)||!d.cats)throw new Error('Cấu trúc bản sao lưu không hợp lệ.');
+  data=d;
+  if(!data.settings)data.settings={currency:'TWD'};
+  if(!['USD','TWD','VND'].includes(data.settings.currency))data.settings.currency='TWD';
+  $('currency').value=data.settings.currency;
+  selected=data.groups[0]||'Sinh hoạt';
+  persist();render();
+  status.textContent='Đã khôi phục thành công từ '+file.name+'.';
+  alert('Đã khôi phục dữ liệu từ Google Drive.');
+ }catch(err){status.textContent='Lỗi: '+err.message;alert('Không thể khôi phục: '+err.message);}
+}
+
+function saveBackupEmail(){
+ const email=$('backupEmail').value.trim();
+ if(email&&!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email))return alert('Địa chỉ Gmail chưa hợp lệ.');
  if(!data.settings)data.settings={currency:'TWD'};
  data.settings.backupEmail=email;
- localStorage.setItem(BACKUP_CONFIG_KEY,JSON.stringify({url:url,token:token}));
- $('backupEmailStatus').textContent='Đã lưu cấu hình trên thiết bị này. Đang đồng bộ dữ liệu lần đầu...';
  persist();
- syncBackupNow();
-}
-function loadBackupConfig(){
- const cfg=getBackupConfig();
- $('backupEndpoint').value=cfg.url||'';
- $('backupToken').value=cfg.token||'';
+ $('backupEmailStatus').textContent=email?'Đã lưu địa chỉ nhận sao lưu: '+email:'Đã xóa địa chỉ Gmail đã lưu.';
 }
 function backup(){let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='sao-luu-tai-chinh.json';a.click();URL.revokeObjectURL(a.href)}
 function restore(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!d.tx||!d.cats||!d.groups)throw Error();data=d;if(!data.settings)data.settings={currency:"TWD"};if(!["USD","TWD","VND"].includes(data.settings.currency))data.settings.currency="TWD";$("currency").value=data.settings.currency;persist();render();alert('Đã khôi phục dữ liệu.')}catch(err){alert('Tệp sao lưu không hợp lệ.')}};r.readAsText(f)}
-(function init(){for(let i=1;i<=12;i++)$('month').add(new Option('Tháng '+i,String(i)));$('month').value='12';$('entryDate').value=new Date().toISOString().slice(0,10);$('currency').value=data.settings.currency;$('backupEmail').value=data.settings.backupEmail||'';loadBackupConfig();render()})();
+(function init(){for(let i=1;i<=12;i++)$('month').add(new Option('Tháng '+i,String(i)));$('month').value='12';$('entryDate').value=new Date().toISOString().slice(0,10);$('currency').value=data.settings.currency;$('backupEmail').value=data.settings.backupEmail||'';render()})();
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js').catch(err => console.warn('Không đăng ký được offline cache:', err));
