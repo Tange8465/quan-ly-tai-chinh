@@ -6,10 +6,10 @@
 <meta name="theme-color" content="#171717">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Quản lý tài chính">
+<meta name="apple-mobile-web-app-title" content="PERSONAL ECONOMIC SYSTEM">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Quản lý tài chính</title>
+<title>PERSONAL ECONOMIC SYSTEM</title>
 <style>
 :root{color-scheme:dark;--bg:#111111;--panel:#1c1c1e;--panel2:#29292c;--line:#3a3a3d;--text:#f5f3ee;--muted:#aaa8a2;--green:#32c48d;--red:#ff6878;--blue:#d6b56d}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 14px calc(28px + env(safe-area-inset-bottom))}
@@ -40,7 +40,7 @@ details{border:1px solid var(--line);border-radius:12px;margin-top:10px;padding:
 </style>
 </head>
 <body><main>
-<header class="top"><div class="brand-title"><h1>QUẢN LÝ TÀI CHÍNH</h1><div class="sub">Thu nhập · Phân bổ · Chi phí · Báo cáo</div></div></header>
+<header class="top"><div class="brand-title"><h1>PERSONAL ECONOMIC SYSTEM</h1><div class="sub">Nền tảng quản lý kinh tế cá nhân</div></div></header>
 
 <section><div class="timebar"><select id="currency" class="currency-select" aria-label="Chọn đơn vị tiền tệ" onchange="changeCurrency()"><option value="USD">USD</option><option value="TWD">TWD</option><option value="VND">VND</option></select><select id="month" aria-label="Chọn tháng" onchange="render()"></select><input id="year" aria-label="Nhập năm" inputmode="numeric" value="2026" onchange="render()" placeholder="Năm"></div><div id="chart" class="barwrap"></div><div class="pills small"><span><i class="legend-dot legend-income"></i>Thu nhập</span><span><i class="legend-dot legend-expense"></i>Chi phí</span></div></section>
 
