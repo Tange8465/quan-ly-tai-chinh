@@ -36,7 +36,7 @@ details{border:1px solid var(--line);border-radius:12px;margin-top:10px;padding:
 .notice{font-size:12px;color:var(--muted);line-height:1.5}.total{font-size:20px;font-weight:750}
 @media(min-width:600px){.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
-.metric .v.positive{color:var(--green)}.metric .v.negative{color:var(--red)}.btc-trade{padding:10px 0;border-bottom:1px solid var(--line)}.btc-trade:last-child{border-bottom:0}.btc-trade .actions{margin-top:6px}.fx-row{display:grid;grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr);gap:8px;align-items:stretch}.fx-side{display:flex;flex-direction:column;gap:8px;min-width:0}.fx-equals{display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;min-width:34px}.history-detail{margin-top:0}.history-detail summary{padding:2px 0}.history-detail .pills{margin-top:10px}
+.metric .v.positive{color:var(--green)}.metric .v.negative{color:var(--red)}.btc-trade{padding:10px 0;border-bottom:1px solid var(--line)}.btc-trade:last-child{border-bottom:0}.btc-trade .actions{margin-top:6px}.fx-row{display:grid;grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr);gap:8px;align-items:center}.fx-side{display:flex;flex-direction:column;gap:8px;min-width:0}.fx-equals{display:flex;align-items:center;justify-content:center;align-self:center;justify-self:center;font-weight:800;font-size:22px;line-height:1;min-width:28px;height:100%;text-align:center}.fx-currency-row .fx-side{gap:0}.fx-currency-row select{margin:0}.fx-amount-row .fx-side{gap:0}.fx-amount-row input{width:100%;min-width:0}.fx-amount-row .fx-equals{transform:translateY(13px)}.fx-rate{margin-top:12px;padding:10px 12px}.fx-rate label{margin-top:0}.history-detail{margin-top:0}.history-detail summary{padding:2px 0}.history-detail .pills{margin-top:10px}
 </style>
 </head>
 <body><main>
@@ -93,21 +93,35 @@ details{border:1px solid var(--line);border-radius:12px;margin-top:10px;padding:
  <label>Đơn vị tiền giao dịch</label><select id="btcCurrency"><option>USD</option><option>TWD</option><option>VND</option></select>
  <label>Số tiền cần mua hoặc bán</label><input id="btcAmount" type="number" min="0" step="any" inputmode="decimal" placeholder="Nhập số tiền">
  <label>Giá tại thời điểm giao dịch (theo đơn vị tiền đã chọn)</label><input id="btcTradePrice" type="number" min="0" step="any" inputmode="decimal" placeholder="Ví dụ: 45000">
- <label>Quy đổi tỷ giá</label>
- <div class="fx-row">
-  <div class="fx-side"><select id="btcFxFromCur"><option>USD</option><option>TWD</option><option>VND</option></select><input id="btcFxFromVal" type="number" min="0" step="any" inputmode="decimal" value="1" placeholder="Giá trị"></div>
-  <div class="fx-equals" aria-hidden="true">=</div>
-  <div class="fx-side"><select id="btcFxToCur"><option>USD</option><option>TWD</option><option>VND</option></select><input id="btcFxToVal" type="number" min="0" step="any" inputmode="decimal" value="" placeholder="Nhập tỷ giá"></div>
- </div>
- <p class="notice" id="btcFxStatus">Hai bên tỷ giá hoạt động độc lập với đơn vị tiền giao dịch. Bạn tự chọn hai đồng tiền và nhập cả hai giá trị; hệ thống không tự đổi cặp hoặc tự sửa số bạn nhập. Khi cần quy đổi sang USD, hệ thống dùng tỷ giá tham chiếu cho đồng tiền không nằm trong cặp.</p>
+ <p class="notice" id="btcFxStatus">Tỷ giá USD/TWD/VND được hệ thống tự cập nhật trực tuyến và lưu theo từng giao dịch.</p>
  <div class="row" style="margin-top:10px"><button type="button" class="primary" onclick="saveBtcTrade()" id="btcSaveBtn">Lưu giao dịch</button><button type="button" onclick="cancelBtcEdit()" id="btcCancelBtn" class="hidden">Hủy sửa</button></div>
 </details>
 <details><summary>Lịch sử giao dịch</summary><div id="btcHistory" style="margin-top:8px"></div></details>
 <p class="notice">Giá trực tuyến là giá tham chiếu từ Binance, không đảm bảo trùng giá khớp lệnh tại sàn của bạn. Giá vốn dùng bình quân gia quyền. Tỷ giá nhập được lưu cố định theo từng giao dịch.</p>
 </section>
 
+
+<section id="independentFx">
+<h2>7. Công cụ quy đổi tiền tệ</h2>
+<div class="fx-row fx-currency-row">
+ <div class="fx-side"><select id="calcFxLeftCur" aria-label="Tiền tệ bên trái"><option value="USD">USD</option><option value="TWD">TWD</option><option value="VND">VND</option></select></div>
+ <div aria-hidden="true"></div>
+ <div class="fx-side"><select id="calcFxRightCur" aria-label="Tiền tệ bên phải"><option value="VND">VND</option><option value="USD">USD</option><option value="TWD">TWD</option></select></div>
+</div>
+<div class="metric fx-rate">
+ <label id="calcFxRateLabel">Tỷ giá · 1 USD = VND</label>
+ <input id="calcFxRate" type="number" min="0" step="any" inputmode="decimal" value="26000" placeholder="Nhập tỷ giá">
+</div>
+<div class="fx-row fx-amount-row" style="margin-top:12px">
+ <div class="fx-side"><label id="calcFxLeftLabel">Số tiền (USD)</label><input id="calcFxLeftAmount" type="number" step="any" inputmode="decimal" placeholder="Nhập số tiền"></div>
+ <div class="fx-equals" aria-hidden="true">⇄</div>
+ <div class="fx-side"><label id="calcFxRightLabel">Số tiền (VND)</label><input id="calcFxRightAmount" type="number" step="any" inputmode="decimal" placeholder="Nhập số tiền"></div>
+</div>
+<p class="notice" id="calcFxStatus">Nhập số tiền vào một trong hai ô. Ô còn lại sẽ tự động tính theo tỷ giá bên trên.</p>
+</section>
+
 <section>
-<h2>7. Sao lưu và khôi phục</h2>
+<h2>8. Sao lưu và khôi phục</h2>
 <p class="notice">Sao lưu tạo một file JSON chứa toàn bộ dữ liệu tài chính. Trên iPhone, hãy chọn lưu vào ứng dụng Tệp → Trên iPhone của tôi hoặc iCloud Drive. Khi cần, dùng Khôi phục từ file để nạp lại dữ liệu.</p>
 <div class="row"><button class="primary" onclick="backup()">Lưu bản sao lưu JSON</button><button onclick="document.getElementById('restoreFile').click()">Khôi phục từ file</button></div>
 <input id="restoreFile" type="file" accept="application/json,.json" class="hidden" onchange="restore(event)">
@@ -225,52 +239,33 @@ function syncEditCategories(){
  if(cats.includes(old))$('editCategory').value=old;
 }
 // ===== BTC INVESTMENT MODULE =====
-let btcType='buy',btcEditingId=null,btcMarketPrice=null,btcMarketUpdated=null,btcDisplayRates={USD:1};
+let btcType='buy',btcEditingId=null,btcEditingCurrency=null,btcEditingFx=null,btcMarketPrice=null,btcMarketUpdated=null,btcDisplayRates={USD:1};
 const btcFmt=(n,cur='USD',digits=2)=>Number(n||0).toLocaleString('en-US',{minimumFractionDigits:digits,maximumFractionDigits:digits})+' '+cur;
 function setBtcType(t){btcType=t;$('btcBuyTab').classList.toggle('active',t==='buy');$('btcSellTab').classList.toggle('active',t==='sell');$('btcFormTitle').textContent=(btcEditingId?'Sửa':'Thêm')+' giao dịch '+(t==='buy'?'MUA':'BÁN');}
-function setBtcFxPair(currency=$('btcCurrency').value, keepValues=false){
- // Tỷ giá là công cụ độc lập: không đổi cặp tiền theo đơn vị giao dịch.
- if(keepValues)return;
- const fc=$('btcFxFromCur').value,tc=$('btcFxToCur').value;
- if(fc===tc){$('btcFxToCur').value=fc==='USD'?'TWD':'USD';}
- if(!$('btcFxFromVal').value)$('btcFxFromVal').value='1';
- if(!$('btcFxToVal').value)$('btcFxToVal').value='';
-}
 function btcFxRateFor(cur){
- const fc=$('btcFxFromCur').value,tc=$('btcFxToCur').value,fv=Number($('btcFxFromVal').value),tv=Number($('btcFxToVal').value);
  if(cur==='USD')return 1;
- if(!(fv>0&&tv>0)||fc===tc)return null;
- const ratio=tv/fv; // số đơn vị tiền bên phải cho 1 đơn vị tiền bên trái
- // Tỷ giá nhập được ưu tiên nếu đồng tiền giao dịch nằm trong cặp đã chọn.
- if(fc==='USD'&&tc===cur)return 1/ratio;
- if(tc==='USD'&&fc===cur)return ratio;
- // Cặp không có USD: dùng tỷ giá tham chiếu trực tuyến để quy đổi chéo.
- if(fc!=='USD'&&tc!=='USD'){
-  if(cur===fc){const anchor=Number(btcDisplayRates[tc]);return anchor>0?ratio/anchor:null;}
-  if(cur===tc){const anchor=Number(btcDisplayRates[fc]);return anchor>0?1/(anchor*ratio):null;}
- }
- // Nếu đơn vị giao dịch không thuộc cặp đang nhập, dùng tỷ giá tham chiếu riêng của đồng đó.
- const anchor=Number(btcDisplayRates[cur]);return anchor>0?1/anchor:null;
+ const perUsd=Number(btcDisplayRates[cur]);
+ return perUsd>0?1/perUsd:null;
 }
-function btcCalculate(){const amount=Number($('btcAmount').value),p=Number($('btcTradePrice').value),q=(amount>0&&p>0)?amount/p:0,fx=btcFxRateFor($('btcCurrency').value);return {q,p,amount,fee:0,fx,cur:$('btcCurrency').value,date:$('btcDate').value};}
-['btcAmount','btcTradePrice','btcCurrency','btcFxFromCur','btcFxToCur','btcFxFromVal','btcFxToVal'].forEach(id=>document.addEventListener('input',e=>{if(e.target&&e.target.id===id)btcCalculate()}));
-$('btcCurrency').addEventListener('change',()=>btcCalculate());['btcFxFromCur','btcFxToCur','btcFxFromVal','btcFxToVal'].forEach(id=>$(id).addEventListener('change',()=>btcCalculate()));
+function btcCalculate(){const amount=Number($('btcAmount').value),p=Number($('btcTradePrice').value),q=(amount>0&&p>0)?amount/p:0,cur=$('btcCurrency').value;let fx=btcFxRateFor(cur);if(btcEditingId&&cur===btcEditingCurrency&&btcEditingFx>0)fx=btcEditingFx;return {q,p,amount,fee:0,fx,cur,date:$('btcDate').value};}
+['btcAmount','btcTradePrice','btcCurrency'].forEach(id=>document.addEventListener('input',e=>{if(e.target&&e.target.id===id)btcCalculate()}));
+$('btcCurrency').addEventListener('change',()=>{btcCalculate();});
 function btcHistoryValid(trades){let qty=0;for(const t of [...trades].sort((a,b)=>a.date.localeCompare(b.date)||Number(a.id)-Number(b.id))){const q=Number(t.qty);if(t.type==='buy')qty+=q;else{if(q>qty+1e-10)return false;qty-=q;if(qty<1e-10)qty=0}}return true;}
 function btcLedger(){let qty=0,cost=0,realized=0,totalBought=0;const trades=[...(data.btcTrades||[])].sort((a,b)=>a.date.localeCompare(b.date)||Number(a.id)-Number(b.id));for(const t of trades){const q=Number(t.qty),gross=q*Number(t.price)*Number(t.fx);if(t.type==='buy'){qty+=q;cost+=gross;totalBought+=gross}else{if(q>qty+1e-10)continue;const avg=qty>0?cost/qty:0;realized+=gross-avg*q;cost-=avg*q;qty-=q;if(qty<1e-10){qty=0;cost=0}}}return {qty,cost,avg:qty?cost/qty:0,realized,totalBought};}
 async function refreshBtcMarket(showAlert=false){const status=$('btcPriceStatus');if(status)status.textContent='Đang cập nhật giá…';try{const r=await fetch('https://api.binance.com/api/v3/ticker/price?symbol=BTCUSDT',{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const j=await r.json();btcMarketPrice=Number(j.price);if(!Number.isFinite(btcMarketPrice)||btcMarketPrice<=0)throw Error('Giá không hợp lệ');btcMarketUpdated=new Date();renderBtcPortfolio();if(status)status.textContent='Nguồn Binance · Cập nhật '+btcMarketUpdated.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit',second:'2-digit',timeZone:'Asia/Taipei'})+' (giờ Đài Loan).'}catch(e){if(status)status.textContent='Không cập nhật được giá. '+(btcMarketPrice?'Đang giữ giá gần nhất.':'Chưa có giá thị trường.');if(showAlert)alert('Không lấy được giá trực tuyến. Kiểm tra kết nối mạng rồi thử lại.')}}
-async function fetchBtcDisplayRates(){try{const r=await fetch('https://open.er-api.com/v6/latest/USD',{cache:'no-store'});if(!r.ok)throw Error();const j=await r.json();if(j.result==='success'){btcDisplayRates={USD:1,TWD:Number(j.rates.TWD)||null,VND:Number(j.rates.VND)||null};if(!btcEditingId&&$('btcFxFromCur').value==='USD'&&$('btcFxToCur').value===($('btcCurrency').value==='USD'?'TWD':$('btcCurrency').value)&&Number($('btcFxFromVal').value)===1&&(!Number($('btcFxToVal').value)||Number($('btcFxToVal').value)===1))setBtcFxPair($('btcCurrency').value);renderBtcPortfolio()}}catch(e){/* keep last known display rates */}}
+async function fetchBtcDisplayRates(){try{const r=await fetch('https://open.er-api.com/v6/latest/USD',{cache:'no-store'});if(!r.ok)throw Error();const j=await r.json();if(j.result==='success'){btcDisplayRates={USD:1,TWD:Number(j.rates.TWD)||null,VND:Number(j.rates.VND)||null};const fxStatus=$('btcFxStatus');if(fxStatus)fxStatus.textContent='Tỷ giá USD/TWD/VND được tự cập nhật trực tuyến; tỷ giá tại thời điểm lưu sẽ được giữ cố định cho giao dịch.';renderBtcPortfolio()}}catch(e){/* keep last known display rates */}}
 function renderBtcPortfolio(){if(!Array.isArray(data.btcTrades))data.btcTrades=[];const l=btcLedger(),cur=data.settings.currency||'TWD',rate=btcDisplayRates[cur]||null,displayCur=rate?cur:'USD',convert=n=>n*(rate||1),fmt=n=>btcFmt(convert(n),displayCur,displayCur==='VND'?0:2),val=btcMarketPrice===null?null:l.qty*btcMarketPrice;
 $('btcCost').textContent=fmt(l.totalBought);$('btcAvg').textContent=l.qty?btcFmt(convert(l.avg),displayCur,displayCur==='VND'?0:2):'—';$('btcValue').textContent=val===null?'—':fmt(val);$('btcRealized').textContent=fmt(l.realized);
 const realizedEl=$('btcRealized');realizedEl.classList.remove('positive','negative');realizedEl.classList.add(l.realized>=0?'positive':'negative');
 if(!rate&&cur!=='USD')$('btcPriceStatus').textContent='Chưa lấy được tỷ giá hiện tại '+cur+'/USD; các chỉ tiêu tạm hiển thị bằng USD.';
 $('btcHistory').innerHTML=data.btcTrades.length?[...data.btcTrades].sort((a,b)=>b.date.localeCompare(a.date)||Number(b.id)-Number(a.id)).map(t=>`<div class="btc-trade"><div class="between"><div><b class="${t.type==='buy'?'income':'expense'}">${t.type==='buy'?'MUA':'BÁN'}</b><div class="small">${esc(t.date)}</div></div><b>${btcFmt(Number(t.qty)*Number(t.price),t.currency,2)}</b></div><div class="small">Giá: ${btcFmt(t.price,t.currency,2)} / đơn vị</div><div class="actions"><button onclick="editBtcTrade(${Number(t.id)})">Sửa</button><button class="danger" onclick="deleteBtcTrade(${Number(t.id)})">Xóa</button></div></div>`).join(''):'<p class="muted">Chưa có giao dịch.</p>';
 }
-function saveBtcTrade(){const v=btcCalculate();if($('btcFxFromCur').value===$('btcFxToCur').value)return alert('Hai bên tỷ giá phải chọn hai loại tiền khác nhau.');if(!v.date||!(v.amount>0)||!(v.p>0)||!(v.fx>0))return alert('Kiểm tra ngày, số tiền, giá và tỷ giá. Hãy chọn hai đồng tiền khác nhau và nhập đúng tỷ giá.');if(btcType==='sell'){const l=btcLedger(),old=btcEditingId?data.btcTrades.find(t=>t.id===btcEditingId):null;let available=l.qty;if(old&&old.type==='sell'){// Restore the edited sale for validation by recalculating without it.
+function saveBtcTrade(){const v=btcCalculate();if(!v.date||!(v.amount>0)||!(v.p>0)||!(v.fx>0))return alert('Kiểm tra ngày, số tiền và giá. Nếu dùng TWD/VND, hãy kết nối mạng để hệ thống cập nhật tỷ giá.');if(btcType==='sell'){const l=btcLedger(),old=btcEditingId?data.btcTrades.find(t=>t.id===btcEditingId):null;let available=l.qty;if(old&&old.type==='sell'){// Restore the edited sale for validation by recalculating without it.
  const saved=data.btcTrades;data.btcTrades=saved.filter(t=>t.id!==btcEditingId);available=btcLedger().qty;data.btcTrades=saved;
  }if(v.q>available+1e-10)return alert('Số tiền bán vượt quá giá trị BTC hiện có theo giá giao dịch.')}
- const trade={id:btcEditingId||Date.now(),type:btcType,date:v.date,qty:v.q,price:v.p,currency:v.cur,fx:v.fx};const previousTrades=[...data.btcTrades];if(btcEditingId){const i=data.btcTrades.findIndex(t=>t.id===btcEditingId);if(i>=0)data.btcTrades[i]=trade}else data.btcTrades.push(trade);if(!btcHistoryValid(data.btcTrades)){data.btcTrades=previousTrades;return alert('Lịch sử không hợp lệ: tại ngày bán, số BTC bán lớn hơn số BTC đã mua trước ngày đó.');}btcEditingId=null;$('btcFormTitle').textContent='Thêm giao dịch';$('btcSaveBtn').textContent='Lưu giao dịch';$('btcCancelBtn').classList.add('hidden');$('btcAmount').value='';$('btcTradePrice').value='';setBtcType('buy');persist();renderBtcPortfolio();alert('Đã lưu giao dịch. Giá vốn và lãi/lỗ đã được tính lại.')}
-function editBtcTrade(id){const t=data.btcTrades.find(x=>x.id===id);if(!t)return;btcEditingId=id;setBtcType(t.type);$('btcDate').value=t.date;$('btcCurrency').value=t.currency;$('btcAmount').value=(Number(t.qty)*Number(t.price)).toFixed(2);$('btcTradePrice').value=t.price;$('btcFormTitle').textContent='Sửa giao dịch';$('btcSaveBtn').textContent='Lưu thay đổi';$('btcCancelBtn').classList.remove('hidden');btcCalculate();$('btcInvestment').scrollIntoView({behavior:'smooth',block:'start'})}
-function cancelBtcEdit(){btcEditingId=null;$('btcFormTitle').textContent='Thêm giao dịch';$('btcSaveBtn').textContent='Lưu giao dịch';$('btcCancelBtn').classList.add('hidden');$('btcAmount').value='';$('btcTradePrice').value='';setBtcType('buy');btcCalculate()}
+ const trade={id:btcEditingId||Date.now(),type:btcType,date:v.date,qty:v.q,price:v.p,currency:v.cur,fx:v.fx};const previousTrades=[...data.btcTrades];if(btcEditingId){const i=data.btcTrades.findIndex(t=>t.id===btcEditingId);if(i>=0)data.btcTrades[i]=trade}else data.btcTrades.push(trade);if(!btcHistoryValid(data.btcTrades)){data.btcTrades=previousTrades;return alert('Lịch sử không hợp lệ: tại ngày bán, số BTC bán lớn hơn số BTC đã mua trước ngày đó.');}btcEditingId=null;btcEditingCurrency=null;btcEditingFx=null;$('btcFormTitle').textContent='Thêm giao dịch';$('btcSaveBtn').textContent='Lưu giao dịch';$('btcCancelBtn').classList.add('hidden');$('btcAmount').value='';$('btcTradePrice').value='';setBtcType('buy');persist();renderBtcPortfolio();alert('Đã lưu giao dịch. Giá vốn và lãi/lỗ đã được tính lại.')}
+function editBtcTrade(id){const t=data.btcTrades.find(x=>x.id===id);if(!t)return;btcEditingId=id;btcEditingCurrency=t.currency;btcEditingFx=Number(t.fx);setBtcType(t.type);$('btcDate').value=t.date;$('btcCurrency').value=t.currency;$('btcAmount').value=(Number(t.qty)*Number(t.price)).toFixed(2);$('btcTradePrice').value=t.price;$('btcFormTitle').textContent='Sửa giao dịch';$('btcSaveBtn').textContent='Lưu thay đổi';$('btcCancelBtn').classList.remove('hidden');btcCalculate();$('btcInvestment').scrollIntoView({behavior:'smooth',block:'start'})}
+function cancelBtcEdit(){btcEditingId=null;btcEditingCurrency=null;btcEditingFx=null;$('btcFormTitle').textContent='Thêm giao dịch';$('btcSaveBtn').textContent='Lưu giao dịch';$('btcCancelBtn').classList.add('hidden');$('btcAmount').value='';$('btcTradePrice').value='';setBtcType('buy');btcCalculate()}
 function deleteBtcTrade(id){if(!confirm('Xóa giao dịch BTC này? Giá vốn và lãi/lỗ sẽ được tính lại.'))return;data.btcTrades=data.btcTrades.filter(t=>t.id!==id);if(btcEditingId===id)cancelBtcEdit();persist();renderBtcPortfolio()}
 
 function backup(){
@@ -283,7 +278,53 @@ function backup(){
  alert('Đã tạo file sao lưu. Trên iPhone, mở mục Tải về của Safari hoặc chọn Chia sẻ → Lưu vào Tệp để cất giữ file JSON.');
 }
 function restore(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!d.tx||!d.cats||!d.groups)throw Error();data=d;if(!data.settings)data.settings={currency:"TWD"};if(!Array.isArray(data.btcTrades))data.btcTrades=[];delete data.settings.backupEmail;if(!["USD","TWD","VND"].includes(data.settings.currency))data.settings.currency="TWD";$("currency").value=data.settings.currency;persist();render();alert('Đã khôi phục dữ liệu.')}catch(err){alert('Tệp sao lưu không hợp lệ.')}finally{e.target.value=''}};r.readAsText(f)}
-(function init(){for(let i=1;i<=12;i++)$('month').add(new Option('Tháng '+i,String(i)));$('month').value='12';$('entryDate').value=new Date().toISOString().slice(0,10);$('currency').value=data.settings.currency;render();$('btcDate').value=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Taipei'});$('btcCurrency').value='USD';setBtcFxPair('USD');renderBtcPortfolio();refreshBtcMarket();fetchBtcDisplayRates();setInterval(refreshBtcMarket,60000);setInterval(fetchBtcDisplayRates,300000)})();
+
+// ===== INDEPENDENT TWO-WAY CURRENCY CALCULATOR =====
+(function initIndependentFx(){
+ const ids=['calcFxLeftCur','calcFxRightCur','calcFxRate','calcFxLeftAmount','calcFxRightAmount'];
+ const $fx=id=>document.getElementById(id);
+ let lastEdited='left';
+ let saved={};
+ try{saved=JSON.parse(localStorage.getItem('financeFxCalculatorV1')||'{}')||{}}catch(e){}
+ if(saved.leftCur)$fx('calcFxLeftCur').value=saved.leftCur;
+ if(saved.rightCur)$fx('calcFxRightCur').value=saved.rightCur;
+ if(saved.rate!==undefined)$fx('calcFxRate').value=saved.rate;
+ if(saved.leftAmount!==undefined)$fx('calcFxLeftAmount').value=saved.leftAmount;
+ if(saved.rightAmount!==undefined)$fx('calcFxRightAmount').value=saved.rightAmount;
+ function updateLabels(){
+  const l=$fx('calcFxLeftCur').value,r=$fx('calcFxRightCur').value;
+  $fx('calcFxLeftLabel').textContent='Số tiền ('+l+')';
+  $fx('calcFxRightLabel').textContent='Số tiền ('+r+')';
+  $fx('calcFxRateLabel').textContent='Tỷ giá · 1 '+l+' = '+r;
+  $fx('calcFxStatus').textContent=l===r?'Hãy chọn hai loại tiền tệ khác nhau.':'Nhập số tiền vào một trong hai ô. Ô còn lại sẽ tự động tính theo tỷ giá bên trên.';
+ }
+ function persistFx(){
+  try{localStorage.setItem('financeFxCalculatorV1',JSON.stringify({leftCur:$fx('calcFxLeftCur').value,rightCur:$fx('calcFxRightCur').value,rate:$fx('calcFxRate').value,leftAmount:$fx('calcFxLeftAmount').value,rightAmount:$fx('calcFxRightAmount').value}))}catch(e){}
+ }
+ function calculate(side){
+  lastEdited=side;
+  const l=$fx('calcFxLeftCur').value,r=$fx('calcFxRightCur').value,rate=Number($fx('calcFxRate').value);
+  const left=$fx('calcFxLeftAmount'),right=$fx('calcFxRightAmount');
+  updateLabels();
+  if(l===r||!(rate>0)){if(side==='left')right.value='';else left.value='';persistFx();return}
+  if(side==='left'){
+   if(left.value.trim()===''){right.value='';}else right.value=String(Number(left.value)*rate);
+  }else{
+   if(right.value.trim()===''){left.value='';}else left.value=String(Number(right.value)/rate);
+  }
+  persistFx();
+ }
+ $fx('calcFxLeftAmount').addEventListener('input',()=>calculate('left'));
+ $fx('calcFxRightAmount').addEventListener('input',()=>calculate('right'));
+ $fx('calcFxRate').addEventListener('input',()=>calculate(lastEdited));
+ $fx('calcFxLeftCur').addEventListener('change',()=>{updateLabels();calculate(lastEdited)});
+ $fx('calcFxRightCur').addEventListener('change',()=>{updateLabels();calculate(lastEdited)});
+ updateLabels();
+ if($fx('calcFxLeftAmount').value!=='')calculate('left');
+ else if($fx('calcFxRightAmount').value!=='')calculate('right');
+})();
+
+(function init(){for(let i=1;i<=12;i++)$('month').add(new Option('Tháng '+i,String(i)));$('month').value='12';$('entryDate').value=new Date().toISOString().slice(0,10);$('currency').value=data.settings.currency;render();$('btcDate').value=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Taipei'});$('btcCurrency').value='USD';$('btcFx').value='1';renderBtcPortfolio();refreshBtcMarket();fetchBtcDisplayRates();setInterval(refreshBtcMarket,60000);setInterval(fetchBtcDisplayRates,300000)})();
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js').catch(err => console.warn('Không đăng ký được offline cache:', err));
