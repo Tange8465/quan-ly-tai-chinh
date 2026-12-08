@@ -48,12 +48,30 @@ details{border:1px solid var(--line);border-radius:12px;margin-top:10px;padding:
 
 .date-value{display:none!important}.date-trigger{width:100%;text-align:center;font-weight:600;min-height:48px;margin:0 0 2px}
 .calendar-backdrop{position:fixed;inset:0;background:#0009;z-index:9998;display:flex;align-items:center;justify-content:center;padding:18px}.calendar-panel{width:min(100%,390px);background:#29292c;border:1px solid #555;border-radius:22px;padding:16px;box-shadow:0 18px 60px #0009}.calendar-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}.calendar-head strong{font-size:18px;text-transform:capitalize}.calendar-head button,.calendar-actions button{min-height:40px;padding:7px 12px}.calendar-week,.calendar-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}.calendar-week span{font-size:11px;color:var(--muted);font-weight:700;padding:8px 0}.calendar-day{padding:0!important;min-height:42px!important;border-radius:50%!important;background:transparent;border-color:transparent}.calendar-day.selected{background:#438cf0!important;color:white!important}.calendar-day.today{border-color:var(--blue)}.calendar-actions{display:flex;justify-content:space-between;gap:10px;margin-top:16px}.calendar-actions button{flex:1}.calendar-actions .confirm{background:#438cf0;color:white;border-color:#438cf0}.calendar-backdrop.hidden{display:none!important}
+.settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.settings-grid .settings-group{margin-top:0;min-width:0;padding:8px 12px 12px}.settings-grid .settings-group h3{font-size:15px;line-height:1.25;min-height:0;margin:0 0 8px}.settings-grid .settings-group label{display:block;font-size:11px;line-height:1.3;min-height:0;margin:8px 0 5px}.settings-grid .settings-group select{display:block;width:100%;margin:0;padding:9px 7px;font-size:14px}.settings-backup{border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px}.settings-backup h3{margin:0 0 10px}.settings-backup .row>*{min-width:0}
 </style>
 </head>
 <body><main>
 <header class="top"><div class="brand-title"><h1>PERSONAL ECONOMIC SYSTEM</h1><div class="sub" data-i18n="Nền tảng quản lý kinh tế cá nhân">Nền tảng quản lý kinh tế cá nhân</div></div></header>
+<section id="independentFx">
+<h2>1. Công cụ quy đổi tiền tệ</h2>
+<div class="fx-row fx-currency-row">
+ <div class="fx-side"><select id="calcFxLeftCur" aria-label="Tiền tệ bên trái"><option value="USD">USD</option><option value="TWD">TWD</option><option value="VND">VND</option></select></div>
+ <div aria-hidden="true"></div>
+ <div class="fx-side"><select id="calcFxRightCur" aria-label="Tiền tệ bên phải"><option value="VND">VND</option><option value="USD">USD</option><option value="TWD">TWD</option></select></div>
+</div>
+<div class="metric fx-rate">
+ <label id="calcFxRateLabel">Tỷ giá · 1 USD = VND</label>
+ <input id="calcFxRate" type="number" min="0" step="any" value="26000" readonly aria-label="Tỷ giá tự động cập nhật">
+</div>
+<div class="fx-row fx-amount-row" style="margin-top:12px">
+ <div class="fx-side"><label id="calcFxLeftLabel">Số tiền (USD)</label><input id="calcFxLeftAmount" type="number" step="any" inputmode="decimal" placeholder="Nhập số tiền"></div>
+ <div class="fx-equals" aria-hidden="true">⇄</div>
+ <div class="fx-side"><label id="calcFxRightLabel">Số tiền (VND)</label><input id="calcFxRightAmount" type="number" step="any" inputmode="decimal" placeholder="Nhập số tiền"></div>
+</div>
+<p class="notice" id="calcFxStatus">Tỷ giá tham khảo đang tải...</p>
+</section>
 
-<section><div class="timebar"><select id="currency" class="currency-select" aria-label="Chọn đơn vị tiền tệ" onchange="changeCurrency()"><option value="USD">USD</option><option value="TWD">TWD</option><option value="VND">VND</option></select><select id="month" aria-label="Chọn tháng" onchange="render()"></select><input id="year" aria-label="Nhập năm" inputmode="numeric" value="2026" onchange="render()" placeholder="Năm"></div><div id="chart" class="barwrap"></div><div class="pills small"><span><i class="legend-dot legend-income"></i>Thu nhập</span><span><i class="legend-dot legend-expense"></i>Chi phí</span></div></section>
 
 <section>
 <div class="between"><h2>Nhập giao dịch</h2></div>
@@ -67,21 +85,19 @@ details{border:1px solid var(--line);border-radius:12px;margin-top:10px;padding:
 
 
 
-<section><h2>1. Quản lý thu nhập</h2><div id="incomeMetrics" class="grid"></div>
-<details><summary>Quản lý danh mục thu nhập</summary><div class="row" style="margin-top:10px"><input id="newIncome" placeholder="Tên nguồn thu mới"><button class="fit" onclick="addIncomeCategory()">Thêm</button></div><div id="incomeCategories"></div></details></section>
-
-<section><h2>2. Phân bổ thu nhập</h2><div id="allocation"></div><details><summary>Thiết lập tỷ lệ và quản lý nhóm phân bổ</summary>
+<section><h2>2. Quản lý thu nhập</h2><div id="incomeMetrics" class="grid"></div>
+<details><summary>Quản lý danh mục thu nhập</summary><div class="row" style="margin-top:10px"><input id="newIncome" placeholder="Tên nguồn thu mới"><button class="fit" onclick="addIncomeCategory()">Thêm</button></div><div id="incomeCategories"></div></details>
+<details><summary>Phân bổ thu nhập</summary><div id="allocation"></div><details><summary>Thiết lập tỷ lệ và quản lý nhóm phân bổ</summary>
 <div id="allocationInputs" style="margin-top:10px"></div>
 <div class="between" style="margin-top:12px"><b>Tổng tỷ lệ</b><b id="allocationTotal">100%</b></div>
-<div style="border-top:1px solid var(--line);margin-top:14px;padding-top:12px">
-<b>Thêm nhóm phân bổ</b>
-<div class="row" style="margin-top:9px"><input id="newAllocationGroup" placeholder="Nhập tên nhóm mới"><button class="fit" type="button" onclick="addAllocationGroup()">Thêm</button></div>
-<div class="small" style="margin:7px 0">Có thể đổi tên hoặc xóa nhóm bên dưới. Nhóm có giao dịch sẽ không thể xóa.</div>
-<div id="allocationGroupManager"></div>
-</div></details></section>
+<div style="border-top:1px solid var(--line);margin-top:14px;padding-top:12px"><b>Thêm nhóm phân bổ</b><div class="row" style="margin-top:9px"><input id="newAllocationGroup" placeholder="Nhập tên nhóm mới"><button class="fit" type="button" onclick="addAllocationGroup()">Thêm</button></div><div class="small" style="margin:7px 0">Có thể đổi tên hoặc xóa nhóm bên dưới. Nhóm có giao dịch sẽ không thể xóa.</div><div id="allocationGroupManager"></div></div></details></details>
+<details><summary>Lịch sử thu nhập</summary><div id="incomeHistory"></div></details>
+</section>
 
-<section><h2>3. Quản lý chi phí</h2><div id="groups" class="grid"></div><div class="card" style="margin:12px 0 0"><h2 id="selectedTitle">Sinh hoạt</h2><div class="grid"><div class="metric"><div class="small">Ngân sách phân bổ</div><div class="v" id="budget">0</div></div><div class="metric"><div class="small">Chi thực tế</div><div class="v expense" id="spent">0</div></div><div class="metric" style="grid-column:1/-1"><div class="small">Còn lại</div><div class="v" id="remaining">0</div></div></div><label>Hạn mức chi phí riêng (tùy chọn)</label><input id="limit" type="number" inputmode="decimal" placeholder="Nhập hạn mức riêng" onchange="saveLimit()"><div id="categoryMetrics" class="grid" style="margin-top:10px"></div>
-<details><summary>Quản lý danh mục chi phí</summary><div class="row" style="margin-top:10px"><input id="newExpense" placeholder="Tên danh mục mới"><button class="fit" onclick="addExpenseCategory()">Thêm</button></div><div id="expenseCategories"></div></details></div></section>
+
+
+<section><h2>3. Quản lý chi phí</h2><div id="groups" class="grid"></div><div class="card" style="margin:12px 0 0"><h2 id="selectedTitle">Sinh hoạt</h2><div class="grid"><div class="metric"><div class="small">Ngân sách phân bổ</div><div class="v" id="budget">0</div></div><div class="metric"><div class="small">Chi thực tế</div><div class="v expense" id="spent">0</div></div><div class="metric" style="grid-column:1/-1"><div class="small">Còn lại</div><div class="v" id="remaining">0</div></div></div><label>Hạn mức chi phí riêng (tùy chọn)</label><input id="limit" type="number" inputmode="decimal" placeholder="Nhập hạn mức riêng" onchange="saveLimit()"><div id="categoryMetrics" class="grid" style="margin-top:10px"></div></div>
+<details><summary>Quản lý danh mục chi phí</summary><div class="row" style="margin-top:10px"><input id="newExpense" placeholder="Tên danh mục mới"><button class="fit" onclick="addExpenseCategory()">Thêm</button></div><div id="expenseCategories"></div></details><details><summary>Lịch sử chi tiêu</summary><div id="expenseHistory"></div></details></section>
 
 <section id="loanModule">
  <h2>4. Quản lý khoản vay</h2>
@@ -100,18 +116,8 @@ details{border:1px solid var(--line);border-radius:12px;margin-top:10px;padding:
  <p class="notice">Nguyên tắc hạch toán: tiền gốc trả làm giảm dư nợ, không tính là chi phí. Tiền lãi được tính vào chi phí. Tổng tiền trả vẫn được ghi nhận là dòng tiền ra.</p>
 </section>
 
-<section><h2>5. Lịch sử giao dịch</h2><details class="history-detail"><summary>Chi tiết</summary><div class="pills"><button class="active" data-filter="all" onclick="setFilter('all',this)">Tất cả</button><button data-filter="expense" onclick="setFilter('expense',this)">Chi tiêu</button><button data-filter="income" onclick="setFilter('income',this)">Thu nhập</button></div><div id="history"></div></details></section>
-
-<section><h2 data-i18n="6. Báo cáo tổng hợp">6. Báo cáo tổng hợp</h2>
-<div class="pills report-tabs"><button type="button" id="reportMonthTab" class="active" onclick="setReportPeriod('month')" data-i18n="Tháng">Tháng</button><button type="button" id="reportYearTab" onclick="setReportPeriod('year')" data-i18n="Năm">Năm</button></div>
-<div id="monthlyReport"><div class="row report-year"><div style="flex:1"><label data-i18n="Tháng cần xem">Tháng cần xem</label><select id="reportMonth" onchange="renderReport()"></select></div><div style="flex:1"><label data-i18n="Năm cần xem">Năm cần xem</label><input id="reportMonthYear" value="2026" inputmode="numeric" onchange="renderReport()"></div></div>
-<div class="grid"><div class="metric"><div class="small" data-i18n="Tổng thu tháng">Tổng thu tháng</div><div class="v income" id="monthlyIncome">0</div></div><div class="metric"><div class="small" data-i18n="Tổng chi tháng">Tổng chi tháng</div><div class="v expense" id="monthlyExpense">0</div></div><div class="metric" style="grid-column:1/-1"><div class="small" data-i18n="Chênh lệch thu − chi tháng">Chênh lệch thu − chi tháng</div><div class="v" id="monthlyBalance">0</div></div></div>
-<div style="margin-top:14px"><b data-i18n="Chi phí theo nhóm">Chi phí theo nhóm</b><div id="monthlyGroupBreakdown" style="margin-top:8px"></div></div></div>
-<div id="annualReport" class="hidden"><div class="report-year"><label data-i18n="Năm cần xem">Năm cần xem</label><input id="reportYear" value="2026" inputmode="numeric" onchange="renderReport()"></div><div class="grid"><div class="metric"><div class="small" data-i18n="Tổng thu năm">Tổng thu năm</div><div class="v income" id="annualIncome">0</div></div><div class="metric"><div class="small" data-i18n="Tổng chi năm">Tổng chi năm</div><div class="v expense" id="annualExpense">0</div></div><div class="metric" style="grid-column:1/-1"><div class="small" data-i18n="Chênh lệch thu − chi năm">Chênh lệch thu − chi năm</div><div class="v" id="annualBalance">0</div></div></div></div></section>
-<p class="notice">Dữ liệu được lưu trên thiết bị này. Hãy tải file JSON và lưu vào ứng dụng Tệp để có bản dự phòng khi đổi hoặc mất thiết bị.</p>
-
 <section id="btcInvestment">
-<h2>7. Quản lý danh mục đầu tư</h2>
+<h2>5. Quản lý đầu tư</h2>
 <div class="grid">
  <div class="metric"><div class="small">Tổng vốn đã mua</div><div class="v" id="btcCost">0 USD</div></div>
  <div class="metric"><div class="small">Giá vốn trung bình</div><div class="v" id="btcAvg">0 USD</div></div>
@@ -133,34 +139,32 @@ details{border:1px solid var(--line);border-radius:12px;margin-top:10px;padding:
 <p class="notice">Giá trực tuyến là giá tham chiếu từ Binance, không đảm bảo trùng giá khớp lệnh tại sàn của bạn. Giá vốn dùng bình quân gia quyền. Tỷ giá nhập được lưu cố định theo từng giao dịch.</p>
 </section>
 
+<section><h2 data-i18n="6. Báo cáo tổng hợp">6. Báo cáo tổng hợp</h2>
+<div class="pills report-tabs"><button type="button" id="reportMonthTab" class="active" onclick="setReportPeriod('month')" data-i18n="Tháng">Tháng</button><button type="button" id="reportYearTab" onclick="setReportPeriod('year')" data-i18n="Năm">Năm</button></div>
+<div class="barwrap" id="chart"></div><div class="pills small"><span><i class="legend-dot legend-income"></i>Thu nhập</span><span><i class="legend-dot legend-expense"></i>Chi phí</span></div>
+<div id="monthlyReport"><div class="row report-year"><div style="flex:1"><label data-i18n="Tháng cần xem">Tháng cần xem</label><select id="reportMonth" onchange="renderReport()"></select></div><div style="flex:1"><label data-i18n="Năm cần xem">Năm cần xem</label><input id="reportMonthYear" value="2026" inputmode="numeric" onchange="renderReport()"></div></div>
+<div class="grid"><div class="metric"><div class="small" data-i18n="Tổng thu tháng">Tổng thu tháng</div><div class="v income" id="monthlyIncome">0</div></div><div class="metric"><div class="small" data-i18n="Tổng chi tháng">Tổng chi tháng</div><div class="v expense" id="monthlyExpense">0</div></div><div class="metric" style="grid-column:1/-1"><div class="small" data-i18n="Chênh lệch thu − chi tháng">Chênh lệch thu − chi tháng</div><div class="v" id="monthlyBalance">0</div></div></div>
+<div style="margin-top:14px"><b data-i18n="Chi phí theo nhóm">Chi phí theo nhóm</b><div id="monthlyGroupBreakdown" style="margin-top:8px"></div></div></div>
+<div id="annualReport" class="hidden"><div class="report-year"><label data-i18n="Năm cần xem">Năm cần xem</label><input id="reportYear" value="2026" inputmode="numeric" onchange="renderReport()"></div><div class="grid"><div class="metric"><div class="small" data-i18n="Tổng thu năm">Tổng thu năm</div><div class="v income" id="annualIncome">0</div></div><div class="metric"><div class="small" data-i18n="Tổng chi năm">Tổng chi năm</div><div class="v expense" id="annualExpense">0</div></div><div class="metric" style="grid-column:1/-1"><div class="small" data-i18n="Chênh lệch thu − chi năm">Chênh lệch thu − chi năm</div><div class="v" id="annualBalance">0</div></div></div></div></section>
 
-<section id="independentFx">
-<h2>8. Công cụ quy đổi tiền tệ</h2>
-<div class="fx-row fx-currency-row">
- <div class="fx-side"><select id="calcFxLeftCur" aria-label="Tiền tệ bên trái"><option value="USD">USD</option><option value="TWD">TWD</option><option value="VND">VND</option></select></div>
- <div aria-hidden="true"></div>
- <div class="fx-side"><select id="calcFxRightCur" aria-label="Tiền tệ bên phải"><option value="VND">VND</option><option value="USD">USD</option><option value="TWD">TWD</option></select></div>
-</div>
-<div class="metric fx-rate">
- <label id="calcFxRateLabel">Tỷ giá · 1 USD = VND</label>
- <input id="calcFxRate" type="number" min="0" step="any" value="26000" readonly aria-label="Tỷ giá tự động cập nhật">
-</div>
-<div class="fx-row fx-amount-row" style="margin-top:12px">
- <div class="fx-side"><label id="calcFxLeftLabel">Số tiền (USD)</label><input id="calcFxLeftAmount" type="number" step="any" inputmode="decimal" placeholder="Nhập số tiền"></div>
- <div class="fx-equals" aria-hidden="true">⇄</div>
- <div class="fx-side"><label id="calcFxRightLabel">Số tiền (VND)</label><input id="calcFxRightAmount" type="number" step="any" inputmode="decimal" placeholder="Nhập số tiền"></div>
-</div>
-<p class="notice" id="calcFxStatus">Tỷ giá tham khảo đang tải...</p>
-</section>
 
-<section>
-<h2>9. Sao lưu và khôi phục</h2>
+
+
+
+
+<section id="settingsModule"><h2>7. Cài đặt</h2>
+<div class="settings-grid">
+ <div class="settings-group"><h3 data-i18n="Đơn vị tiền tệ">Đơn vị tiền tệ</h3><select id="currency" class="currency-select" aria-label="Chọn đơn vị tiền tệ" onchange="changeCurrency()"><option value="USD">USD</option><option value="TWD">TWD</option><option value="VND">VND</option></select></div>
+ <div class="settings-group"><h3 data-i18n="Ngôn ngữ">Ngôn ngữ</h3><select id="languageSelect" aria-label="Chọn ngôn ngữ" onchange="setLanguage(this.value)"><option value="vi">Tiếng Việt</option><option value="en">English</option><option value="zh-TW">繁體中文</option></select></div>
+</div>
+<div class="settings-group settings-backup">
+<h3>Sao lưu và khôi phục</h3>
 <p class="notice">Sao lưu tạo một file JSON chứa toàn bộ dữ liệu tài chính. Trên iPhone, hãy chọn lưu vào ứng dụng Tệp → Trên iPhone của tôi hoặc iCloud Drive. Khi cần, dùng Khôi phục từ file để nạp lại dữ liệu.</p>
 <div class="row"><button class="primary" onclick="backup()">Lưu bản sao lưu JSON</button><button onclick="document.getElementById('restoreFile').click()">Khôi phục từ file</button></div>
 <input id="restoreFile" type="file" accept="application/json,.json" class="hidden" onchange="restore(event)">
 <div class="notice" style="margin-top:10px">Nên tạo bản sao lưu định kỳ và trước khi đổi điện thoại hoặc xóa dữ liệu Safari. Khôi phục sẽ thay thế dữ liệu hiện tại trên thiết bị.</div>
+</div>
 </section>
-<section id="language-settings" class="language-settings"><h2 data-i18n="Ngôn ngữ">Ngôn ngữ</h2><div class="language-picker"><label for="languageSelect" data-i18n="Ngôn ngữ">Ngôn ngữ</label><select id="languageSelect" aria-label="Chọn ngôn ngữ" onchange="setLanguage(this.value)"><option value="vi">Tiếng Việt</option><option value="en">English</option><option value="zh-TW">繁體中文</option></select></div></section>
 </main>
 <div id="pesCalendar" class="calendar-backdrop hidden" role="dialog" aria-modal="true" aria-label="Calendar"><div class="calendar-panel"><div class="calendar-head"><button type="button" onclick="calendarMove(-1)" aria-label="Previous month">‹</button><strong id="calendarTitle"></strong><button type="button" onclick="calendarMove(1)" aria-label="Next month">›</button></div><div class="calendar-week" id="calendarWeek"></div><div class="calendar-days" id="calendarDays"></div><div class="calendar-actions"><button type="button" onclick="calendarReset()" id="calendarReset">Reset</button><button type="button" class="confirm" onclick="calendarConfirm()" id="calendarConfirm">Done ✓</button></div></div></div>
 <script>
@@ -185,7 +189,7 @@ data.tx.forEach(t=>{
 });
 data.meta.schemaVersion=PES_SCHEMA_VERSION;
 let selected="Sinh hoạt",type="expense",filter="all",editingId=null;
-const $=id=>document.getElementById(id), money=n=>Number(n||0).toLocaleString("en-US")+" "+(data.settings?.currency||"TWD"), monthKey=()=>`${$('year').value}-${String($('month').value).padStart(2,"0")}`;
+const $=id=>document.getElementById(id), money=n=>Number(n||0).toLocaleString("en-US")+" "+(data.settings?.currency||"TWD"), monthKey=()=>new Date().toLocaleDateString("sv-SE",{timeZone:"Asia/Taipei"}).slice(0,7);
 function currencyRate(cur){const rates=(typeof btcDisplayRates!=="undefined"&&btcDisplayRates)||{USD:1};const r=Number(rates[cur]);return r>0?r:null;}
 function convertTxAmount(t,target=data.settings.currency){const from=t.currency||data.settings.baseCurrency||data.settings.currency;const targetRate=currencyRate(target);if(!targetRate)return Number(t.amount)||0;let usd;if(Number.isFinite(Number(t.fxToUSD))&&Number(t.fxToUSD)>0)usd=Number(t.amount)/Number(t.fxToUSD);else{const fromRate=currencyRate(from);if(!fromRate)return Number(t.amount)||0;usd=Number(t.amount)/fromRate;}return usd*targetRate;}
 function allocationTotal(exceptGroup=null,newValue=null){return data.groups.reduce((s,g)=>s+(g===exceptGroup?newValue:(Number(data.alloc[g])||0)),0);}
@@ -259,7 +263,7 @@ function deleteAllocationGroup(index){
  if(selected===name)selected=data.groups[0];persist();render();
 }
 function saveLimit(){data.limits[monthKey()+'-'+selected]=Number($('limit').value)||0;persist();render()}
-function render(){ensureAllocationData();let m=Number($('month').value),yr=$('year').value,rows=current(),income=sum(rows.filter(t=>t.type==='income')),expense=sumOutflow(rows),groupRows=rows.filter(t=>t.type==='expense'&&t.group===selected),spent=sum(groupRows),budget=income*(Number(data.alloc[selected])||0)/100;
+function render(){ensureAllocationData();let rows=current(),income=sum(rows.filter(t=>t.type==='income')),expense=sumOutflow(rows),groupRows=rows.filter(t=>t.type==='expense'&&t.group===selected),spent=sum(groupRows),budget=income*(Number(data.alloc[selected])||0)/100;
 $('entryGroup').innerHTML=data.groups.map(g=>`<option ${g===selected?'selected':''}>${esc(g)}</option>`).join('');syncCategories();
 $('incomeMetrics').innerHTML=data.incomes.map(c=>`<div class="metric"><div class="small">${esc(c)}</div><div class="v">${money(sum(rows.filter(t=>t.type==='income'&&t.category===c)))}</div></div>`).join('');
 $('incomeCategories').innerHTML=data.incomes.map(c=>`<div class="listitem between"><span>${esc(c)}</span><div class="actions"><button onclick="renameCategory('income','${esc(c)}')">Đổi tên</button><button class="danger" onclick="deleteCategory('income','${esc(c)}')">Xóa</button></div></div>`).join('');
@@ -278,20 +282,22 @@ let reportPeriod='month';
 function setReportPeriod(period){reportPeriod=period==='year'?'year':'month';$('monthlyReport').classList.toggle('hidden',reportPeriod!=='month');$('annualReport').classList.toggle('hidden',reportPeriod!=='year');$('reportMonthTab').classList.toggle('active',reportPeriod==='month');$('reportYearTab').classList.toggle('active',reportPeriod==='year');renderReport()}
 function renderReport(){
  const lang=activePESLang(),months=lang==='zh-TW'?Array.from({length:12},(_,i)=>`${i+1}月`):lang==='en'?['January','February','March','April','May','June','July','August','September','October','November','December']:Array.from({length:12},(_,i)=>`Tháng ${i+1}`);
- const rm=$('reportMonth');if(rm){const old=rm.value||$('month').value||String(new Date().getMonth()+1);rm.innerHTML=months.map((m,i)=>`<option value="${i+1}">${m}</option>`).join('');rm.value=old;}
+ const rm=$('reportMonth');if(rm){const nowTaipei=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Taipei'}).split('-');const old=rm.value||String(Number(nowTaipei[1]));rm.innerHTML=months.map((m,i)=>`<option value="${i+1}">${m}</option>`).join('');rm.value=old;}
  if(reportPeriod==='month'){
-  const y=$('reportMonthYear').value||$('year').value,m=String($('reportMonth').value||$('month').value).padStart(2,'0'),key=`${y}-${m}`,rows=data.tx.filter(t=>String(t.date||'').startsWith(key)),inc=sum(rows.filter(t=>t.type==='income')),out=sumOutflow(rows);
+  const nowYear=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Taipei'}).slice(0,4),y=$('reportMonthYear').value||nowYear,m=String($('reportMonth').value||Number(new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Taipei'}).slice(5,7))).padStart(2,'0'),key=`${y}-${m}`,rows=data.tx.filter(t=>String(t.date||'').startsWith(key)),inc=sum(rows.filter(t=>t.type==='income')),out=sumOutflow(rows);
   $('monthlyIncome').textContent=money(inc);$('monthlyExpense').textContent=money(out);$('monthlyBalance').textContent=money(inc-out);$('monthlyBalance').style.color=inc>=out?'var(--green)':'var(--red)';
   $('monthlyGroupBreakdown').innerHTML=data.groups.map(g=>{const v=sum(rows.filter(t=>t.type==='expense'&&t.group===g));return `<div class="between report-group-row"><span>${esc(g)}</span><b>${money(v)}</b></div>`}).join('')||'<div class="muted">—</div>';
  }else{
   const year=$('reportYear').value,annual=data.tx.filter(t=>String(t.date||'').startsWith(year)),ai=sum(annual.filter(t=>t.type==='income')),ae=sumOutflow(annual);$('annualIncome').textContent=money(ai);$('annualExpense').textContent=money(ae);$('annualBalance').textContent=money(ai-ae);$('annualBalance').style.color=ai>=ae?'var(--green)':'var(--red)';
  }
- let l=activePESLang();if(typeof translatePage==='function')translatePage(l);
+ renderChart(); let l=activePESLang();if(typeof translatePage==='function')translatePage(l);
 }
-function renderChart(){let yr=$('year').value,months=Array.from({length:12},(_,i)=>{let k=yr+'-'+String(i+1).padStart(2,'0'),a=data.tx.filter(t=>t.date.startsWith(k));return {i:i+1,inc:sum(a.filter(t=>t.type==='income')),out:sumOutflow(a)}}),max=Math.max(1,...months.flatMap(x=>[x.inc,x.out]));$('chart').innerHTML=months.map(x=>`<div class="monthbar"><div class="bars"><i class="bar in" style="height:${x.inc/max*100}%"></i><i class="bar out" style="height:${x.out/max*100}%"></i></div><span>${x.i}</span></div>`).join('')}
+function renderChart(){let nowYear=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Taipei'}).slice(0,4),yr=(reportPeriod==='year'&&$('reportYear')?$('reportYear').value:($('reportMonthYear')?.value||nowYear)),months=Array.from({length:12},(_,i)=>{let k=yr+'-'+String(i+1).padStart(2,'0'),a=data.tx.filter(t=>t.date.startsWith(k));return {i:i+1,inc:sum(a.filter(t=>t.type==='income')),out:sumOutflow(a)}}),max=Math.max(1,...months.flatMap(x=>[x.inc,x.out]));$('chart').innerHTML=months.map(x=>`<div class="monthbar"><div class="bars"><i class="bar in" style="height:${x.inc/max*100}%"></i><i class="bar out" style="height:${x.out/max*100}%"></i></div><span>${x.i}</span></div>`).join('')}
 function renderHistory(){
- let rows=current().filter(t=>filter==='all'||(filter==='expense'?isOutflow(t):t.type===filter)).sort((a,b)=>b.date.localeCompare(a.date));
- $('history').innerHTML=rows.length?rows.map(t=>{
+ const rows=current().sort((a,b)=>b.date.localeCompare(a.date));
+ const incomeRows=rows.filter(t=>t.type==='income');
+ const expenseRows=rows.filter(t=>isOutflow(t));
+ const renderRows=list=>list.length?list.map(t=>{
   const editor=t.id===editingId?`<div style="margin-top:10px">
    <label>Số tiền</label><input id="editAmount" type="number" min="1" inputmode="decimal" value="${Number(t.amount)}">
    <label>Ngày giao dịch</label><input id="editDate" type="date" class="date-value" value="${esc(t.date)}"><button type="button" class="date-trigger" id="editDateButton" onclick="openPESCalendar('editDate')"></button>
@@ -299,8 +305,10 @@ function renderHistory(){
    <label>Danh mục</label><select id="editCategory">${(t.type==='income'?data.incomes:data.cats[t.group]||[]).map(c=>`<option value="${esc(c)}" ${c===t.category?'selected':''}>${esc(c)}</option>`).join('')}</select>
    <div class="actions"><button class="ghost" onclick="cancelEdit()">Hủy</button><button class="primary" onclick="saveEdit(${t.id})">Lưu</button></div>
   </div>`:'';
-  return `<div class="listitem"><div class="between"><div><b>${esc(t.category)}</b><div class="small">${esc(formatPESDate(t.date))} · ${t.type==='income'?'Thu nhập':t.type==='loan_principal'?'Trả gốc khoản vay':esc(t.group)}</div></div><b class="${t.type==='income'?'income':'expense'}">${t.type==='income'?'+':'−'}${money(convertTxAmount(t))}</b></div><div class="small">Tiền gốc: ${Number(t.amount).toLocaleString('en-US')} ${esc(t.currency||data.settings.baseCurrency||data.settings.currency)}${t.fxStatus==='legacy-rate-unavailable'?' · Chưa có tỷ giá lịch sử':''}</div><div class="actions">${t.type==='loan_principal'?'':`<button onclick="editTx(${t.id})">Sửa</button>`}<button class="danger" onclick="deleteTx(${t.id})">Xóa</button></div>${editor}</div>`;
+  return `<div class="listitem"><div class="between"><div><b>${esc(t.category)}</b><div class="small">${esc(formatPESDate(t.date))} · ${t.type==='income'?'Thu nhập':t.type==='loan_principal'?'Trả gốc khoản vay':esc(t.group||'Chi phí')}</div></div><b class="${t.type==='income'?'income':'expense'}">${t.type==='income'?'+':'−'}${money(convertTxAmount(t))}</b></div><div class="small">Tiền gốc: ${Number(t.amount).toLocaleString('en-US')} ${esc(t.currency||data.settings.baseCurrency||data.settings.currency)}${t.fxStatus==='legacy-rate-unavailable'?' · Chưa có tỷ giá lịch sử':''}</div><div class="actions">${t.type==='loan_principal'?'':`<button onclick="editTx(${t.id})">Sửa</button>`}<button class="danger" onclick="deleteTx(${t.id})">Xóa</button></div>${editor}</div>`;
  }).join(''):'<p class="muted">Chưa có giao dịch.</p>';
+ $('incomeHistory').innerHTML=renderRows(incomeRows);
+ $('expenseHistory').innerHTML=renderRows(expenseRows);
  refreshDateButtons();
 }
 function syncEditCategories(){
@@ -404,7 +412,7 @@ function restore(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();
 const LANGUAGE_KEY='pesLanguageV1';
 const UI_TEXT={
 "Nền tảng quản lý kinh tế cá nhân":{"en":"Personal economic management platform","zh-TW":"個人經濟管理平台"},
-"Ngôn ngữ":{"en":"Language","zh-TW":"語言"},"Chọn đơn vị tiền tệ":{"en":"Select currency","zh-TW":"選擇貨幣"},"Chọn tháng":{"en":"Select month","zh-TW":"選擇月份"},"Nhập năm":{"en":"Enter year","zh-TW":"輸入年份"},"Năm":{"en":"Year","zh-TW":"年份"},
+"Ngôn ngữ":{"en":"Language","zh-TW":"語言"},"Đơn vị tiền tệ":{"en":"Currency","zh-TW":"貨幣單位"},"Chọn đơn vị tiền tệ":{"en":"Select currency","zh-TW":"選擇貨幣"},"Chọn tháng":{"en":"Select month","zh-TW":"選擇月份"},"Nhập năm":{"en":"Enter year","zh-TW":"輸入年份"},"Năm":{"en":"Year","zh-TW":"年份"},
 "Thu nhập":{"en":"Income","zh-TW":"收入"},"Chi phí":{"en":"Expenses","zh-TW":"支出"},"Chi tiêu":{"en":"Spending","zh-TW":"支出"},"Nhập giao dịch":{"en":"Add transaction","zh-TW":"新增交易"},"Tháng đang chọn":{"en":"Selected month","zh-TW":"目前選擇月份"},"Nhóm chi phí":{"en":"Expense group","zh-TW":"支出群組"},"Danh mục":{"en":"Category","zh-TW":"類別"},"Số tiền":{"en":"Amount","zh-TW":"金額"},"Nhập số tiền":{"en":"Enter amount","zh-TW":"輸入金額"},"Ngày giao dịch":{"en":"Transaction date","zh-TW":"交易日期"},"Ngày vay":{"en":"Loan date","zh-TW":"借款日期"},"Ngày trả tiếp theo":{"en":"Next payment date","zh-TW":"下次還款日期"},"Ngày thanh toán":{"en":"Payment date","zh-TW":"付款日期"},"Chọn ngày":{"en":"Choose date","zh-TW":"選擇日期"},"Ban đầu":{"en":"Original amount","zh-TW":"原始金額"},"Kỳ tiếp theo":{"en":"Next payment","zh-TW":"下次付款"},"Lưu giao dịch":{"en":"Save transaction","zh-TW":"儲存交易"},
 "1. Quản lý thu nhập":{"en":"1. Income management","zh-TW":"1. 收入管理"},"Quản lý danh mục thu nhập":{"en":"Manage income categories","zh-TW":"管理收入類別"},"Tên nguồn thu mới":{"en":"New income source","zh-TW":"新增收入來源"},"Thêm":{"en":"Add","zh-TW":"新增"},"2. Phân bổ thu nhập":{"en":"2. Income allocation","zh-TW":"2. 收入分配"},"Thiết lập tỷ lệ và quản lý nhóm phân bổ":{"en":"Set percentages and manage allocation groups","zh-TW":"設定比例及管理分配群組"},"Tổng tỷ lệ":{"en":"Total allocation","zh-TW":"分配總比例"},"Thêm nhóm phân bổ":{"en":"Add allocation group","zh-TW":"新增分配群組"},"Nhập tên nhóm mới":{"en":"Enter new group name","zh-TW":"輸入新群組名稱"},"Có thể đổi tên hoặc xóa nhóm bên dưới. Nhóm có giao dịch sẽ không thể xóa.":{"en":"You can rename or delete groups below. Groups with transactions cannot be deleted.","zh-TW":"可在下方重新命名或刪除群組。已有交易的群組無法刪除。"},
 "3. Quản lý chi phí":{"en":"3. Expense management","zh-TW":"3. 支出管理"},"Ngân sách phân bổ":{"en":"Allocated budget","zh-TW":"分配預算"},"Chi thực tế":{"en":"Actual spending","zh-TW":"實際支出"},"Còn lại":{"en":"Remaining","zh-TW":"剩餘金額"},"Hạn mức chi phí riêng (tùy chọn)":{"en":"Custom expense limit (optional)","zh-TW":"自訂支出上限（選填）"},"Nhập hạn mức riêng":{"en":"Enter custom limit","zh-TW":"輸入自訂上限"},"Quản lý danh mục chi phí":{"en":"Manage expense categories","zh-TW":"管理支出類別"},"Tên danh mục mới":{"en":"New category name","zh-TW":"新增類別名稱"},
@@ -421,7 +429,6 @@ function canonicalText(value){const t=value.trim();for(const [vi,langs] of Objec
 function translateValue(value,lang){const lead=value.match(/^\s*/)?.[0]||'',trail=value.match(/\s*$/)?.[0]||'',core=value.trim();let vi=canonicalText(core);let out=UI_TEXT[vi]?.[lang]||vi;if(/^Tháng \d+$/.test(vi)){const n=vi.match(/\d+/)[0];out=lang==='en'?'Month '+n:lang==='zh-TW'?'月份 '+n:vi;}return lead+out+trail;}
 function translatePage(lang){document.documentElement.lang=lang==='zh-TW'?'zh-Hant':lang;document.title='PERSONAL ECONOMIC SYSTEM';const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let node;while(node=walker.nextNode()){if(node.parentElement?.closest('script,style,textarea'))continue;const old=node.nodeValue;if(old.trim()){const translated=translateValue(old,lang);if(translated!==old)node.nodeValue=translated;}}
  const attrs=['placeholder','aria-label','title'];document.querySelectorAll('[placeholder],[aria-label],[title]').forEach(el=>attrs.forEach(a=>{const v=el.getAttribute(a);if(v)el.setAttribute(a,translateValue(v,lang));}));
- const month=document.getElementById('month');if(month){[...month.options].forEach(o=>{o.text=translateValue(o.text,lang);});}
  const status=document.getElementById('languageSelect');if(status)status.value=lang;
 }
 function setLanguage(lang){if(!['vi','en','zh-TW'].includes(lang))lang='vi';try{localStorage.setItem(LANGUAGE_KEY,lang)}catch(e){}translatePage(lang);const l=document.getElementById('calcFxLeftCur'),r=document.getElementById('calcFxRightCur');if(l&&r){document.getElementById('calcFxLeftLabel').textContent=(lang==='en'?'Amount':lang==='zh-TW'?'金額':'Số tiền')+' ('+l.value+')';document.getElementById('calcFxRightLabel').textContent=(lang==='en'?'Amount':lang==='zh-TW'?'金額':'Số tiền')+' ('+r.value+')';document.getElementById('calcFxRateLabel').textContent=(lang==='en'?'Exchange rate · 1 ':lang==='zh-TW'?'匯率 · 1 ':'Tỷ giá · 1 ')+l.value+' = '+r.value;}if(typeof window.pesRefreshFxLanguage==='function')window.pesRefreshFxLanguage();if(typeof refreshDateButtons==='function')refreshDateButtons();}
@@ -529,7 +536,7 @@ $('pesCalendar').addEventListener('click',e=>{if(e.target===$('pesCalendar'))$('
  setInterval(refreshLiveRates,60000);
 })();
 
-(function init(){if(!Array.isArray(data.loans))data.loans=[];$('loanDate').value=isoDate(new Date());for(let i=1;i<=12;i++)$('month').add(new Option('Tháng '+i,String(i)));$('month').value='12';$('entryDate').value=new Date().toISOString().slice(0,10);$('currency').value=data.settings.currency;render();$('btcDate').value=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Taipei'});$('btcCurrency').value=data.btcTrades?.length?(data.btcTrades[data.btcTrades.length-1].currency||'USD'):'USD';$('btcFx').value='1';renderBtcPortfolio();refreshDateButtons();refreshBtcMarket();fetchBtcDisplayRates();setInterval(refreshBtcMarket,60000);setInterval(fetchBtcDisplayRates,300000)})();
+(function init(){if(!Array.isArray(data.loans))data.loans=[];$('loanDate').value=isoDate(new Date());$('entryDate').value=new Date().toISOString().slice(0,10);$('currency').value=data.settings.currency;render();$('btcDate').value=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Taipei'});$('btcCurrency').value=data.btcTrades?.length?(data.btcTrades[data.btcTrades.length-1].currency||'USD'):'USD';$('btcFx').value='1';renderBtcPortfolio();refreshDateButtons();refreshBtcMarket();fetchBtcDisplayRates();setInterval(refreshBtcMarket,60000);setInterval(fetchBtcDisplayRates,300000)})();
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js').catch(err => console.warn('Không đăng ký được offline cache:', err));
