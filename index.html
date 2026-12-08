@@ -218,7 +218,7 @@ let lk=monthKey()+'-'+selected;$('limit').value=data.limits[lk]||'';
 $('categoryMetrics').innerHTML=data.cats[selected].map(c=>`<div class="metric"><div class="small">${esc(c)}</div><div class="v">${money(sum(groupRows.filter(t=>t.category===c)))}</div></div>`).join('');
 $('expenseCategories').innerHTML=data.cats[selected].map(c=>`<div class="listitem between"><span>${esc(c)}</span><div class="actions"><button onclick="renameCategory('expense','${esc(c)}')">Đổi tên</button><button class="danger" onclick="deleteCategory('expense','${esc(c)}')">Xóa</button></div></div>`).join('');
 let annual=data.tx.filter(t=>t.date.startsWith($('reportYear').value)),ai=sum(annual.filter(t=>t.type==='income')),ae=sum(annual.filter(t=>t.type==='expense'));$('annualIncome').textContent=money(ai);$('annualExpense').textContent=money(ae);$('annualBalance').textContent=money(ai-ae);$('annualBalance').style.color=ai>=ae?'var(--green)':'var(--red)';
-renderChart();renderHistory();renderBtcPortfolio();localStorage.setItem("financeBoardV1",JSON.stringify(data))}
+renderChart();renderHistory();renderBtcPortfolio();localStorage.setItem("financeBoardV1",JSON.stringify(data));let activeLang="vi";try{activeLang=localStorage.getItem(LANGUAGE_KEY)||"vi"}catch(e){}if(typeof translatePage==="function")translatePage(activeLang)}
 function renderChart(){let yr=$('year').value,months=Array.from({length:12},(_,i)=>{let k=yr+'-'+String(i+1).padStart(2,'0'),a=data.tx.filter(t=>t.date.startsWith(k));return {i:i+1,inc:sum(a.filter(t=>t.type==='income')),out:sum(a.filter(t=>t.type==='expense'))}}),max=Math.max(1,...months.flatMap(x=>[x.inc,x.out]));$('chart').innerHTML=months.map(x=>`<div class="monthbar"><div class="bars"><i class="bar in" style="height:${x.inc/max*100}%"></i><i class="bar out" style="height:${x.out/max*100}%"></i></div><span>${x.i}</span></div>`).join('')}
 function renderHistory(){
  let rows=current().filter(t=>filter==='all'||t.type===filter).sort((a,b)=>b.date.localeCompare(a.date));
@@ -304,7 +304,7 @@ function translatePage(lang){document.documentElement.lang=lang==='zh-TW'?'zh-Ha
  const status=document.getElementById('languageSelect');if(status)status.value=lang;
 }
 function setLanguage(lang){if(!['vi','en','zh-TW'].includes(lang))lang='vi';try{localStorage.setItem(LANGUAGE_KEY,lang)}catch(e){}translatePage(lang);}
-(function initLanguage(){let lang='vi';try{lang=localStorage.getItem(LANGUAGE_KEY)||'vi'}catch(e){}setLanguage(lang);const observer=new MutationObserver(()=>{if(!document.body.dataset.translating){document.body.dataset.translating='1';translatePage(document.getElementById('languageSelect')?.value||'vi');delete document.body.dataset.translating;}});observer.observe(document.body,{childList:true,subtree:true,characterData:true});})();
+(function initLanguage(){let lang='vi';try{lang=localStorage.getItem(LANGUAGE_KEY)||'vi'}catch(e){}setLanguage(lang);})();
 
 // ===== INDEPENDENT TWO-WAY CURRENCY CALCULATOR =====
 (function initIndependentFx(){
