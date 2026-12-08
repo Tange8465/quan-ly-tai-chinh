@@ -90,15 +90,23 @@ details{margin-top:12px;padding:12px;border-radius:13px}summary{font-size:15px;l
 @media(max-width:380px){#settingsModule.pes-settings{padding:13px}.pes-settings .settings-group{padding:10px}.pes-settings .settings-actions button{font-size:12px;gap:5px;padding:8px}.pes-settings .settings-heading h2{font-size:17px}}
 
 
-/* Compact the two section headings requested by the user */
-#selectedTitle{font-size:18px;line-height:1.25;margin:0 0 8px;font-weight:700}
-#reportGroupBreakdown{font-size:16px;line-height:1.3}
-#reportGroupBreakdown>b{display:block;font-size:16px;line-height:1.3;margin:0 0 5px}
-
-/* Compact headings requested for expense module and report */
-#selectedTitle.compact-expense-title{font-size:16px;line-height:1.25;margin:0 0 9px;font-weight:700}
-#reportGroupBreakdown .compact-report-title{display:block;font-size:14px;line-height:1.25;font-weight:700;margin:0 0 4px}
-#reportGroupBreakdown{margin-top:5px!important}
+/* Compact layout: reduce visual weight and vertical space of the two requested headings */
+#selectedTitle,
+#selectedTitle.compact-expense-title{
+  font-size:14px !important;
+  line-height:1.2 !important;
+  font-weight:600 !important;
+  margin:0 0 5px !important;
+}
+#reportGroupBreakdown{margin-top:3px !important;font-size:13px !important;line-height:1.2 !important}
+#reportGroupBreakdown>b,
+#reportGroupBreakdown .compact-report-title{
+  display:block;
+  font-size:13px !important;
+  line-height:1.2 !important;
+  font-weight:600 !important;
+  margin:0 0 3px !important;
+}
 </style>
 </head>
 <body><main>
