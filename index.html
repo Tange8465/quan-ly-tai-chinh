@@ -320,7 +320,7 @@ function translatePage(lang){document.documentElement.lang=lang==='zh-TW'?'zh-Ha
  const month=document.getElementById('month');if(month){[...month.options].forEach(o=>{o.text=translateValue(o.text,lang);});}
  const status=document.getElementById('languageSelect');if(status)status.value=lang;
 }
-function setLanguage(lang){if(!['vi','en','zh-TW'].includes(lang))lang='vi';try{localStorage.setItem(LANGUAGE_KEY,lang)}catch(e){}translatePage(lang);}
+function setLanguage(lang){if(!['vi','en','zh-TW'].includes(lang))lang='vi';try{localStorage.setItem(LANGUAGE_KEY,lang)}catch(e){}translatePage(lang);const l=document.getElementById('calcFxLeftCur'),r=document.getElementById('calcFxRightCur');if(l&&r){document.getElementById('calcFxLeftLabel').textContent=(lang==='en'?'Amount':lang==='zh-TW'?'金額':'Số tiền')+' ('+l.value+')';document.getElementById('calcFxRightLabel').textContent=(lang==='en'?'Amount':lang==='zh-TW'?'金額':'Số tiền')+' ('+r.value+')';document.getElementById('calcFxRateLabel').textContent=(lang==='en'?'Exchange rate · 1 ':lang==='zh-TW'?'匯率 · 1 ':'Tỷ giá · 1 ')+l.value+' = '+r.value;}if(typeof window.pesRefreshFxLanguage==='function')window.pesRefreshFxLanguage();}
 (function initLanguage(){let lang='vi';try{lang=localStorage.getItem(LANGUAGE_KEY)||'vi'}catch(e){}setLanguage(lang);})();
 
 // ===== INDEPENDENT TWO-WAY CURRENCY CALCULATOR =====
@@ -328,6 +328,16 @@ function setLanguage(lang){if(!['vi','en','zh-TW'].includes(lang))lang='vi';try{
  const $fx=id=>document.getElementById(id);
  const fallbackRates={USD:1,TWD:32.96,VND:26000};
  let usdRates={...fallbackRates},lastEdited='left',saved={};
+ const fxLang=()=>{try{return localStorage.getItem('pesLanguageV1')||'vi'}catch(e){return 'vi'}};
+ const fxMessages={
+  'Tỷ giá · 1 {l} = {r}':{en:'Exchange rate · 1 {l} = {r}','zh-TW':'匯率 · 1 {l} = {r}'},
+  'Số tiền ({c})':{en:'Amount ({c})','zh-TW':'金額（{c}）'},
+  'Hãy chọn hai loại tiền tệ khác nhau.':{en:'Please select two different currencies.','zh-TW':'請選擇兩種不同的貨幣。'},
+  'Tỷ giá tham khảo · Dữ liệu cập nhật lúc {stamp} (giờ Đài Loan), trễ khoảng 15 phút. Tự kiểm tra mỗi 60 giây. Nguồn: exchangerate.dev.':{en:'Reference rate · Data updated at {stamp} (Taiwan time), approximately 15 minutes delayed. Checked every 60 seconds. Source: exchangerate.dev.','zh-TW':'參考匯率 · 資料更新時間：{stamp}（台灣時間），約延遲 15 分鐘。每 60 秒自動檢查。來源：exchangerate.dev。'},
+  'Không kết nối được nguồn tỷ giá. Đang giữ tỷ giá gần nhất ({stamp} giờ Đài Loan).':{en:'Unable to connect to the exchange-rate source. Keeping the most recent rate ({stamp} Taiwan time).','zh-TW':'無法連線至匯率來源。保留最近一次匯率（台灣時間 {stamp}）。'},
+  'Chưa tải được tỷ giá trực tuyến. Đang dùng mức tham chiếu lưu sẵn; sẽ thử lại sau 60 giây.':{en:'Unable to load live rates. Using the saved reference rate; will retry in 60 seconds.','zh-TW':'目前無法載入即時匯率。暫時使用已儲存的參考匯率，60 秒後再試。'}
+ };
+ const fxT=(key,vars={})=>{let lang=fxLang(),out=fxMessages[key]?.[lang]||key;return out.replace(/\{(\w+)\}/g,(_,k)=>vars[k]??'')};
  try{saved=JSON.parse(localStorage.getItem('financeFxCalculatorV1')||'{}')||{}}catch(e){}
  if(saved.leftCur)$fx('calcFxLeftCur').value=saved.leftCur;
  if(saved.rightCur)$fx('calcFxRightCur').value=saved.rightCur;
@@ -339,9 +349,9 @@ function setLanguage(lang){if(!['vi','en','zh-TW'].includes(lang))lang='vi';try{
  const livePairRate=()=>usdRates[$fx('calcFxRightCur').value]/usdRates[$fx('calcFxLeftCur').value];
  function updateLabels(){
   const l=$fx('calcFxLeftCur').value,r=$fx('calcFxRightCur').value;
-  $fx('calcFxLeftLabel').textContent='Số tiền ('+l+')';
-  $fx('calcFxRightLabel').textContent='Số tiền ('+r+')';
-  $fx('calcFxRateLabel').textContent='Tỷ giá · 1 '+l+' = '+r;
+  $fx('calcFxLeftLabel').textContent=fxT('Số tiền ({c})',{c:l});
+  $fx('calcFxRightLabel').textContent=fxT('Số tiền ({c})',{c:r});
+  $fx('calcFxRateLabel').textContent=fxT('Tỷ giá · 1 {l} = {r}',{l,r});
  }
  function persistFx(){
   try{localStorage.setItem('financeFxCalculatorV1',JSON.stringify({leftCur:$fx('calcFxLeftCur').value,rightCur:$fx('calcFxRightCur').value,leftAmount:$fx('calcFxLeftAmount').value,rightAmount:$fx('calcFxRightAmount').value,usdRates,rateTimestamp}))}catch(e){}
@@ -367,7 +377,7 @@ function setLanguage(lang){if(!['vi','en','zh-TW'].includes(lang))lang='vi';try{
  function changePair(){
   const l=$fx('calcFxLeftCur').value,r=$fx('calcFxRightCur').value;
   updateLabels();
-  if(l===r){$fx('calcFxRate').value='1';$fx('calcFxStatus').textContent='Hãy chọn hai loại tiền tệ khác nhau.';return;}
+  if(l===r){$fx('calcFxRate').value='1';$fx('calcFxStatus').textContent=fxT('Hãy chọn hai loại tiền tệ khác nhau.');return;}
   applyRate(true);
  }
  function setStatus(message){$fx('calcFxStatus').textContent=message;}
@@ -381,12 +391,13 @@ function setLanguage(lang){if(!['vi','en','zh-TW'].includes(lang))lang='vi';try{
    rateTimestamp=body.data_updated_at||body.timestamp||new Date().toISOString();
    applyRate(true);
    const stamp=new Date(rateTimestamp).toLocaleString('vi-VN',{timeZone:'Asia/Taipei'});
-   setStatus('Tỷ giá tham khảo · Dữ liệu cập nhật lúc '+stamp+' (giờ Đài Loan), trễ khoảng 15 phút. Tự kiểm tra mỗi 60 giây. Nguồn: exchangerate.dev.');
+   setStatus(fxT('Tỷ giá tham khảo · Dữ liệu cập nhật lúc {stamp} (giờ Đài Loan), trễ khoảng 15 phút. Tự kiểm tra mỗi 60 giây. Nguồn: exchangerate.dev.',{stamp}));
   }catch(error){
    const stamp=rateTimestamp?new Date(rateTimestamp).toLocaleString('vi-VN',{timeZone:'Asia/Taipei'}):'';
-   setStatus(rateTimestamp?'Không kết nối được nguồn tỷ giá. Đang giữ tỷ giá gần nhất ('+stamp+' giờ Đài Loan).':'Chưa tải được tỷ giá trực tuyến. Đang dùng mức tham chiếu lưu sẵn; sẽ thử lại sau 60 giây.');
+   setStatus(rateTimestamp?fxT('Không kết nối được nguồn tỷ giá. Đang giữ tỷ giá gần nhất ({stamp} giờ Đài Loan).',{stamp}):fxT('Chưa tải được tỷ giá trực tuyến. Đang dùng mức tham chiếu lưu sẵn; sẽ thử lại sau 60 giây.'));
   }
  }
+ window.pesRefreshFxLanguage=()=>{updateLabels();refreshLiveRates()};
  $fx('calcFxLeftAmount').addEventListener('input',()=>calculate('left'));
  $fx('calcFxRightAmount').addEventListener('input',()=>calculate('right'));
  $fx('calcFxLeftCur').addEventListener('change',changePair);
