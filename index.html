@@ -674,6 +674,18 @@ function sum(list){return list.reduce((s,t)=>{const v=convertTxAmount(t);return 
 function isOutflow(t){return t.type==='expense'}
 function hasLegacyFx(list){return list.some(t=>t.type!=='loan_principal'&&(!(Number(t.fxToUSD)>0)||!Number.isFinite(Number(t.fxToUSD))))}
 function sumOutflow(list){return sum(list.filter(isOutflow))}
+// BTC purchases are investment cash outflows. Keep the BTC ledger separate,
+// but include BUY trades in reports under the existing "Đầu tư" expense group.
+function btcBuyExpenseSum(list,target=data.settings.currency){
+ const targetRate=currencyRate(target);
+ if(!(targetRate>0))return 0;
+ return list.filter(t=>t.type==='buy').reduce((total,t)=>{
+  const fx=Number(t.fx),amount=Number(t.amount);
+  if(!(fx>0)||!Number.isFinite(fx)||!(amount>=0)||!Number.isFinite(amount))return total;
+  return total+(amount/fx)*targetRate;
+ },0);
+}
+function reportExpenseSum(list){return sumOutflow(list)+btcBuyExpenseSum(list)}
 function current(){return data.tx.filter(t=>t.date.startsWith(monthKey()))}
 function setType(t){type=t;$('typeExpense').classList.toggle('active',t==='expense');$('typeIncome').classList.toggle('active',t==='income');$('expenseGroupFields').classList.toggle('hidden',t==='income');syncCategories()}
 function syncCategories(){let cats=type==='income'?data.incomes:data.cats[$('entryGroup').value||selected];$('entryCategory').innerHTML=cats.map(c=>`<option>${esc(c)}</option>`).join('')}
@@ -757,16 +769,16 @@ function renderReport(){
  const lang=activePESLang(),months=lang==='zh-TW'?Array.from({length:12},(_,i)=>`${i+1}月`):lang==='en'?['January','February','March','April','May','June','July','August','September','October','November','December']:Array.from({length:12},(_,i)=>`Tháng ${i+1}`);
  const rm=$('reportMonth');if(rm){const nowTaipei=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Taipei'}).split('-');const old=rm.value||String(Number(nowTaipei[1]));rm.innerHTML=months.map((m,i)=>`<option value="${i+1}">${m}</option>`).join('');rm.value=old;}
  if(reportPeriod==='month'){
-  const nowYear=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Taipei'}).slice(0,4),y=$('reportMonthYear').value||nowYear,m=String($('reportMonth').value||Number(new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Taipei'}).slice(5,7))).padStart(2,'0'),key=`${y}-${m}`,rows=data.tx.filter(t=>String(t.date||'').startsWith(key)),inc=sum(rows.filter(t=>t.type==='income')),out=sumOutflow(rows);
+  const nowYear=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Taipei'}).slice(0,4),y=$('reportMonthYear').value||nowYear,m=String($('reportMonth').value||Number(new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Taipei'}).slice(5,7))).padStart(2,'0'),key=`${y}-${m}`,rows=data.tx.filter(t=>String(t.date||'').startsWith(key)),btcRows=(data.btcTrades||[]).filter(t=>String(t.date||'').startsWith(key)),inc=sum(rows.filter(t=>t.type==='income')),out=reportExpenseSum(rows)+btcBuyExpenseSum(btcRows);
   $('monthlyIncome').textContent=money(inc);$('monthlyExpense').textContent=money(out);$('monthlyBalance').textContent=money(inc-out);$('monthlyBalance').style.color=inc>=out?'var(--green)':'var(--red)';
-  $('monthlyGroupBreakdown').innerHTML=data.groups.map(g=>{const v=sum(rows.filter(t=>t.type==='expense'&&t.group===g));return `<div class="between report-group-row"><span>${esc(g)}</span><b>${money(v)}</b></div>`}).join('')||'<div class="muted">—</div>';
+  $('monthlyGroupBreakdown').innerHTML=data.groups.map(g=>{const v=sum(rows.filter(t=>t.type==='expense'&&t.group===g))+(g==='Đầu tư'?btcBuyExpenseSum(btcRows):0);return `<div class="between report-group-row"><span>${esc(g)}</span><b>${money(v)}</b></div>`}).join('')||'<div class="muted">—</div>';
  }else{
-  const year=$('reportYear').value,annual=data.tx.filter(t=>String(t.date||'').startsWith(year)),ai=sum(annual.filter(t=>t.type==='income')),ae=sumOutflow(annual);$('annualIncome').textContent=money(ai);$('annualExpense').textContent=money(ae);$('annualBalance').textContent=money(ai-ae);$('annualBalance').style.color=ai>=ae?'var(--green)':'var(--red)';
+  const year=$('reportYear').value,annual=data.tx.filter(t=>String(t.date||'').startsWith(year)),annualBtc=(data.btcTrades||[]).filter(t=>String(t.date||'').startsWith(year)),ai=sum(annual.filter(t=>t.type==='income')),ae=reportExpenseSum(annual)+btcBuyExpenseSum(annualBtc);$('annualIncome').textContent=money(ai);$('annualExpense').textContent=money(ae);$('annualBalance').textContent=money(ai-ae);$('annualBalance').style.color=ai>=ae?'var(--green)':'var(--red)';
  }
  const warn=hasLegacyFx(data.tx.filter(t=>String(t.date||'').startsWith(reportPeriod==='year'?($('reportYear').value||''):(($('reportMonthYear').value||'')+'-'+String($('reportMonth').value||'').padStart(2,'0')))));let note=$('legacyFxNotice');if(!note){note=document.createElement('p');note.id='legacyFxNotice';note.className='notice';const host=$('monthlyReport').parentElement;host.insertBefore(note,$('monthlyReport'));}note.textContent=warn?({vi:'Có giao dịch cũ thiếu tỷ giá lịch sử. Các giao dịch này được giữ nguyên đơn vị gốc và không đưa vào tổng quy đổi để tránh sai số.',en:'Some older transactions have no historical exchange rate. They remain in their original currency and are excluded from converted totals to prevent inaccurate figures.','zh-TW':'部分舊交易缺少歷史匯率。為避免錯誤，這些交易保留原始貨幣，不納入換算總額。'}[activePESLang()]):'';note.classList.toggle('hidden',!warn);
  renderChart(); let l=activePESLang();if(typeof translatePage==='function')translatePage(l);
 }
-function renderChart(){let nowYear=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Taipei'}).slice(0,4),yr=(reportPeriod==='year'&&$('reportYear')?$('reportYear').value:($('reportMonthYear')?.value||nowYear)),months=Array.from({length:12},(_,i)=>{let k=yr+'-'+String(i+1).padStart(2,'0'),a=data.tx.filter(t=>t.date.startsWith(k));return {i:i+1,inc:sum(a.filter(t=>t.type==='income')),out:sumOutflow(a)}}),max=Math.max(1,...months.flatMap(x=>[x.inc,x.out]));$('chart').innerHTML=months.map(x=>`<div class="monthbar"><div class="bars"><i class="bar in" style="height:${x.inc/max*100}%"></i><i class="bar out" style="height:${x.out/max*100}%"></i></div><span>${x.i}</span></div>`).join('')}
+function renderChart(){let nowYear=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Taipei'}).slice(0,4),yr=(reportPeriod==='year'&&$('reportYear')?$('reportYear').value:($('reportMonthYear')?.value||nowYear)),months=Array.from({length:12},(_,i)=>{let k=yr+'-'+String(i+1).padStart(2,'0'),a=data.tx.filter(t=>String(t.date||'').startsWith(k)),b=(data.btcTrades||[]).filter(t=>String(t.date||'').startsWith(k));return {i:i+1,inc:sum(a.filter(t=>t.type==='income')),out:reportExpenseSum(a)+btcBuyExpenseSum(b)}}),max=Math.max(1,...months.flatMap(x=>[x.inc,x.out]));$('chart').innerHTML=months.map(x=>`<div class="monthbar"><div class="bars"><i class="bar in" style="height:${x.inc/max*100}%"></i><i class="bar out" style="height:${x.out/max*100}%"></i></div><span>${x.i}</span></div>`).join('')}
 function renderHistory(){
  const lang=activePESLang(),tr=(s)=>translateValue(s,lang);
  const rows=current().sort((a,b)=>b.date.localeCompare(a.date));
