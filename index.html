@@ -682,7 +682,7 @@ function btcBuyExpenseSum(list,target=data.settings.currency){
  return list.filter(t=>t.type==='buy').reduce((total,t)=>{
   const fx=Number(t.fx),amount=Number(t.amount);
   if(!(fx>0)||!Number.isFinite(fx)||!(amount>=0)||!Number.isFinite(amount))return total;
-  return total+(amount/fx)*targetRate;
+  return total+(amount*fx)*targetRate;
  },0);
 }
 function reportExpenseSum(list){return sumOutflow(list)+btcBuyExpenseSum(list)}
