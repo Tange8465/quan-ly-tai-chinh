@@ -487,13 +487,68 @@ const UI_TEXT={
 ,"Lưu khoản vay":{"en":"Save loan","zh-TW":"儲存貸款"}
 ,"Ví dụ: Vay mua xe":{"en":"Example: Car loan","zh-TW":"例如：購車貸款"}
 ,"Ngày trả tiếp theo":{"en":"Next payment date","zh-TW":"下次還款日期"}
+
+,"Sửa khoản vay":{"en":"Edit loan","zh-TW":"編輯貸款"}
+,"Xóa khoản vay":{"en":"Delete loan","zh-TW":"刪除貸款"}
+,"Khoản vay":{"en":"Loan","zh-TW":"貸款"}
+,"Khoản vay đã được lưu.":{"en":"Loan saved.","zh-TW":"貸款已儲存。"}
+,"Đã ghi nhận thanh toán.":{"en":"Payment recorded.","zh-TW":"已記錄還款。"}
+,"Không thể xóa khoản vay đã có thanh toán.":{"en":"A loan with payments cannot be deleted.","zh-TW":"已有還款紀錄的貸款無法刪除。"}
+,"Chọn ngày":{"en":"Choose date","zh-TW":"選擇日期"}
+,"Hôm nay":{"en":"Today","zh-TW":"今天"}
+,"Đặt lại":{"en":"Reset","zh-TW":"重設"}
+,"Xác nhận":{"en":"Confirm","zh-TW":"確認"}
+,"Đang cập nhật giá…":{"en":"Updating price…","zh-TW":"正在更新價格…"}
+,"Không cập nhật được giá.":{"en":"Could not update price.","zh-TW":"無法更新價格。"}
+,"Chưa có giá thị trường.":{"en":"No market price available.","zh-TW":"目前沒有市場價格。"}
+,"Giá:":{"en":"Price:","zh-TW":"價格："}
+,"/ đơn vị":{"en":"/ unit","zh-TW":"／單位"}
+,"Đã lưu giao dịch.":{"en":"Transaction saved.","zh-TW":"交易已儲存。"}
+,"Sửa":{"en":"Edit","zh-TW":"編輯"}
+,"Lưu thay đổi":{"en":"Save changes","zh-TW":"儲存變更"}
+,"Hủy sửa":{"en":"Cancel edit","zh-TW":"取消編輯"}
+,"Không có dữ liệu.":{"en":"No data.","zh-TW":"沒有資料。"}
+,"Tổng thu nhập":{"en":"Total income","zh-TW":"總收入"}
+,"Tổng chi phí":{"en":"Total expenses","zh-TW":"總支出"}
+,"Chênh lệch":{"en":"Net difference","zh-TW":"收支差額"}
+,"Tháng cần xem":{"en":"Month to view","zh-TW":"查看月份"}
+,"Năm cần xem":{"en":"Year to view","zh-TW":"查看年份"}
+,"Chi phí theo nhóm":{"en":"Expenses by group","zh-TW":"各群組支出"}
+,"Tổng thu tháng":{"en":"Monthly income","zh-TW":"本月收入總額"}
+,"Tổng chi tháng":{"en":"Monthly expenses","zh-TW":"本月支出總額"}
+,"Chênh lệch thu − chi tháng":{"en":"Monthly net cash flow","zh-TW":"本月收支差額"}
+,"Tổng thu năm":{"en":"Annual income","zh-TW":"年度收入總額"}
+,"Tổng chi năm":{"en":"Annual expenses","zh-TW":"年度支出總額"}
+,"Chênh lệch thu − chi năm":{"en":"Annual net cash flow","zh-TW":"年度收支差額"}
 };
 function canonicalText(value){const t=value.trim();for(const [vi,langs] of Object.entries(UI_TEXT)){if(t===vi||t===langs.en||t===langs['zh-TW'])return vi;}return t;}
 function translateValue(value,lang){const lead=value.match(/^\s*/)?.[0]||'',trail=value.match(/\s*$/)?.[0]||'',core=value.trim();let vi=canonicalText(core);let out=UI_TEXT[vi]?.[lang]||vi;if(/^Tháng \d+$/.test(vi)){const n=vi.match(/\d+/)[0];out=lang==='en'?'Month '+n:lang==='zh-TW'?'月份 '+n:vi;}return lead+out+trail;}
-function translatePage(lang){document.documentElement.lang=lang==='zh-TW'?'zh-Hant':lang;document.title='PERSONAL ECONOMIC SYSTEM';const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let node;while(node=walker.nextNode()){if(node.parentElement?.closest('script,style,textarea'))continue;const old=node.nodeValue;if(old.trim()){const translated=translateValue(old,lang);if(translated!==old)node.nodeValue=translated;}}
- const attrs=['placeholder','aria-label','title'];document.querySelectorAll('[placeholder],[aria-label],[title]').forEach(el=>attrs.forEach(a=>{const v=el.getAttribute(a);if(v)el.setAttribute(a,translateValue(v,lang));}));
- const status=document.getElementById('languageSelect');if(status)status.value=lang;
+function translateSubtree(root,lang){
+ if(!root)return;
+ const skip='script,style,textarea';
+ const translateTextNode=node=>{if(!node||!node.nodeValue||!node.nodeValue.trim()||node.parentElement?.closest(skip))return;const old=node.nodeValue,next=translateValue(old,lang);if(next!==old)node.nodeValue=next;};
+ if(root.nodeType===Node.TEXT_NODE){translateTextNode(root);return;}
+ if(root.nodeType!==Node.ELEMENT_NODE&&root!==document.body)return;
+ if(root.matches?.(skip))return;
+ const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let node;while(node=walker.nextNode())translateTextNode(node);
+ const attrs=['placeholder','aria-label','title'];
+ const elements=[];if(root.nodeType===Node.ELEMENT_NODE)elements.push(root);if(root.querySelectorAll)elements.push(...root.querySelectorAll('[placeholder],[aria-label],[title]'));
+ for(const el of elements)for(const a of attrs){const v=el.getAttribute?.(a);if(v){const next=translateValue(v,lang);if(next!==v)el.setAttribute(a,next);}}
 }
+function translatePage(lang){document.documentElement.lang=lang==='zh-TW'?'zh-Hant':lang;document.title='PERSONAL ECONOMIC SYSTEM';translateSubtree(document.body,lang);const status=document.getElementById('languageSelect');if(status)status.value=lang;}
+// Observe dynamically rendered sections, records, options and status messages so language
+// changes remain consistent after adding/editing transactions or loans.
+(function observeDynamicTranslations(){
+ if(!document.body||window.pesLanguageObserver)return;
+ window.pesLanguageObserver=new MutationObserver(records=>{
+  const lang=activePESLang();
+  for(const record of records){
+   if(record.type==='characterData')translateSubtree(record.target,lang);
+   else for(const node of record.addedNodes)translateSubtree(node,lang);
+  }
+ });
+ window.pesLanguageObserver.observe(document.body,{subtree:true,childList:true,characterData:true});
+})();
 function setLanguage(lang){if(!['vi','en','zh-TW'].includes(lang))lang='vi';try{localStorage.setItem(LANGUAGE_KEY,lang)}catch(e){}translatePage(lang);const l=document.getElementById('calcFxLeftCur'),r=document.getElementById('calcFxRightCur');if(l&&r){document.getElementById('calcFxLeftLabel').textContent=(lang==='en'?'Amount':lang==='zh-TW'?'金額':'Số tiền')+' ('+l.value+')';document.getElementById('calcFxRightLabel').textContent=(lang==='en'?'Amount':lang==='zh-TW'?'金額':'Số tiền')+' ('+r.value+')';document.getElementById('calcFxRateLabel').textContent=(lang==='en'?'Exchange rate · 1 ':lang==='zh-TW'?'匯率 · 1 ':'Tỷ giá · 1 ')+l.value+' = '+r.value;}if(typeof window.pesRefreshFxLanguage==='function')window.pesRefreshFxLanguage();if(typeof refreshDateButtons==='function')refreshDateButtons();}
 (function initLanguage(){let lang='vi';try{lang=localStorage.getItem(LANGUAGE_KEY)||'vi'}catch(e){}setLanguage(lang);})();
 let pesCalendarTarget=null,pesCalendarSelected=null,pesCalendarView=null;
