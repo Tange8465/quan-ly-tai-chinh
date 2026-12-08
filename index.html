@@ -48,7 +48,7 @@ details{border:1px solid var(--line);border-radius:12px;margin-top:10px;padding:
 
 .date-value{display:none!important}.date-trigger{width:100%;text-align:center;font-weight:600;min-height:48px;margin:0 0 2px}
 .calendar-backdrop{position:fixed;inset:0;background:#0009;z-index:9998;display:flex;align-items:center;justify-content:center;padding:18px}.calendar-panel{width:min(100%,390px);background:#29292c;border:1px solid #555;border-radius:22px;padding:16px;box-shadow:0 18px 60px #0009}.calendar-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}.calendar-head strong{font-size:18px;text-transform:capitalize}.calendar-head button,.calendar-actions button{min-height:40px;padding:7px 12px}.calendar-week,.calendar-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}.calendar-week span{font-size:11px;color:var(--muted);font-weight:700;padding:8px 0}.calendar-day{padding:0!important;min-height:42px!important;border-radius:50%!important;background:transparent;border-color:transparent}.calendar-day.selected{background:#438cf0!important;color:white!important}.calendar-day.today{border-color:var(--blue)}.calendar-actions{display:flex;justify-content:space-between;gap:10px;margin-top:16px}.calendar-actions button{flex:1}.calendar-actions .confirm{background:#438cf0;color:white;border-color:#438cf0}.calendar-backdrop.hidden{display:none!important}
-.settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.settings-grid .settings-group{margin-top:0;min-width:0;padding:8px 12px 12px}.settings-grid .settings-group h3{font-size:15px;line-height:1.25;min-height:0;margin:0 0 8px}.settings-grid .settings-group label{display:block;font-size:11px;line-height:1.3;min-height:0;margin:8px 0 5px}.settings-grid .settings-group select{display:block;width:100%;margin:0;padding:9px 7px;font-size:14px}.settings-backup{border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px}.settings-backup h3{margin:0 0 10px}.settings-backup .row>*{min-width:0}
+.settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.settings-grid .settings-group{margin-top:0;min-width:0;padding:12px}.settings-grid .settings-group h3{font-size:15px;line-height:1.25;min-height:38px;margin:0 0 8px}.settings-grid .settings-group label{font-size:11px;line-height:1.3;min-height:28px}.settings-grid .settings-group select{width:100%;padding:9px 7px;font-size:14px}.settings-backup{border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px}.settings-backup h3{margin:0 0 10px}.settings-backup .row>*{min-width:0}
 </style>
 </head>
 <body><main>
@@ -154,8 +154,8 @@ details{border:1px solid var(--line);border-radius:12px;margin-top:10px;padding:
 
 <section id="settingsModule"><h2>7. Cài đặt</h2>
 <div class="settings-grid">
- <div class="settings-group"><h3 data-i18n="Đơn vị tiền tệ">Đơn vị tiền tệ</h3><select id="currency" class="currency-select" aria-label="Chọn đơn vị tiền tệ" onchange="changeCurrency()"><option value="USD">USD</option><option value="TWD">TWD</option><option value="VND">VND</option></select></div>
- <div class="settings-group"><h3 data-i18n="Ngôn ngữ">Ngôn ngữ</h3><select id="languageSelect" aria-label="Chọn ngôn ngữ" onchange="setLanguage(this.value)"><option value="vi">Tiếng Việt</option><option value="en">English</option><option value="zh-TW">繁體中文</option></select></div>
+ <div class="settings-group"><h3>Tiền tệ</h3><label for="currency">Đơn vị tiền tệ hiển thị</label><select id="currency" class="currency-select" aria-label="Chọn đơn vị tiền tệ" onchange="changeCurrency()"><option value="USD">USD</option><option value="TWD">TWD</option><option value="VND">VND</option></select></div>
+ <div class="settings-group"><h3 data-i18n="Ngôn ngữ">Ngôn ngữ</h3><label for="languageSelect" data-i18n="Ngôn ngữ">Ngôn ngữ</label><select id="languageSelect" aria-label="Chọn ngôn ngữ" onchange="setLanguage(this.value)"><option value="vi">Tiếng Việt</option><option value="en">English</option><option value="zh-TW">繁體中文</option></select></div>
 </div>
 <div class="settings-group settings-backup">
 <h3>Sao lưu và khôi phục</h3>
@@ -412,7 +412,7 @@ function restore(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();
 const LANGUAGE_KEY='pesLanguageV1';
 const UI_TEXT={
 "Nền tảng quản lý kinh tế cá nhân":{"en":"Personal economic management platform","zh-TW":"個人經濟管理平台"},
-"Ngôn ngữ":{"en":"Language","zh-TW":"語言"},"Đơn vị tiền tệ":{"en":"Currency","zh-TW":"貨幣單位"},"Chọn đơn vị tiền tệ":{"en":"Select currency","zh-TW":"選擇貨幣"},"Chọn tháng":{"en":"Select month","zh-TW":"選擇月份"},"Nhập năm":{"en":"Enter year","zh-TW":"輸入年份"},"Năm":{"en":"Year","zh-TW":"年份"},
+"Ngôn ngữ":{"en":"Language","zh-TW":"語言"},"Chọn đơn vị tiền tệ":{"en":"Select currency","zh-TW":"選擇貨幣"},"Chọn tháng":{"en":"Select month","zh-TW":"選擇月份"},"Nhập năm":{"en":"Enter year","zh-TW":"輸入年份"},"Năm":{"en":"Year","zh-TW":"年份"},
 "Thu nhập":{"en":"Income","zh-TW":"收入"},"Chi phí":{"en":"Expenses","zh-TW":"支出"},"Chi tiêu":{"en":"Spending","zh-TW":"支出"},"Nhập giao dịch":{"en":"Add transaction","zh-TW":"新增交易"},"Tháng đang chọn":{"en":"Selected month","zh-TW":"目前選擇月份"},"Nhóm chi phí":{"en":"Expense group","zh-TW":"支出群組"},"Danh mục":{"en":"Category","zh-TW":"類別"},"Số tiền":{"en":"Amount","zh-TW":"金額"},"Nhập số tiền":{"en":"Enter amount","zh-TW":"輸入金額"},"Ngày giao dịch":{"en":"Transaction date","zh-TW":"交易日期"},"Ngày vay":{"en":"Loan date","zh-TW":"借款日期"},"Ngày trả tiếp theo":{"en":"Next payment date","zh-TW":"下次還款日期"},"Ngày thanh toán":{"en":"Payment date","zh-TW":"付款日期"},"Chọn ngày":{"en":"Choose date","zh-TW":"選擇日期"},"Ban đầu":{"en":"Original amount","zh-TW":"原始金額"},"Kỳ tiếp theo":{"en":"Next payment","zh-TW":"下次付款"},"Lưu giao dịch":{"en":"Save transaction","zh-TW":"儲存交易"},
 "1. Quản lý thu nhập":{"en":"1. Income management","zh-TW":"1. 收入管理"},"Quản lý danh mục thu nhập":{"en":"Manage income categories","zh-TW":"管理收入類別"},"Tên nguồn thu mới":{"en":"New income source","zh-TW":"新增收入來源"},"Thêm":{"en":"Add","zh-TW":"新增"},"2. Phân bổ thu nhập":{"en":"2. Income allocation","zh-TW":"2. 收入分配"},"Thiết lập tỷ lệ và quản lý nhóm phân bổ":{"en":"Set percentages and manage allocation groups","zh-TW":"設定比例及管理分配群組"},"Tổng tỷ lệ":{"en":"Total allocation","zh-TW":"分配總比例"},"Thêm nhóm phân bổ":{"en":"Add allocation group","zh-TW":"新增分配群組"},"Nhập tên nhóm mới":{"en":"Enter new group name","zh-TW":"輸入新群組名稱"},"Có thể đổi tên hoặc xóa nhóm bên dưới. Nhóm có giao dịch sẽ không thể xóa.":{"en":"You can rename or delete groups below. Groups with transactions cannot be deleted.","zh-TW":"可在下方重新命名或刪除群組。已有交易的群組無法刪除。"},
 "3. Quản lý chi phí":{"en":"3. Expense management","zh-TW":"3. 支出管理"},"Ngân sách phân bổ":{"en":"Allocated budget","zh-TW":"分配預算"},"Chi thực tế":{"en":"Actual spending","zh-TW":"實際支出"},"Còn lại":{"en":"Remaining","zh-TW":"剩餘金額"},"Hạn mức chi phí riêng (tùy chọn)":{"en":"Custom expense limit (optional)","zh-TW":"自訂支出上限（選填）"},"Nhập hạn mức riêng":{"en":"Enter custom limit","zh-TW":"輸入自訂上限"},"Quản lý danh mục chi phí":{"en":"Manage expense categories","zh-TW":"管理支出類別"},"Tên danh mục mới":{"en":"New category name","zh-TW":"新增類別名稱"},
@@ -424,6 +424,69 @@ const UI_TEXT={
 "Sinh hoạt":{"en":"Living","zh-TW":"生活"},"Giáo dục":{"en":"Education","zh-TW":"教育"},"Đầu tư":{"en":"Investment","zh-TW":"投資"},"Gia đình":{"en":"Family","zh-TW":"家庭"},"Tình cảm":{"en":"Relationships","zh-TW":"感情"},"Sức khoẻ":{"en":"Health","zh-TW":"健康"},"Ăn uống":{"en":"Food","zh-TW":"飲食"},"Mua sắm":{"en":"Shopping","zh-TW":"購物"},"Lưu trú":{"en":"Accommodation","zh-TW":"住宿"},"Đi lại":{"en":"Transport","zh-TW":"交通"},"Khác":{"en":"Other","zh-TW":"其他"},"Học phí":{"en":"Tuition","zh-TW":"學費"},"Hỗ trợ":{"en":"Support","zh-TW":"支援"},"Quà tặng":{"en":"Gifts","zh-TW":"禮物"},"Khám chữa bệnh":{"en":"Medical care","zh-TW":"醫療"},"Lương":{"en":"Salary","zh-TW":"薪資"},"Thu nhập khác":{"en":"Other income","zh-TW":"其他收入"},"Bitcoin":{"en":"Bitcoin","zh-TW":"比特幣"},"Wifi 5G":{"en":"Wi-Fi / 5G","zh-TW":"Wi-Fi／5G"},"Thu nhập · Phân bổ · Chi phí · Báo cáo":{"en":"Income · Allocation · Expenses · Reports","zh-TW":"收入 · 分配 · 支出 · 報告"}
 
 ,"Số khoản vay":{"en":"Number of loans","zh-TW":"貸款筆數"},"Tổng dư nợ còn lại":{"en":"Total outstanding balance","zh-TW":"剩餘貸款總額"},"Tên khoản vay":{"en":"Loan name","zh-TW":"貸款名稱"},"Ví dụ: Vay mua xe":{"en":"Example: Car loan","zh-TW":"例如：購車貸款"},"Số tiền vay":{"en":"Loan amount","zh-TW":"貸款金額"},"Thời hạn (tháng)":{"en":"Term (months)","zh-TW":"期限（月）"},"Lãi suất năm (%)":{"en":"Annual interest rate (%)","zh-TW":"年利率（%）"},"Phương thức trả nợ":{"en":"Repayment method","zh-TW":"還款方式"},"Số tiền trả định kỳ (nếu có)":{"en":"Periodic payment amount (optional)","zh-TW":"每期還款金額（選填）"},"Lưu khoản vay":{"en":"Save loan","zh-TW":"儲存貸款"},"Hủy sửa":{"en":"Cancel edit","zh-TW":"取消編輯"},"Sửa khoản vay":{"en":"Edit loan","zh-TW":"編輯貸款"},"Nguyên tắc hạch toán: tiền gốc trả làm giảm dư nợ, không tính là chi phí. Tiền lãi được tính vào chi phí. Tổng tiền trả vẫn được ghi nhận là dòng tiền ra.":{"en":"Accounting: principal repayments reduce the outstanding balance and are not expenses. Interest is an expense. The full payment is recorded as a cash outflow.","zh-TW":"會計原則：償還本金會降低未償貸款，不列為費用；利息列為費用。還款總額仍記錄為現金流出。"},"Còn nợ:":{"en":"Outstanding:","zh-TW":"剩餘欠款："},"Thời hạn:":{"en":"Term:","zh-TW":"期限："},"tháng · Lãi suất:":{"en":"months · Interest rate:","zh-TW":"個月 · 利率："},"%/năm · Đã thanh toán:":{"en":"%/year · Paid:","zh-TW":"%／年 · 已付款："},"Phương thức:":{"en":"Method:","zh-TW":"還款方式："},"Thanh toán khoản vay":{"en":"Loan payment","zh-TW":"貸款還款"},"Ngày thanh toán":{"en":"Payment date","zh-TW":"付款日期"},"Tiền gốc":{"en":"Principal","zh-TW":"本金"},"Tiền lãi":{"en":"Interest","zh-TW":"利息"},"Tổng dòng tiền ra:":{"en":"Total cash outflow:","zh-TW":"現金流出總額："},"Chỉ tiền lãi được tính vào chi phí.":{"en":"Only interest is counted as an expense.","zh-TW":"只有利息會計入費用。"},"Ghi nhận thanh toán":{"en":"Record payment","zh-TW":"記錄還款"},"Lịch sử thanh toán (":{"en":"Payment history (","zh-TW":"還款紀錄（"},"Gốc:":{"en":"Principal:","zh-TW":"本金："},"Lãi:":{"en":"Interest:","zh-TW":"利息："},"Tổng:":{"en":"Total:","zh-TW":"總額："},"Sửa":{"en":"Edit","zh-TW":"編輯"},"Xóa":{"en":"Delete","zh-TW":"刪除"},"Chưa có khoản vay.":{"en":"No loans yet.","zh-TW":"目前沒有貸款。"},"Ban đầu":{"en":"Original amount","zh-TW":"原始金額"},"Kỳ tiếp theo":{"en":"Next payment","zh-TW":"下次付款"},"Gốc cố định, lãi giảm dần":{"en":"Fixed principal, declining interest","zh-TW":"固定本金、利息遞減"},"Trả góp đều":{"en":"Equal installments","zh-TW":"等額本息"},"Trả lãi định kỳ, gốc cuối kỳ":{"en":"Periodic interest, principal at maturity","zh-TW":"定期付息、到期還本"}
+
+,"Nền tảng quản lý kinh tế cá nhân":{"en":"Personal finance management platform","zh-TW":"個人經濟管理平台"}
+,"1. Công cụ quy đổi tiền tệ":{"en":"1. Currency converter","zh-TW":"1. 貨幣換算工具"}
+,"Nhập giao dịch":{"en":"Add transaction","zh-TW":"新增交易"}
+,"Chi phí":{"en":"Expense","zh-TW":"支出"}
+,"Thu nhập":{"en":"Income","zh-TW":"收入"}
+,"Nhóm chi phí":{"en":"Expense group","zh-TW":"支出群組"}
+,"Danh mục":{"en":"Category","zh-TW":"類別"}
+,"Số tiền":{"en":"Amount","zh-TW":"金額"}
+,"Ngày giao dịch":{"en":"Transaction date","zh-TW":"交易日期"}
+,"Lưu giao dịch":{"en":"Save transaction","zh-TW":"儲存交易"}
+,"Quản lý danh mục thu nhập":{"en":"Manage income categories","zh-TW":"管理收入類別"}
+,"Thêm":{"en":"Add","zh-TW":"新增"}
+,"Phân bổ thu nhập":{"en":"Income allocation","zh-TW":"收入分配"}
+,"Thiết lập tỷ lệ và quản lý nhóm phân bổ":{"en":"Set percentages and manage allocation groups","zh-TW":"設定比例與管理分配群組"}
+,"Tổng tỷ lệ":{"en":"Total allocation","zh-TW":"分配總比例"}
+,"Thêm nhóm phân bổ":{"en":"Add allocation group","zh-TW":"新增分配群組"}
+,"Có thể đổi tên hoặc xóa nhóm bên dưới. Nhóm có giao dịch sẽ không thể xóa.":{"en":"You can rename or delete groups below. Groups with transactions cannot be deleted.","zh-TW":"可在下方重新命名或刪除群組。有交易紀錄的群組無法刪除。"}
+,"Lịch sử thu nhập":{"en":"Income history","zh-TW":"收入紀錄"}
+,"3. Quản lý chi phí":{"en":"3. Expense management","zh-TW":"3. 支出管理"}
+,"Ngân sách phân bổ":{"en":"Allocated budget","zh-TW":"分配預算"}
+,"Chi thực tế":{"en":"Actual expenses","zh-TW":"實際支出"}
+,"Còn lại":{"en":"Remaining","zh-TW":"剩餘金額"}
+,"Hạn mức chi phí riêng (tùy chọn)":{"en":"Custom expense limit (optional)","zh-TW":"自訂支出上限（選填）"}
+,"Quản lý danh mục chi phí":{"en":"Manage expense categories","zh-TW":"管理支出類別"}
+,"Lịch sử chi tiêu":{"en":"Expense history","zh-TW":"支出紀錄"}
+,"4. Quản lý khoản vay":{"en":"4. Loan management","zh-TW":"4. 貸款管理"}
+,"Ngày vay":{"en":"Loan date","zh-TW":"借款日期"}
+,"Ngày trả tiếp theo":{"en":"Next payment date","zh-TW":"下次還款日期"}
+,"5. Quản lý đầu tư":{"en":"5. Investment management","zh-TW":"5. 投資管理"}
+,"6. Báo cáo tổng hợp":{"en":"6. Summary report","zh-TW":"6. 綜合報表"}
+,"Thu nhập":{"en":"Income","zh-TW":"收入"}
+,"Chi phí":{"en":"Expenses","zh-TW":"支出"}
+,"7. Cài đặt":{"en":"7. Settings","zh-TW":"7. 設定"}
+,"Tiền tệ":{"en":"Currency","zh-TW":"貨幣"}
+,"Đơn vị tiền tệ hiển thị":{"en":"Display currency","zh-TW":"顯示貨幣單位"}
+,"Tiếng Việt":{"en":"Vietnamese","zh-TW":"越南語"}
+,"Sao lưu và khôi phục":{"en":"Backup and restore","zh-TW":"備份與還原"}
+,"Nhập số tiền":{"en":"Enter amount","zh-TW":"輸入金額"}
+,"Nhập tên nhóm mới":{"en":"Enter new group name","zh-TW":"輸入新群組名稱"}
+,"Nhập tên nguồn thu mới":{"en":"Enter new income source","zh-TW":"輸入新的收入來源"}
+,"Nhập danh mục mới":{"en":"Enter new category","zh-TW":"輸入新類別"}
+,"Đổi tên":{"en":"Rename","zh-TW":"重新命名"}
+,"Xóa":{"en":"Delete","zh-TW":"刪除"}
+,"Hủy":{"en":"Cancel","zh-TW":"取消"}
+,"Lưu":{"en":"Save","zh-TW":"儲存"}
+,"Chưa có giao dịch.":{"en":"No transactions yet.","zh-TW":"目前尚無交易紀錄。"}
+,"Số khoản vay":{"en":"Number of loans","zh-TW":"貸款筆數"}
+,"Tổng dư nợ còn lại":{"en":"Total outstanding balance","zh-TW":"剩餘貸款總額"}
+,"Còn nợ:":{"en":"Outstanding:","zh-TW":"剩餘欠款："}
+,"Thời hạn:":{"en":"Term:","zh-TW":"期限："}
+,"Phương thức:":{"en":"Method:","zh-TW":"還款方式："}
+,"Thanh toán khoản vay":{"en":"Loan payment","zh-TW":"貸款還款"}
+,"Ngày thanh toán":{"en":"Payment date","zh-TW":"付款日期"}
+,"Tiền gốc":{"en":"Principal","zh-TW":"本金"}
+,"Tiền lãi":{"en":"Interest","zh-TW":"利息"}
+,"Tổng dòng tiền ra:":{"en":"Total cash outflow:","zh-TW":"現金流出總額："}
+,"Chỉ tiền lãi được tính vào chi phí.":{"en":"Only interest is counted as an expense.","zh-TW":"只有利息會計入費用。"}
+,"Ghi nhận thanh toán":{"en":"Record payment","zh-TW":"記錄還款"}
+,"Chưa có khoản vay.":{"en":"No loans yet.","zh-TW":"目前沒有貸款。"}
+,"Lưu khoản vay":{"en":"Save loan","zh-TW":"儲存貸款"}
+,"Ví dụ: Vay mua xe":{"en":"Example: Car loan","zh-TW":"例如：購車貸款"}
+,"Ngày trả tiếp theo":{"en":"Next payment date","zh-TW":"下次還款日期"}
 };
 function canonicalText(value){const t=value.trim();for(const [vi,langs] of Object.entries(UI_TEXT)){if(t===vi||t===langs.en||t===langs['zh-TW'])return vi;}return t;}
 function translateValue(value,lang){const lead=value.match(/^\s*/)?.[0]||'',trail=value.match(/\s*$/)?.[0]||'',core=value.trim();let vi=canonicalText(core);let out=UI_TEXT[vi]?.[lang]||vi;if(/^Tháng \d+$/.test(vi)){const n=vi.match(/\d+/)[0];out=lang==='en'?'Month '+n:lang==='zh-TW'?'月份 '+n:vi;}return lead+out+trail;}
