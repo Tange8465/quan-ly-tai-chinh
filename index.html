@@ -84,16 +84,430 @@ details{margin-top:12px;padding:12px;border-radius:13px}summary{font-size:15px;l
 .pes-settings .settings-group select{width:100%;height:46px;min-height:46px;margin:0;padding:9px 10px;border-radius:10px;background:#19191c;border-color:#505056;font-size:15px;font-weight:650}
 .pes-settings .settings-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px;padding-top:14px;border-top:1px solid #3b3b40}
 .pes-settings .settings-actions button{min-width:0;min-height:58px;display:flex;align-items:center;justify-content:center;gap:8px;padding:10px;border-radius:12px;white-space:normal;line-height:1.25;font-size:14px}
-.pes-settings .settings-actions .settings-save{background:linear-gradient(135deg,#e0b65f,#b88a3d);border-color:#d2a44e;color:#171512}
+.pes-settings .settings-actions .settings-save{background:#29292d;border-color:#505056;color:#f1f0ed}
 .pes-settings .settings-actions .settings-restore{background:#29292d;border-color:#505056;color:#f1f0ed}
 .pes-settings .settings-action-icon{width:34px;height:34px;box-sizing:border-box;border:1.5px solid currentColor;border-radius:50%;display:grid;place-items:center;font-size:19px;font-weight:800;line-height:1;flex:0 0 34px}
 @media(max-width:380px){#settingsModule.pes-settings{padding:13px}.pes-settings .settings-group{padding:10px}.pes-settings .settings-actions button{font-size:12px;gap:5px;padding:8px}.pes-settings .settings-heading h2{font-size:17px}}
 
 
-/* Compact the two expense/report headings requested */
-.compact-expense-title{font-size:15px!important;line-height:1.25!important;margin:0 0 9px!important;font-weight:700!important}
-.compact-report-title{display:block;font-size:14px;line-height:1.25;font-weight:700;margin:0 0 5px}
-#monthlyGroupBreakdown{margin-top:4px!important}
+/* Collapsible expense summaries */
+.compact-expense-details>summary,.compact-report-details>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;font-weight:750}
+.compact-expense-details>summary::-webkit-details-marker,.compact-report-details>summary::-webkit-details-marker{display:none}
+.compact-expense-details>summary:before,.compact-report-details>summary:before{content:"▸";font-size:15px;color:var(--muted);transition:transform .15s ease}
+.compact-expense-details[open]>summary:before,.compact-report-details[open]>summary:before{transform:rotate(90deg)}
+.compact-expense-details>summary{font-size:16px;line-height:1.3}
+.compact-expense-content{margin-top:10px}
+.compact-report-details>summary{font-size:14px;line-height:1.3}
+/* PES compact headings: selected expense group + monthly report breakdown */
+#selectedTitle{font-size:inherit!important;line-height:inherit!important}
+.compact-report-title{display:block;font-size:13px!important;line-height:1.25!important;font-weight:700!important;margin:0 0 3px!important}
+#monthlyGroupBreakdown{margin-top:2px!important}
+#monthlyGroupBreakdown .report-group-row{padding:7px 0!important;line-height:1.25}
+#monthlyGroupBreakdown .report-group-row span,#monthlyGroupBreakdown .report-group-row b{font-size:13px!important}
+
+
+/* ===== PES v11: unified display system across all modules ===== */
+:root{
+  --pes-section-bg:#1c1c1e;
+  --pes-section-border:#3a3a3d;
+  --pes-control-bg:#29292c;
+  --pes-control-border:#454549;
+  --pes-radius:16px;
+  --pes-section-pad:16px;
+  --pes-section-gap:14px;
+}
+main{width:100%;max-width:760px;margin-inline:auto}
+main>section{
+  width:100%;
+  min-width:0;
+  margin:var(--pes-section-gap) 0;
+  padding:var(--pes-section-pad);
+  background:var(--pes-section-bg);
+  border:1px solid var(--pes-section-border);
+  border-radius:var(--pes-radius);
+  box-shadow:none;
+}
+main>section>h2,
+main>section>.between>h2{
+  display:flex;
+  align-items:center;
+  min-height:26px;
+  margin:0 0 14px;
+  padding:0 0 11px;
+  border-bottom:1px solid #38383c;
+  font-size:18px;
+  font-weight:750;
+  line-height:1.3;
+  letter-spacing:-.2px;
+}
+main>section>.between{min-height:26px}
+main>section>.between>h2{flex:1}
+main>section>.grid{gap:10px}
+main>section .metric{
+  min-width:0;
+  padding:13px;
+  border:1px solid #343438;
+  border-radius:13px;
+  background:#262629;
+}
+main>section .metric .small{line-height:1.35}
+main>section .metric .v{
+  margin-top:6px;
+  font-size:clamp(17px,4.5vw,21px);
+  line-height:1.25;
+  overflow-wrap:anywhere;
+}
+main>section label{
+  display:block;
+  margin:10px 0 6px;
+  font-size:12px;
+  line-height:1.35;
+}
+main>section input:not([type="file"]),
+main>section select,
+main>section button:not(.calendar-day){
+  min-width:0;
+  min-height:44px;
+  border-radius:10px;
+  font-size:15px;
+  line-height:1.35;
+}
+main>section input:not([type="file"]),
+main>section select{
+  width:100%;
+  padding:10px 11px;
+  background:var(--pes-control-bg);
+  border:1px solid var(--pes-control-border);
+}
+main>section button:not(.calendar-day){
+  padding:9px 12px;
+}
+main>section .pills{gap:8px}
+main>section .pills button{flex:1}
+main>section details{
+  min-width:0;
+  margin-top:11px;
+  padding:12px;
+  border:1px solid #3d3d42;
+  border-radius:12px;
+  background:#202023;
+}
+main>section details>summary{
+  min-height:22px;
+  font-size:14px;
+  font-weight:700;
+  line-height:1.4;
+}
+main>section details details{background:#252528}
+main>section .listitem{
+  min-width:0;
+  padding:11px 0;
+  border-bottom:1px solid #38383c;
+}
+main>section .actions{gap:7px;flex-wrap:wrap}
+main>section .actions button{
+  min-height:34px;
+  padding:7px 10px;
+  font-size:12px;
+}
+main>section .row{gap:9px;align-items:end}
+main>section .row>*{min-width:0}
+main>section .notice{line-height:1.5}
+#independentFx .fx-rate{margin-top:11px}
+#independentFx .fx-amount-row{margin-top:11px}
+#independentFx .fx-equals{min-width:28px}
+#settingsModule.pes-settings{
+  padding:var(--pes-section-pad);
+  background:var(--pes-section-bg);
+  border:1px solid var(--pes-section-border);
+  border-radius:var(--pes-radius);
+  box-shadow:none;
+}
+#settingsModule .settings-heading{
+  margin:0 0 14px;
+  padding:0 0 11px;
+  border-bottom:1px solid #38383c;
+}
+#settingsModule .settings-heading h2{
+  min-height:0;
+  padding:0;
+  margin:0;
+  border:0;
+  font-size:18px;
+  line-height:1.3;
+}
+#settingsModule .settings-heading-icon{display:none}
+#settingsModule .settings-grid{gap:10px}
+#settingsModule .settings-group{
+  min-width:0;
+  padding:12px;
+  border:1px solid #3d3d42;
+  border-radius:12px;
+  background:#242427;
+}
+#settingsModule .settings-group label{min-height:0;margin:0 0 7px}
+#settingsModule .settings-group select{height:44px;min-height:44px}
+#settingsModule .settings-actions{gap:9px;margin-top:12px;padding-top:12px}
+#settingsModule .settings-actions button{min-height:52px}
+#settingsModule .settings-action-icon{width:30px;height:30px;flex-basis:30px}
+#loanList>.card{
+  margin:10px 0 0;
+  padding:13px;
+  border:1px solid #3d3d42;
+  border-radius:12px;
+  background:#242427;
+}
+#loanList>.card>details{background:#202023}
+@media(max-width:420px){
+  :root{--pes-section-pad:13px;--pes-section-gap:11px}
+  main>section>h2,
+  main>section>.between>h2{font-size:17px;margin-bottom:12px;padding-bottom:9px}
+  main>section .metric{padding:11px}
+  main>section .row{gap:7px}
+  #settingsModule .settings-grid{gap:8px}
+  #settingsModule .settings-group{padding:10px}
+  #settingsModule .settings-actions button{font-size:12px;padding:8px}
+}
+
+
+
+/* PES v13: unify every collapsible arrow across browsers, including iOS Safari */
+details > summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+details > summary::-webkit-details-marker {
+  display: none !important;
+}
+details > summary::marker {
+  content: "";
+  font-size: 0;
+}
+details > summary::before {
+  content: "▶";
+  display: inline-block;
+  flex: 0 0 14px;
+  width: 14px;
+  color: #f1f0ed;
+  font-size: 13px;
+  line-height: 1;
+  text-align: center;
+  transform: rotate(0deg);
+  transform-origin: center;
+  transition: transform .15s ease;
+}
+details[open] > summary::before {
+  transform: rotate(90deg);
+}
+/* Override the earlier muted/small custom arrows on these two compact sections */
+.compact-expense-details > summary::before,
+.compact-report-details > summary::before {
+  color: #f1f0ed !important;
+  font-size: 13px !important;
+  flex-basis: 14px;
+  width: 14px;
+}
+
+
+
+/* PES v14: use a geometric CSS triangle so glyph/font rendering cannot change arrow size */
+details > summary::before,
+.compact-expense-details > summary::before,
+.compact-report-details > summary::before {
+  content: "" !important;
+  display: inline-block !important;
+  box-sizing: border-box !important;
+  width: 0 !important;
+  height: 0 !important;
+  flex: 0 0 0 !important;
+  margin: 0 8px 0 2px !important;
+  padding: 0 !important;
+  border-top: 5px solid transparent !important;
+  border-bottom: 5px solid transparent !important;
+  border-left: 8px solid #f1f0ed !important;
+  border-right: 0 !important;
+  font-size: 0 !important;
+  line-height: 0 !important;
+  color: transparent !important;
+  transform: rotate(0deg) !important;
+  transform-origin: 4px 5px !important;
+  transition: transform .15s ease !important;
+}
+details[open] > summary::before {
+  transform: rotate(90deg) !important;
+}
+/* Keep each summary's text styling independent from the arrow geometry */
+details > summary {
+  list-style: none !important;
+}
+details > summary::-webkit-details-marker {
+  display: none !important;
+}
+
+
+
+/* =========================================================
+   PES v15 — FINAL UNIFIED DESIGN TOKENS
+   This final layer standardizes same-level components across
+   modules and overrides legacy component-specific typography.
+   ========================================================= */
+:root{
+  --pes-font-section:18px;
+  --pes-font-subsection:15px;
+  --pes-font-body:14px;
+  --pes-font-label:12px;
+  --pes-font-small:12px;
+  --pes-weight-heading:750;
+  --pes-weight-subheading:700;
+  --pes-control-height:44px;
+  --pes-arrow-width:8px;
+  --pes-arrow-height:10px;
+}
+
+/* Main section headings */
+main>section>h2,
+main>section>.between>h2,
+#settingsModule .settings-heading h2{
+  font-size:var(--pes-font-section) !important;
+  font-weight:var(--pes-weight-heading) !important;
+  line-height:1.3 !important;
+}
+
+/* Every native disclosure summary uses the same typography.
+   This fixes the oversized "Sinh hoạt" title and undersized
+   expense/report summaries without changing their behavior. */
+main details>summary,
+main details>summary *,
+main details>summary #selectedTitle{
+  font-size:var(--pes-font-subsection) !important;
+  font-weight:var(--pes-weight-subheading) !important;
+  line-height:1.3 !important;
+  letter-spacing:normal !important;
+}
+main details>summary{
+  display:flex !important;
+  align-items:center !important;
+  gap:8px !important;
+  min-height:22px !important;
+  padding:0 !important;
+  list-style:none !important;
+}
+main details>summary::-webkit-details-marker{
+  display:none !important;
+}
+main details>summary::marker{
+  content:"" !important;
+  font-size:0 !important;
+}
+
+/* One identical geometric arrow for every collapsible section */
+main details>summary::before{
+  content:"" !important;
+  display:inline-block !important;
+  box-sizing:border-box !important;
+  width:0 !important;
+  height:0 !important;
+  flex:0 0 0 !important;
+  margin:0 8px 0 2px !important;
+  padding:0 !important;
+  border-top:5px solid transparent !important;
+  border-bottom:5px solid transparent !important;
+  border-left:8px solid #f1f0ed !important;
+  border-right:0 !important;
+  font-size:0 !important;
+  line-height:0 !important;
+  color:transparent !important;
+  transform:rotate(0deg) !important;
+  transform-origin:4px 5px !important;
+  transition:transform .15s ease !important;
+}
+main details[open]>summary::before{
+  transform:rotate(90deg) !important;
+}
+
+/* Body text and labels */
+main>section label{
+  font-size:var(--pes-font-label) !important;
+  line-height:1.35 !important;
+}
+main>section .small,
+main>section .notice{
+  font-size:var(--pes-font-small);
+}
+main>section .listitem{
+  font-size:var(--pes-font-body);
+  line-height:1.4;
+}
+
+/* Inputs and selects share a consistent control height and type size */
+main>section input:not([type="file"]),
+main>section select{
+  min-height:var(--pes-control-height) !important;
+  font-size:15px !important;
+  line-height:1.35 !important;
+}
+
+/* Standard buttons; compact history/action buttons remain intentionally
+   smaller, but retain the same visual family and minimum touch target. */
+main>section button:not(.calendar-day){
+  font-size:14px;
+  line-height:1.3;
+}
+main>section .actions button{
+  min-height:36px !important;
+  font-size:12px !important;
+}
+
+/* Same-level card metrics */
+main>section .metric{
+  border-radius:13px;
+}
+main>section .metric .small{
+  font-size:12px;
+  line-height:1.35;
+}
+main>section .metric .v{
+  line-height:1.25;
+}
+
+/* Settings labels and controls align with the rest of the system */
+#settingsModule .settings-group label{
+  font-size:var(--pes-font-label) !important;
+  line-height:1.35 !important;
+}
+#settingsModule .settings-group select{
+  min-height:var(--pes-control-height) !important;
+  height:var(--pes-control-height) !important;
+  font-size:15px !important;
+}
+#settingsModule .settings-actions button{
+  min-height:52px !important;
+  font-size:14px !important;
+  line-height:1.3 !important;
+}
+
+/* iPhone layout: change spacing, not typography between equivalent items */
+@media(max-width:420px){
+  main>section>h2,
+  main>section>.between>h2,
+  #settingsModule .settings-heading h2{
+    font-size:17px !important;
+  }
+  main details>summary,
+  main details>summary *,
+  main details>summary #selectedTitle{
+    font-size:15px !important;
+  }
+  main>section{
+    padding:13px;
+  }
+  main>section .metric{
+    padding:11px;
+  }
+}
 
 </style>
 </head>
@@ -142,7 +556,7 @@ details{margin-top:12px;padding:12px;border-radius:13px}summary{font-size:15px;l
 
 
 
-<section><h2>3. Quản lý chi phí</h2><div id="groups" class="grid"></div><div class="card" style="margin:12px 0 0"><h2 id="selectedTitle" class="compact-expense-title">Sinh hoạt</h2><div class="grid"><div class="metric"><div class="small">Ngân sách phân bổ</div><div class="v" id="budget">0</div></div><div class="metric"><div class="small">Chi thực tế</div><div class="v expense" id="spent">0</div></div><div class="metric" style="grid-column:1/-1"><div class="small">Còn lại</div><div class="v" id="remaining">0</div></div></div><label>Hạn mức chi phí riêng (tùy chọn)</label><input id="limit" type="number" inputmode="decimal" placeholder="Nhập hạn mức riêng" onchange="saveLimit()"><div id="categoryMetrics" class="grid" style="margin-top:10px"></div></div>
+<section><h2>3. Quản lý chi phí</h2><div id="groups" class="grid"></div><details class="card compact-expense-details" style="margin:12px 0 0"><summary><span id="selectedTitle">Sinh hoạt</span></summary><div class="compact-expense-content"><div class="grid"><div class="metric"><div class="small">Ngân sách phân bổ</div><div class="v" id="budget">0</div></div><div class="metric"><div class="small">Chi thực tế</div><div class="v expense" id="spent">0</div></div><div class="metric" style="grid-column:1/-1"><div class="small">Còn lại</div><div class="v" id="remaining">0</div></div></div><label>Hạn mức chi phí riêng (tùy chọn)</label><input id="limit" type="number" inputmode="decimal" placeholder="Nhập hạn mức riêng" onchange="saveLimit()"><div id="categoryMetrics" class="grid" style="margin-top:10px"></div></div></details>
 <details><summary>Quản lý danh mục chi phí</summary><div class="row" style="margin-top:10px"><input id="newExpense" placeholder="Tên danh mục mới"><button class="fit" onclick="addExpenseCategory()">Thêm</button></div><div id="expenseCategories"></div></details><details><summary>Lịch sử chi tiêu</summary><div id="expenseHistory"></div></details></section>
 
 <section id="loanModule">
@@ -190,7 +604,7 @@ details{margin-top:12px;padding:12px;border-radius:13px}summary{font-size:15px;l
 <div class="barwrap" id="chart"></div><div class="pills small"><span><i class="legend-dot legend-income"></i>Thu nhập</span><span><i class="legend-dot legend-expense"></i>Chi phí</span></div>
 <div id="monthlyReport"><div class="row report-year"><div style="flex:1"><label data-i18n="Tháng cần xem">Tháng cần xem</label><select id="reportMonth" onchange="renderReport()"></select></div><div style="flex:1"><label data-i18n="Năm cần xem">Năm cần xem</label><input id="reportMonthYear" value="2026" inputmode="numeric" onchange="renderReport()"></div></div>
 <div class="grid"><div class="metric"><div class="small" data-i18n="Tổng thu tháng">Tổng thu tháng</div><div class="v income" id="monthlyIncome">0</div></div><div class="metric"><div class="small" data-i18n="Tổng chi tháng">Tổng chi tháng</div><div class="v expense" id="monthlyExpense">0</div></div><div class="metric" style="grid-column:1/-1"><div class="small" data-i18n="Chênh lệch thu − chi tháng">Chênh lệch thu − chi tháng</div><div class="v" id="monthlyBalance">0</div></div></div>
-<div style="margin-top:14px"><b class="compact-report-title" data-i18n="Chi phí theo nhóm">Chi phí theo nhóm</b><div id="monthlyGroupBreakdown" style="margin-top:8px"></div></div></div>
+<details class="compact-report-details" style="margin-top:14px"><summary class="compact-report-title" data-i18n="Chi phí theo nhóm">Chi phí theo nhóm</summary><div id="monthlyGroupBreakdown" style="margin-top:8px"></div></details></div>
 <div id="annualReport" class="hidden"><div class="report-year"><label data-i18n="Năm cần xem">Năm cần xem</label><input id="reportYear" value="2026" inputmode="numeric" onchange="renderReport()"></div><div class="grid"><div class="metric"><div class="small" data-i18n="Tổng thu năm">Tổng thu năm</div><div class="v income" id="annualIncome">0</div></div><div class="metric"><div class="small" data-i18n="Tổng chi năm">Tổng chi năm</div><div class="v expense" id="annualExpense">0</div></div><div class="metric" style="grid-column:1/-1"><div class="small" data-i18n="Chênh lệch thu − chi năm">Chênh lệch thu − chi năm</div><div class="v" id="annualBalance">0</div></div></div></div></section>
 
 
@@ -211,7 +625,7 @@ details{margin-top:12px;padding:12px;border-radius:13px}summary{font-size:15px;l
   </div>
  </div>
  <div class="settings-actions">
-  <button type="button" class="settings-save" onclick="backup()"><span class="settings-action-icon" aria-hidden="true">↓</span><span data-i18n="Lưu bản sao lưu JSON">Lưu bản sao lưu JSON</span></button>
+  <button type="button" class="settings-save" onclick="backup()"><span class="settings-action-icon" aria-hidden="true">↓</span><span data-i18n="Bản sao lưu Json">Bản sao lưu Json</span></button>
   <button type="button" class="settings-restore" onclick="document.getElementById('restoreFile').click()"><span class="settings-action-icon" aria-hidden="true">↑</span><span data-i18n="Khôi phục từ file">Khôi phục từ file</span></button>
  </div>
  <input id="restoreFile" type="file" accept="application/json,.json" class="hidden" onchange="restore(event)">
@@ -474,7 +888,7 @@ const UI_TEXT={
 "Dữ liệu được lưu trên thiết bị này. Hãy tải file JSON và lưu vào ứng dụng Tệp để có bản dự phòng khi đổi hoặc mất thiết bị.":{"en":"Data is stored on this device. Download the JSON file and save it in Files as a backup in case you change or lose your device.","zh-TW":"資料儲存在此裝置。請下載 JSON 檔並儲存至「檔案」App，以便更換或遺失裝置時備份。"},
 "4. Quản lý khoản vay":{"en":"4. Loan management","zh-TW":"4. 貸款管理"},"Thêm khoản vay":{"en":"Add loan","zh-TW":"新增貸款"},"Tên khoản vay":{"en":"Loan name","zh-TW":"貸款名稱"},"Ngày vay":{"en":"Loan date","zh-TW":"借款日期"},"Số tiền vay":{"en":"Loan amount","zh-TW":"貸款金額"},"Thời hạn (tháng)":{"en":"Term (months)","zh-TW":"期限（月）"},"Lãi suất năm (%)":{"en":"Annual interest rate (%)","zh-TW":"年利率（%）"},"Phương thức trả nợ":{"en":"Repayment method","zh-TW":"還款方式"},"Trả góp đều":{"en":"Equal installments","zh-TW":"等額本息"},"Gốc cố định, lãi giảm dần":{"en":"Fixed principal, declining interest","zh-TW":"固定本金、利息遞減"},"Trả lãi định kỳ, gốc cuối kỳ":{"en":"Periodic interest, principal at maturity","zh-TW":"定期付息、到期還本"},"Thanh toán khoản vay":{"en":"Loan payment","zh-TW":"貸款還款"},"Tiền gốc":{"en":"Principal","zh-TW":"本金"},"Tiền lãi":{"en":"Interest","zh-TW":"利息"},"7. Quản lý danh mục đầu tư":{"en":"7. Investment portfolio","zh-TW":"7. 投資組合管理"},"Tổng vốn đã mua":{"en":"Total amount invested","zh-TW":"累計買入本金"},"Giá vốn trung bình":{"en":"Average cost","zh-TW":"平均成本"},"Giá trị tài sản hiện tại":{"en":"Current asset value","zh-TW":"目前資產價值"},"Lãi/lỗ đã thực hiện":{"en":"Realized profit/loss","zh-TW":"已實現損益"},"Giá tham chiếu từ Binance.":{"en":"Reference price from Binance.","zh-TW":"參考價格來源：Binance。"},"Cập nhật giá":{"en":"Refresh price","zh-TW":"更新價格"},"Thêm giao dịch":{"en":"Add transaction","zh-TW":"新增交易"},"Sửa giao dịch":{"en":"Edit transaction","zh-TW":"編輯交易"},"MUA":{"en":"BUY","zh-TW":"買入"},"BÁN":{"en":"SELL","zh-TW":"賣出"},"Đơn vị tiền giao dịch":{"en":"Transaction currency","zh-TW":"交易貨幣"},"Số tiền cần mua hoặc bán":{"en":"Amount to buy or sell","zh-TW":"買入或賣出金額"},"Giá BTC tại thời điểm giao dịch (USD/BTC)":{"en":"BTC price at transaction time (USD/BTC)","zh-TW":"交易時 BTC 價格（USD/BTC）"},"Ví dụ: 47500":{"en":"Example: 47500","zh-TW":"例如：47500"},"Tỷ giá USD/TWD/VND được hệ thống tự cập nhật trực tuyến và lưu theo từng giao dịch.":{"en":"USD/TWD/VND exchange rates are updated online and saved for each transaction.","zh-TW":"系統會自動線上更新 USD/TWD/VND 匯率，並將匯率記錄於每筆交易。"},"Lưu thay đổi":{"en":"Save changes","zh-TW":"儲存變更"},"Hủy sửa":{"en":"Cancel edit","zh-TW":"取消編輯"},"Lịch sử giao dịch":{"en":"Transaction history","zh-TW":"交易紀錄"},"Chưa có giao dịch.":{"en":"No transactions yet.","zh-TW":"目前尚無交易紀錄。"},"Giá trực tuyến là giá tham chiếu từ Binance, không đảm bảo trùng giá khớp lệnh tại sàn của bạn. Giá vốn dùng bình quân gia quyền. Tỷ giá nhập được lưu cố định theo từng giao dịch.":{"en":"The online price is a Binance reference price and may differ from your exchange's execution price. Cost basis uses the weighted average method. The exchange rate is fixed and stored with each transaction.","zh-TW":"線上價格為 Binance 參考價格，不保證與您交易所的成交價格一致。成本採加權平均法計算；匯率會固定記錄於每筆交易。"},
 "8. Công cụ quy đổi tiền tệ":{"en":"8. Currency converter","zh-TW":"7. 貨幣換算工具"},"Tiền tệ bên trái":{"en":"Left currency","zh-TW":"左側貨幣"},"Tiền tệ bên phải":{"en":"Right currency","zh-TW":"右側貨幣"},"Tỷ giá · 1 USD = VND":{"en":"Exchange rate · 1 USD = VND","zh-TW":"匯率 · 1 USD = VND"},"Số tiền (USD)":{"en":"Amount (USD)","zh-TW":"金額（USD）"},"Số tiền (VND)":{"en":"Amount (VND)","zh-TW":"金額（VND）"},"Tỷ giá tham khảo đang tải...":{"en":"Loading reference exchange rate...","zh-TW":"正在載入參考匯率..."},
-"9. Sao lưu và khôi phục":{"en":"9. Backup and restore","zh-TW":"8. 備份與還原"},"Sao lưu tạo một file JSON chứa toàn bộ dữ liệu tài chính. Trên iPhone, hãy chọn lưu vào ứng dụng Tệp → Trên iPhone của tôi hoặc iCloud Drive. Khi cần, dùng Khôi phục từ file để nạp lại dữ liệu.":{"en":"Backup creates a JSON file containing all financial data. On iPhone, save it to Files → On My iPhone or iCloud Drive. Use Restore from file when needed.","zh-TW":"備份會建立包含所有財務資料的 JSON 檔。在 iPhone 上，請儲存至「檔案」→「我的 iPhone」或 iCloud Drive。需要時可使用「從檔案還原」匯入資料。"},"Lưu bản sao lưu JSON":{"en":"Save JSON backup","zh-TW":"儲存 JSON 備份"},"Khôi phục từ file":{"en":"Restore from file","zh-TW":"從檔案還原"},"Nên tạo bản sao lưu định kỳ và trước khi đổi điện thoại hoặc xóa dữ liệu Safari. Khôi phục sẽ thay thế dữ liệu hiện tại trên thiết bị.":{"en":"Back up regularly and before changing phones or deleting Safari data. Restoring will replace the current data on this device.","zh-TW":"建議定期備份，並在更換手機或刪除 Safari 資料前備份。還原會取代此裝置目前的資料。"},
+"9. Sao lưu và khôi phục":{"en":"9. Backup and restore","zh-TW":"8. 備份與還原"},"Sao lưu tạo một file JSON chứa toàn bộ dữ liệu tài chính. Trên iPhone, hãy chọn lưu vào ứng dụng Tệp → Trên iPhone của tôi hoặc iCloud Drive. Khi cần, dùng Khôi phục từ file để nạp lại dữ liệu.":{"en":"Backup creates a JSON file containing all financial data. On iPhone, save it to Files → On My iPhone or iCloud Drive. Use Restore from file when needed.","zh-TW":"備份會建立包含所有財務資料的 JSON 檔。在 iPhone 上，請儲存至「檔案」→「我的 iPhone」或 iCloud Drive。需要時可使用「從檔案還原」匯入資料。"},"Bản sao lưu Json":{"en":"JSON backup","zh-TW":"JSON 備份"},"Khôi phục từ file":{"en":"Restore from file","zh-TW":"從檔案還原"},"Nên tạo bản sao lưu định kỳ và trước khi đổi điện thoại hoặc xóa dữ liệu Safari. Khôi phục sẽ thay thế dữ liệu hiện tại trên thiết bị.":{"en":"Back up regularly and before changing phones or deleting Safari data. Restoring will replace the current data on this device.","zh-TW":"建議定期備份，並在更換手機或刪除 Safari 資料前備份。還原會取代此裝置目前的資料。"},
 "Sinh hoạt":{"en":"Living","zh-TW":"生活"},"Giáo dục":{"en":"Education","zh-TW":"教育"},"Đầu tư":{"en":"Investment","zh-TW":"投資"},"Gia đình":{"en":"Family","zh-TW":"家庭"},"Tình cảm":{"en":"Relationships","zh-TW":"感情"},"Sức khoẻ":{"en":"Health","zh-TW":"健康"},"Ăn uống":{"en":"Food","zh-TW":"飲食"},"Mua sắm":{"en":"Shopping","zh-TW":"購物"},"Lưu trú":{"en":"Accommodation","zh-TW":"住宿"},"Đi lại":{"en":"Transport","zh-TW":"交通"},"Khác":{"en":"Other","zh-TW":"其他"},"Học phí":{"en":"Tuition","zh-TW":"學費"},"Hỗ trợ":{"en":"Support","zh-TW":"支援"},"Quà tặng":{"en":"Gifts","zh-TW":"禮物"},"Khám chữa bệnh":{"en":"Medical care","zh-TW":"醫療"},"Lương":{"en":"Salary","zh-TW":"薪資"},"Thu nhập khác":{"en":"Other income","zh-TW":"其他收入"},"Bitcoin":{"en":"Bitcoin","zh-TW":"比特幣"},"Wifi 5G":{"en":"Wi-Fi / 5G","zh-TW":"Wi-Fi／5G"},"Thu nhập · Phân bổ · Chi phí · Báo cáo":{"en":"Income · Allocation · Expenses · Reports","zh-TW":"收入 · 分配 · 支出 · 報告"}
 
 ,"Số khoản vay":{"en":"Number of loans","zh-TW":"貸款筆數"},"Tổng dư nợ còn lại":{"en":"Total outstanding balance","zh-TW":"剩餘貸款總額"},"Tên khoản vay":{"en":"Loan name","zh-TW":"貸款名稱"},"Ví dụ: Vay mua xe":{"en":"Example: Car loan","zh-TW":"例如：購車貸款"},"Số tiền vay":{"en":"Loan amount","zh-TW":"貸款金額"},"Thời hạn (tháng)":{"en":"Term (months)","zh-TW":"期限（月）"},"Lãi suất năm (%)":{"en":"Annual interest rate (%)","zh-TW":"年利率（%）"},"Phương thức trả nợ":{"en":"Repayment method","zh-TW":"還款方式"},"Số tiền trả định kỳ (nếu có)":{"en":"Periodic payment amount (optional)","zh-TW":"每期還款金額（選填）"},"Lưu khoản vay":{"en":"Save loan","zh-TW":"儲存貸款"},"Hủy sửa":{"en":"Cancel edit","zh-TW":"取消編輯"},"Sửa khoản vay":{"en":"Edit loan","zh-TW":"編輯貸款"},"Nguyên tắc hạch toán: tiền gốc trả làm giảm dư nợ, không tính là chi phí. Tiền lãi được tính vào chi phí. Tổng tiền trả vẫn được ghi nhận là dòng tiền ra.":{"en":"Accounting: principal repayments reduce the outstanding balance and are not expenses. Interest is an expense. The full payment is recorded as a cash outflow.","zh-TW":"會計原則：償還本金會降低未償貸款，不列為費用；利息列為費用。還款總額仍記錄為現金流出。"},"Còn nợ:":{"en":"Outstanding:","zh-TW":"剩餘欠款："},"Thời hạn:":{"en":"Term:","zh-TW":"期限："},"tháng · Lãi suất:":{"en":"months · Interest rate:","zh-TW":"個月 · 利率："},"%/năm · Đã thanh toán:":{"en":"%/year · Paid:","zh-TW":"%／年 · 已付款："},"Phương thức:":{"en":"Method:","zh-TW":"還款方式："},"Thanh toán khoản vay":{"en":"Loan payment","zh-TW":"貸款還款"},"Ngày thanh toán":{"en":"Payment date","zh-TW":"付款日期"},"Tiền gốc":{"en":"Principal","zh-TW":"本金"},"Tiền lãi":{"en":"Interest","zh-TW":"利息"},"Tổng dòng tiền ra:":{"en":"Total cash outflow:","zh-TW":"現金流出總額："},"Chỉ tiền lãi được tính vào chi phí.":{"en":"Only interest is counted as an expense.","zh-TW":"只有利息會計入費用。"},"Ghi nhận thanh toán":{"en":"Record payment","zh-TW":"記錄還款"},"Lịch sử thanh toán (":{"en":"Payment history (","zh-TW":"還款紀錄（"},"Gốc:":{"en":"Principal:","zh-TW":"本金："},"Lãi:":{"en":"Interest:","zh-TW":"利息："},"Tổng:":{"en":"Total:","zh-TW":"總額："},"Còn nợ:":{"en":"Outstanding:","zh-TW":"剩餘欠款："},"Thời hạn:":{"en":"Term:","zh-TW":"期限："},"tháng · Lãi suất:":{"en":"months · Interest rate:","zh-TW":"個月 · 利率："},"%/năm · Đã thanh toán:":{"en":"%/year · Paid:","zh-TW":"%／年 · 已付款："},"Phương thức:":{"en":"Method:","zh-TW":"還款方式："},"Ngày thanh toán":{"en":"Payment date","zh-TW":"付款日期"},"Ghi nhận thanh toán":{"en":"Record payment","zh-TW":"記錄還款"},"Chưa có khoản vay.":{"en":"No loans yet.","zh-TW":"目前沒有貸款。"},"Sửa":{"en":"Edit","zh-TW":"編輯"},"Xóa":{"en":"Delete","zh-TW":"刪除"},"Chưa có khoản vay.":{"en":"No loans yet.","zh-TW":"目前沒有貸款。"},"Ban đầu":{"en":"Original amount","zh-TW":"原始金額"},"Kỳ tiếp theo":{"en":"Next payment","zh-TW":"下次付款"},"Gốc cố định, lãi giảm dần":{"en":"Fixed principal, declining interest","zh-TW":"固定本金、利息遞減"},"Trả góp đều":{"en":"Equal installments","zh-TW":"等額本息"},"Trả lãi định kỳ, gốc cuối kỳ":{"en":"Periodic interest, principal at maturity","zh-TW":"定期付息、到期還本"}
