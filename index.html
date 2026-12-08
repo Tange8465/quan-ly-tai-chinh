@@ -125,7 +125,7 @@ details{border:1px solid var(--line);border-radius:12px;margin-top:10px;padding:
 <p class="notice">Sao lưu tạo một file JSON chứa toàn bộ dữ liệu tài chính. Trên iPhone, hãy chọn lưu vào ứng dụng Tệp → Trên iPhone của tôi hoặc iCloud Drive. Khi cần, dùng Khôi phục từ file để nạp lại dữ liệu.</p>
 <div class="row"><button class="primary" onclick="backup()">Lưu bản sao lưu JSON</button><button onclick="document.getElementById('restoreFile').click()">Khôi phục từ file</button></div>
 <input id="restoreFile" type="file" accept="application/json,.json" class="hidden" onchange="restore(event)">
-<div class="notice" style="margin-top:10px">Nên tạo bản sao lưu định kỳ và trước khi đổi điện thoại hoặc xóa dữ liệu Safari. Khôi phục sẽ thay thế dữ liệu hiện tại trên thiết bị.</div>
+<div class="notice" style="margin-top:10px">Nên tạo bản sao lưu định kỳ và trước khi đổi điện thoại hoặc xóa dữ liệu Safari. Khôi phục sẽ thay thế dữ liệu hiện tại trên thiết bị.</div><div class="notice" style="margin-top:8px">PES Data Model 1.0: giao dịch mới lưu tiền tệ gốc và tỷ giá tại thời điểm nhập. Giao dịch cũ không có tỷ giá lịch sử sẽ được đánh dấu riêng, không tự tạo tỷ giá quá khứ.</div>
 </section>
 </main>
 <script>
@@ -134,19 +134,36 @@ let data;try{data=JSON.parse(localStorage.getItem("financeBoardV1"))||structured
 if(!data.settings)data.settings={currency:"TWD"};
 if(!Array.isArray(data.btcTrades))data.btcTrades=[];
 if(!["USD","TWD","VND"].includes(data.settings.currency))data.settings.currency="TWD";
+// PES Data Model 1.0: giữ nguyên đơn vị tiền gốc của từng giao dịch.
+if(!data.settings.baseCurrency)data.settings.baseCurrency=data.settings.currency;
+if(!data.meta||typeof data.meta!=="object")data.meta={};
+const PES_SCHEMA_VERSION=1;
+const legacyCurrency=data.settings.baseCurrency;
+if(!Array.isArray(data.tx))data.tx=[];
+data.tx.forEach(t=>{
+ if(!t.currency)t.currency=legacyCurrency;
+ if(!t.id)t.id=Date.now()+Math.floor(Math.random()*100000);
+ if(!t.createdAt)t.createdAt=t.date||new Date().toISOString();
+ // Giao dịch cũ không có tỷ giá lịch sử: không tự bịa tỷ giá quá khứ.
+ if(typeof t.fxToUSD!=="number")t.fxStatus="legacy-rate-unavailable";
+});
+data.meta.schemaVersion=PES_SCHEMA_VERSION;
 let selected="Sinh hoạt",type="expense",filter="all",editingId=null;
 const $=id=>document.getElementById(id), money=n=>Number(n||0).toLocaleString("en-US")+" "+(data.settings?.currency||"TWD"), monthKey=()=>`${$('year').value}-${String($('month').value).padStart(2,"0")}`;
+function currencyRate(cur){const rates=(typeof btcDisplayRates!=="undefined"&&btcDisplayRates)||{USD:1};const r=Number(rates[cur]);return r>0?r:null;}
+function convertTxAmount(t,target=data.settings.currency){const from=t.currency||data.settings.baseCurrency||data.settings.currency;const targetRate=currencyRate(target);if(!targetRate)return Number(t.amount)||0;let usd;if(Number.isFinite(Number(t.fxToUSD))&&Number(t.fxToUSD)>0)usd=Number(t.amount)/Number(t.fxToUSD);else{const fromRate=currencyRate(from);if(!fromRate)return Number(t.amount)||0;usd=Number(t.amount)/fromRate;}return usd*targetRate;}
+function allocationTotal(exceptGroup=null,newValue=null){return data.groups.reduce((s,g)=>s+(g===exceptGroup?newValue:(Number(data.alloc[g])||0)),0);}
 // Lưu dữ liệu cục bộ trên thiết bị; sao lưu file được thực hiện thủ công.
 localStorage.removeItem("financeBackupApiTokenV1");
 if(data.settings)delete data.settings.backupEmail;
-function persist(){localStorage.setItem("financeBoardV1",JSON.stringify(data));}
+function persist(){data.meta={...(data.meta||{}),schemaVersion:PES_SCHEMA_VERSION,updatedAt:new Date().toISOString()};localStorage.setItem("financeBoardV1",JSON.stringify(data));}
 function changeCurrency(){data.settings.currency=$("currency").value;persist();render();if(typeof renderBtcPortfolio==="function")renderBtcPortfolio()}
-function sum(list){return list.reduce((s,t)=>s+Number(t.amount),0)}
+function sum(list){return list.reduce((s,t)=>s+convertTxAmount(t),0)}
 function current(){return data.tx.filter(t=>t.date.startsWith(monthKey()))}
 function setType(t){type=t;$('typeExpense').classList.toggle('active',t==='expense');$('typeIncome').classList.toggle('active',t==='income');$('expenseGroupFields').classList.toggle('hidden',t==='income');syncCategories()}
 function syncCategories(){let cats=type==='income'?data.incomes:data.cats[$('entryGroup').value||selected];$('entryCategory').innerHTML=cats.map(c=>`<option>${esc(c)}</option>`).join('')}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function addTransaction(){let amount=Number($('entryAmount').value),date=$('entryDate').value,category=$('entryCategory').value,group=type==='income'?'Thu nhập':$('entryGroup').value;if(!amount||amount<=0||!date||!category)return alert('Vui lòng nhập danh mục, số tiền và ngày hợp lệ.');data.tx.push({id:Date.now(),type,group,category,amount,date});$('entryAmount').value='';persist();render()}
+function addTransaction(){let amount=Number($('entryAmount').value),date=$('entryDate').value,category=$('entryCategory').value,group=type==='income'?'Thu nhập':$('entryGroup').value,currency=data.settings.currency,rate=currencyRate(currency);if(!amount||amount<=0||!date||!category)return alert('Vui lòng nhập danh mục, số tiền và ngày hợp lệ.');if(!rate)return alert('Chưa có tỷ giá '+currency+'/USD. Hãy kết nối mạng và thử lại để lưu giao dịch chính xác.');data.tx.push({id:Date.now(),type,group,category,amount,date,currency,fxToUSD:rate,fxCapturedAt:new Date().toISOString(),fxStatus:'captured',createdAt:new Date().toISOString()});$('entryAmount').value='';persist();render()}
 function addIncomeCategory(){let v=$('newIncome').value.trim();if(v&&!data.incomes.includes(v)){data.incomes.push(v);$('newIncome').value='';persist();render()}}
 function addExpenseCategory(){let v=$('newExpense').value.trim();if(v&&!data.cats[selected].includes(v)){data.cats[selected].push(v);$('newExpense').value='';persist();render()}}
 function renameCategory(kind,old){let v=prompt('Nhập tên mới:',old);if(!v||!v.trim()||v.trim()===old)return;v=v.trim();let arr=kind==='income'?data.incomes:data.cats[selected];if(arr.includes(v))return alert('Tên này đã tồn tại.');let i=arr.indexOf(old);arr[i]=v;data.tx.forEach(t=>{if(t.category===old&&(kind==='income'?t.type==='income':t.type==='expense'&&t.group===selected))t.category=v});persist();render()}
@@ -160,7 +177,7 @@ function saveEdit(id){
  if(!Number.isFinite(amount)||amount<=0||!date||!category)return alert('Vui lòng kiểm tra số tiền, ngày và danh mục.');
  if(t.type==='expense'&&(!data.groups.includes(group)||!data.cats[group].includes(category)))return alert('Nhóm hoặc danh mục không hợp lệ.');
  if(t.type==='income'&&!data.incomes.includes(category))return alert('Nguồn thu không hợp lệ.');
- t.amount=amount;t.date=date;t.category=category;t.group=group;
+ t.amount=amount;t.date=date;t.category=category;t.group=group;if(!t.currency)t.currency=data.settings.baseCurrency||data.settings.currency;if(!Number.isFinite(Number(t.fxToUSD))){t.fxStatus='legacy-rate-unavailable';}
  editingId=null;persist();render();
 }
 function deleteTx(id){if(confirm('Xóa giao dịch này?')){data.tx=data.tx.filter(t=>t.id!==id);persist();render()}}
@@ -209,7 +226,7 @@ $('entryGroup').innerHTML=data.groups.map(g=>`<option ${g===selected?'selected':
 $('incomeMetrics').innerHTML=data.incomes.map(c=>`<div class="metric"><div class="small">${esc(c)}</div><div class="v">${money(sum(rows.filter(t=>t.type==='income'&&t.category===c)))}</div></div>`).join('');
 $('incomeCategories').innerHTML=data.incomes.map(c=>`<div class="listitem between"><span>${esc(c)}</span><div class="actions"><button onclick="renameCategory('income','${esc(c)}')">Đổi tên</button><button class="danger" onclick="deleteCategory('income','${esc(c)}')">Xóa</button></div></div>`).join('');
 $('allocation').innerHTML=data.groups.map(g=>`<div class="between" style="margin:9px 0"><b>${esc(g)}</b><span>${money(income*(Number(data.alloc[g])||0)/100)}</span></div><div class="progress"><i style="width:${Math.max(0,Math.min(100,Number(data.alloc[g])||0))}%"></i></div>`).join('');
-$('allocationInputs').innerHTML=data.groups.map((g,i)=>`<div class="row" style="margin:7px 0"><b>${esc(g)}</b><input type="number" min="0" max="100" value="${Number(data.alloc[g])||0}" onchange="data.alloc[data.groups[${i}]]=Math.max(0,Math.min(100,Number(this.value)||0));persist();render()" aria-label="Tỷ lệ ${esc(g)}"><span class="fit">%</span></div>`).join('');
+$('allocationInputs').innerHTML=data.groups.map((g,i)=>`<div class="row" style="margin:7px 0"><b>${esc(g)}</b><input type="number" min="0" max="100" value="${Number(data.alloc[g])||0}" onchange="{const v=Math.max(0,Math.min(100,Number(this.value)||0));if(allocationTotal(data.groups[${i}],v)>100){alert('Tổng phân bổ không được vượt quá 100%.');this.value=Number(data.alloc[data.groups[${i}]])||0;}else{data.alloc[data.groups[${i}]]=v;persist();render();}}" aria-label="Tỷ lệ ${esc(g)}"><span class="fit">%</span></div>`).join('');
 $('allocationGroupManager').innerHTML=data.groups.map((g,i)=>`<div class="listitem between"><span>${esc(g)}</span><div class="actions"><button type="button" onclick="renameAllocationGroup(${i})">Đổi tên</button><button type="button" class="danger" onclick="deleteAllocationGroup(${i})">Xóa</button></div></div>`).join('');
 let pct=data.groups.reduce((s,g)=>s+(Number(data.alloc[g])||0),0);$('allocationTotal').textContent=pct+'%';$('allocationTotal').style.color=pct===100?'var(--green)':'var(--red)';
 $('groups').innerHTML=data.groups.map(g=>`<button class="group ${g===selected?'active':''}" onclick="selectGroup('${esc(g)}')">${esc(g)}</button>`).join('');
@@ -230,7 +247,7 @@ function renderHistory(){
    <label>Danh mục</label><select id="editCategory">${(t.type==='income'?data.incomes:data.cats[t.group]||[]).map(c=>`<option value="${esc(c)}" ${c===t.category?'selected':''}>${esc(c)}</option>`).join('')}</select>
    <div class="actions"><button class="ghost" onclick="cancelEdit()">Hủy</button><button class="primary" onclick="saveEdit(${t.id})">Lưu</button></div>
   </div>`:'';
-  return `<div class="listitem"><div class="between"><div><b>${esc(t.category)}</b><div class="small">${esc(t.date)} · ${t.type==='income'?'Thu nhập':esc(t.group)}</div></div><b class="${t.type==='income'?'income':'expense'}">${t.type==='income'?'+':'−'}${money(t.amount)}</b></div><div class="actions"><button onclick="editTx(${t.id})">Sửa</button><button class="danger" onclick="deleteTx(${t.id})">Xóa</button></div>${editor}</div>`;
+  return `<div class="listitem"><div class="between"><div><b>${esc(t.category)}</b><div class="small">${esc(t.date)} · ${t.type==='income'?'Thu nhập':esc(t.group)}</div></div><b class="${t.type==='income'?'income':'expense'}">${t.type==='income'?'+':'−'}${money(convertTxAmount(t))}</b></div><div class="small">Tiền gốc: ${Number(t.amount).toLocaleString('en-US')} ${esc(t.currency||data.settings.baseCurrency||data.settings.currency)}${t.fxStatus==='legacy-rate-unavailable'?' · Chưa có tỷ giá lịch sử':''}</div><div class="actions"><button onclick="editTx(${t.id})">Sửa</button><button class="danger" onclick="deleteTx(${t.id})">Xóa</button></div>${editor}</div>`;
  }).join(''):'<p class="muted">Chưa có giao dịch.</p>';
 }
 function syncEditCategories(){
@@ -271,14 +288,14 @@ function deleteBtcTrade(id){if(!confirm('Xóa giao dịch BTC này? Giá vốn v
 
 function backup(){
  const stamp=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Taipei'}).replaceAll('-','');
- const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+ const exportData={...data,meta:{...(data.meta||{}),schemaVersion:PES_SCHEMA_VERSION,exportedAt:new Date().toISOString()}};const blob=new Blob([JSON.stringify(exportData,null,2)],{type:'application/json'});
  const url=URL.createObjectURL(blob),a=document.createElement('a');
  a.href=url;a.download='QuanLyTaiChinh-'+stamp+'.json';
  document.body.appendChild(a);a.click();a.remove();
  setTimeout(()=>URL.revokeObjectURL(url),1000);
  alert('Đã tạo file sao lưu. Trên iPhone, mở mục Tải về của Safari hoặc chọn Chia sẻ → Lưu vào Tệp để cất giữ file JSON.');
 }
-function restore(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!d.tx||!d.cats||!d.groups)throw Error();data=d;if(!data.settings)data.settings={currency:"TWD"};if(!Array.isArray(data.btcTrades))data.btcTrades=[];delete data.settings.backupEmail;if(!["USD","TWD","VND"].includes(data.settings.currency))data.settings.currency="TWD";$("currency").value=data.settings.currency;persist();render();alert('Đã khôi phục dữ liệu.')}catch(err){alert('Tệp sao lưu không hợp lệ.')}finally{e.target.value=''}};r.readAsText(f)}
+function restore(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!d||!Array.isArray(d.tx)||!d.cats||typeof d.cats!=='object'||!Array.isArray(d.groups)||!d.settings)throw Error('Cấu trúc không hợp lệ');if(!['USD','TWD','VND'].includes(d.settings.currency))throw Error('Tiền tệ không hợp lệ');if(!Array.isArray(d.btcTrades))d.btcTrades=[];if(!d.settings.baseCurrency)d.settings.baseCurrency=d.settings.currency;if(!d.meta||typeof d.meta!=='object')d.meta={};d.meta.schemaVersion=PES_SCHEMA_VERSION;d.tx.forEach(t=>{if(!t.currency)t.currency=d.settings.baseCurrency;if(!Number.isFinite(Number(t.fxToUSD)))t.fxStatus='legacy-rate-unavailable';if(!t.id)t.id=Date.now()+Math.floor(Math.random()*100000)});if(!d.alloc||typeof d.alloc!=='object')d.alloc={};let total=d.groups.reduce((a,g)=>a+(Number(d.alloc[g])||0),0);if(total>100)throw Error('Tổng phân bổ vượt 100%');delete d.settings.backupEmail;data=d;$("currency").value=data.settings.currency;persist();render();alert('Đã khôi phục và chuẩn hóa dữ liệu PES.')}catch(err){alert('Không thể khôi phục: '+(err.message||'Tệp sao lưu không hợp lệ.'))}finally{e.target.value=''}};r.readAsText(f)}
 
 
 // ===== INTERFACE LANGUAGE: Vietnamese / English / Traditional Chinese =====
