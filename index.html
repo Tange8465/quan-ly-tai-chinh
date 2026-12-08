@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#171717">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PERSONAL ECONOMIC SYSTEM">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>PERSONAL ECONOMIC SYSTEM</title>
+<style>
+:root{color-scheme:dark;--bg:#111111;--panel:#1c1c1e;--panel2:#29292c;--line:#3a3a3d;--text:#f5f3ee;--muted:#aaa8a2;--green:#32c48d;--red:#ff6878;--blue:#d6b56d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 14px calc(28px + env(safe-area-inset-bottom))}
+main{max-width:760px;margin:auto}.top{display:grid;grid-template-columns:minmax(0,1fr);align-items:center;gap:8px;padding:34px 2px 10px;min-height:0}.top h1{font-size:clamp(20px,5.2vw,24px);margin:0;text-align:center;letter-spacing:-.4px;line-height:1.16}.brand-title{grid-column:1;grid-row:1;width:100%;min-width:0;text-align:center;align-self:center}.brand-title .sub{text-align:center;white-space:nowrap;font-size:clamp(11px,3.25vw,14px);margin-top:6px}.legend-dot{display:inline-block;width:8px;height:8px;border-radius:50%;vertical-align:middle;margin-right:4px}.legend-income{background:var(--green)}.legend-expense{background:var(--red)}.currency-select{width:100%;min-width:0;max-width:none;margin:0;padding:9px 8px;font-size:13px}.sub{color:var(--muted);font-size:12px;margin-top:4px}.language-picker{grid-column:2;grid-row:1;justify-self:end;align-self:end;width:100%;max-width:148px;margin:0 0 2px}.language-picker label{display:block;font-size:clamp(11px,3.25vw,14px);margin:0 0 3px;color:var(--muted)}.language-picker select{display:block;width:100%;min-width:0;max-width:100%;min-height:32px;padding:4px 18px 4px 7px;font-size:15px;line-height:1.2;border-radius:8px;background:#222224;border-color:#454549}
+@media (max-width:560px){
+ .top{grid-template-columns:minmax(0,1fr);gap:12px;padding:26px 2px 12px;align-items:start}
+ .brand-title{grid-column:1;grid-row:1;width:100%;min-width:0}
+ .brand-title .sub{white-space:normal;max-width:100%;overflow-wrap:anywhere;line-height:1.35}
+}
+
+section,.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:15px;margin:12px 0}
+h2{font-size:17px;margin:0 0 13px}.muted{color:var(--muted)}.small{font-size:12px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.metric{background:#262629;border-radius:13px;padding:12px;min-width:0}.metric .v{font-size:21px;font-weight:750;margin-top:6px;overflow-wrap:anywhere}.income{color:var(--green)}.expense{color:var(--red)}
+button,select,input{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:11px;min-height:42px}
+button{cursor:pointer;font-weight:650}button.primary{background:#b18a45;border-color:#b18a45;color:#171717}button.danger{color:#ff8a96}button.ghost{background:transparent}button:active{opacity:.75}
+input,select{width:100%;min-width:0}
+input[type="date"]{display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box;-webkit-appearance:none;appearance:none}
+label{display:block;font-size:12px;color:var(--muted);margin:8px 0 5px}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.row .fit{flex:0 0 auto}.between{display:flex;align-items:center;justify-content:space-between;gap:10px}
+details{border:1px solid var(--line);border-radius:12px;margin-top:10px;padding:11px}summary{font-weight:650;cursor:pointer}
+.pills{display:flex;gap:7px;flex-wrap:wrap}.pills button{flex:1}.active{border-color:var(--blue);background:#3a3020}
+.group{padding:12px;border:1px solid var(--line);border-radius:12px;text-align:left;background:var(--panel2)}
+.group.active{border:2px solid var(--blue)}.listitem{padding:11px 0;border-bottom:1px solid var(--line)}.listitem:last-child{border:0}
+.barwrap{height:190px;display:flex;align-items:end;gap:5px;padding:8px 0 0;margin-bottom:10px}.monthbar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:end;height:100%;gap:5px;min-width:0}.bars{height:150px;width:100%;display:flex;align-items:end;justify-content:center;gap:2px}.bar{width:42%;min-height:2px;border-radius:4px 4px 0 0}.bar.in{background:var(--green)}.bar.out{background:var(--red)}.monthbar span{font-size:10px;color:var(--muted)}
+.progress{height:8px;background:#3a3a3d;border-radius:20px;overflow:hidden}.progress>i{display:block;height:100%;background:var(--blue)}
+.report-year{margin:10px 0 14px}.report-tabs{margin:10px 0 14px}.report-tabs button{flex:1}.report-group-row{padding:9px 0;border-bottom:1px solid var(--line)}.report-group-row:last-child{border-bottom:0}
+.timebar{display:grid;grid-template-columns:minmax(78px,.72fr) minmax(105px,1fr) minmax(78px,.75fr);gap:8px;align-items:center;margin-bottom:12px}
+.timebar select,.timebar input{padding:9px 8px;min-width:0}
+.hidden{display:none!important}.actions{display:flex;gap:6px;justify-content:flex-end;margin-top:8px}.actions button{padding:7px 10px;min-height:34px;font-size:12px}
+.notice{font-size:12px;color:var(--muted);line-height:1.5}.total{font-size:20px;font-weight:750}
+@media(min-width:600px){.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+.metric .v.positive{color:var(--green)}.metric .v.negative{color:var(--red)}.btc-trade{padding:10px 0;border-bottom:1px solid var(--line)}.btc-trade:last-child{border-bottom:0}.btc-trade .actions{margin-top:6px}.fx-row{display:grid;grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr);gap:8px;align-items:center}.fx-side{display:flex;flex-direction:column;gap:8px;min-width:0}.fx-equals{display:flex;align-items:center;justify-content:center;align-self:center;justify-self:center;font-weight:800;font-size:22px;line-height:1;min-width:28px;height:100%;text-align:center}.fx-currency-row .fx-side{gap:0}.fx-currency-row select{margin:0}.fx-amount-row .fx-side{gap:0}.fx-amount-row input{width:100%;min-width:0}.fx-amount-row .fx-equals{transform:translateY(13px)}.fx-rate{margin-top:12px;padding:10px 12px}.fx-rate label{margin-top:0}.history-detail{margin-top:0}.history-detail summary{padding:2px 0}.history-detail .pills{margin-top:10px}
+
+.language-settings{margin-top:18px;padding-bottom:8px}.language-settings h2{margin-bottom:10px}.language-settings .language-picker{width:100%;max-width:none;margin:0}.language-settings .language-picker label{display:none}.language-settings .language-picker select{width:100%;min-height:46px;font-size:16px}
+
+.date-value{display:none!important}.date-trigger{width:100%;text-align:center;font-weight:600;min-height:48px;margin:0 0 2px}
+.calendar-backdrop{position:fixed;inset:0;background:#0009;z-index:9998;display:flex;align-items:center;justify-content:center;padding:18px}.calendar-panel{width:min(100%,390px);background:#29292c;border:1px solid #555;border-radius:22px;padding:16px;box-shadow:0 18px 60px #0009}.calendar-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}.calendar-head strong{font-size:18px;text-transform:capitalize}.calendar-head button,.calendar-actions button{min-height:40px;padding:7px 12px}.calendar-week,.calendar-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}.calendar-week span{font-size:11px;color:var(--muted);font-weight:700;padding:8px 0}.calendar-day{padding:0!important;min-height:42px!important;border-radius:50%!important;background:transparent;border-color:transparent}.calendar-day.selected{background:#438cf0!important;color:white!important}.calendar-day.today{border-color:var(--blue)}.calendar-actions{display:flex;justify-content:space-between;gap:10px;margin-top:16px}.calendar-actions button{flex:1}.calendar-actions .confirm{background:#438cf0;color:white;border-color:#438cf0}.calendar-backdrop.hidden{display:none!important}
+.settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.settings-grid .settings-group{margin-top:0;min-width:0;padding:12px}.settings-grid .settings-group h3{font-size:15px;line-height:1.25;min-height:38px;margin:0 0 8px}.settings-grid .settings-group label{font-size:11px;line-height:1.3;min-height:28px}.settings-grid .settings-group select{width:100%;padding:9px 7px;font-size:14px}.settings-backup{border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px}.settings-backup h3{margin:0 0 10px}.settings-backup .row>*{min-width:0}
+
+/* PES unified visual rhythm: consistent spacing, typography and control sizing */
+:root{--space-1:6px;--space-2:10px;--space-3:14px;--space-4:18px;--space-5:22px;--font-body:15px;--font-label:12px;--font-section:18px;--font-control:15px}
+body{font-size:var(--font-body);line-height:1.45}
+section,.card{padding:16px;margin:14px 0;border-radius:17px}
+h2{font-size:var(--font-section);line-height:1.3;margin:0 0 14px;font-weight:750}
+h3{font-size:16px;line-height:1.3;margin:0 0 10px}
+label{font-size:var(--font-label);line-height:1.35;margin:10px 0 6px}
+button,select,input{font-size:var(--font-control);line-height:1.35;min-height:44px;padding:10px 12px;border-radius:11px}
+.grid{gap:10px}.metric{padding:13px;border-radius:14px}.metric .v{line-height:1.2}
+details{margin-top:12px;padding:12px;border-radius:13px}summary{font-size:15px;line-height:1.4;padding:1px 0}
+.row{gap:10px}.listitem{padding:12px 0}.actions{gap:8px;margin-top:10px}
+.settings-grid{gap:12px}.settings-grid .settings-group{padding:13px}.settings-grid .settings-group h3{font-size:16px;line-height:1.3;min-height:0;margin:0 0 10px}.settings-grid .settings-group label{font-size:12px;line-height:1.35;min-height:0;margin:8px 0 6px}.settings-grid .settings-group select{font-size:15px;min-height:44px;padding:10px 12px}
+.settings-backup{padding:16px;margin-top:14px}.settings-backup h3{font-size:18px;line-height:1.3;margin:0 0 12px}.settings-backup p{margin:0 0 14px;line-height:1.55}.settings-backup .row{gap:10px}.settings-backup .row button{min-width:0;white-space:normal}
+@media(max-width:420px){section,.card{padding:14px;margin:12px 0}.settings-grid{gap:10px}.settings-grid .settings-group{padding:11px}.settings-grid .settings-group select{padding:9px 8px;font-size:14px}}
+
+/* Final settings alignment */
+.settings-grid{align-items:stretch;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.settings-grid .settings-group{display:flex;flex-direction:column;justify-content:flex-start;min-width:0}
+.settings-grid .settings-group h3{display:flex;align-items:flex-end;min-height:2.6em;margin:0 0 10px;line-height:1.3}
+.settings-grid .settings-group select{display:block;width:100%;height:46px;min-height:46px;box-sizing:border-box;margin:0}
+.settings-backup{margin-top:12px}
+@media(max-width:380px){.settings-grid{gap:8px}.settings-grid .settings-group{padding:9px}.settings-grid .settings-group h3{font-size:14px}}
+
+/* Section 7 — redesigned as a compact settings panel */
+#settingsModule.pes-settings{padding:17px;background:linear-gradient(145deg,#202023 0%,#19191b 100%);border-color:#45454a;box-shadow:0 8px 24px #0003}
+.pes-settings .settings-heading{display:flex;align-items:center;gap:0;margin:0 0 17px}
+.pes-settings .settings-heading h2{margin:0;font-size:18px;letter-spacing:-.2px}
+.pes-settings .settings-heading-icon{width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center;border-radius:11px;background:#3b3020;color:#e0b65f;border:1px solid #806538;font-size:21px}
+.pes-settings .settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pes-settings .settings-group{min-width:0;margin:0;padding:12px;border:1px solid #414146;border-radius:13px;background:#242427;display:flex;flex-direction:column;gap:8px}
+.pes-settings .settings-group label{margin:0;color:#c4c1b9;font-size:13px;font-weight:650;line-height:1.3;min-height:0}
+.pes-settings .settings-group select{width:100%;height:46px;min-height:46px;margin:0;padding:9px 10px;border-radius:10px;background:#19191c;border-color:#505056;font-size:15px;font-weight:650}
+.pes-settings .settings-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px;padding-top:14px;border-top:1px solid #3b3b40}
+.pes-settings .settings-actions button{min-width:0;min-height:58px;display:flex;align-items:center;justify-content:center;gap:8px;padding:10px;border-radius:12px;white-space:normal;line-height:1.25;font-size:14px}
+.pes-settings .settings-actions .settings-save{background:linear-gradient(135deg,#e0b65f,#b88a3d);border-color:#d2a44e;color:#171512}
+.pes-settings .settings-actions .settings-restore{background:#29292d;border-color:#505056;color:#f1f0ed}
+.pes-settings .settings-action-icon{width:34px;height:34px;box-sizing:border-box;border:1.5px solid currentColor;border-radius:50%;display:grid;place-items:center;font-size:19px;font-weight:800;line-height:1;flex:0 0 34px}
+@media(max-width:380px){#settingsModule.pes-settings{padding:13px}.pes-settings .settings-group{padding:10px}.pes-settings .settings-actions button{font-size:12px;gap:5px;padding:8px}.pes-settings .settings-heading h2{font-size:17px}}
+
+</style>
+</head>
+<body><main>
+<header class="top"><div class="brand-title"><h1>PERSONAL ECONOMIC SYSTEM</h1><div class="sub" data-i18n="Nền tảng quản lý kinh tế cá nhân">Nền tảng quản lý kinh tế cá nhân</div></div></header>
+<section id="independentFx">
+<h2>1. Công cụ quy đổi tiền tệ</h2>
+<div class="fx-row fx-currency-row">
+ <div class="fx-side"><select id="calcFxLeftCur" aria-label="Tiền tệ bên trái"><option value="USD">USD</option><option value="TWD">TWD</option><option value="VND">VND</option></select></div>
+ <div aria-hidden="true"></div>
+ <div class="fx-side"><select id="calcFxRightCur" aria-label="Tiền tệ bên phải"><option value="VND">VND</option><option value="USD">USD</option><option value="TWD">TWD</option></select></div>
+</div>
+<div class="metric fx-rate">
+ <label id="calcFxRateLabel">Tỷ giá · 1 USD = VND</label>
+ <input id="calcFxRate" type="number" min="0" step="any" value="26000" readonly aria-label="Tỷ giá tự động cập nhật">
+</div>
+<div class="fx-row fx-amount-row" style="margin-top:12px">
+ <div class="fx-side"><label id="calcFxLeftLabel">Số tiền (USD)</label><input id="calcFxLeftAmount" type="number" step="any" inputmode="decimal" placeholder="Nhập số tiền"></div>
+ <div class="fx-equals" aria-hidden="true">⇄</div>
+ <div class="fx-side"><label id="calcFxRightLabel">Số tiền (VND)</label><input id="calcFxRightAmount" type="number" step="any" inputmode="decimal" placeholder="Nhập số tiền"></div>
+</div>
+<p class="notice" id="calcFxStatus">Tỷ giá tham khảo đang tải...</p>
+</section>
+
+
+<section>
+<div class="between"><h2>Nhập giao dịch</h2></div>
+<div class="pills"><button id="typeExpense" class="active" onclick="setType('expense')">Chi phí</button><button id="typeIncome" onclick="setType('income')">Thu nhập</button></div>
+<div id="expenseGroupFields"><label>Nhóm chi phí</label><select id="entryGroup" onchange="syncCategories()"></select></div>
+<label>Danh mục</label><select id="entryCategory"></select>
+<label>Số tiền</label><input id="entryAmount" type="number" min="1" inputmode="decimal" placeholder="Nhập số tiền">
+<label>Ngày giao dịch</label><input id="entryDate" type="date" class="date-value"><button type="button" class="date-trigger" id="entryDateButton" onclick="openPESCalendar('entryDate')"></button>
+<button class="primary" style="width:100%;margin-top:12px" onclick="addTransaction()">Lưu giao dịch</button>
+</section>
+
+
+
+<section><h2>2. Quản lý thu nhập</h2><div id="incomeMetrics" class="grid"></div>
+<details><summary>Quản lý danh mục thu nhập</summary><div class="row" style="margin-top:10px"><input id="newIncome" placeholder="Tên nguồn thu mới"><button class="fit" onclick="addIncomeCategory()">Thêm</button></div><div id="incomeCategories"></div></details>
+<details><summary>Phân bổ thu nhập</summary><div id="allocation"></div><details><summary>Thiết lập tỷ lệ và quản lý nhóm phân bổ</summary>
+<div id="allocationInputs" style="margin-top:10px"></div>
+<div class="between" style="margin-top:12px"><b>Tổng tỷ lệ</b><b id="allocationTotal">100%</b></div>
+<div style="border-top:1px solid var(--line);margin-top:14px;padding-top:12px"><b>Thêm nhóm phân bổ</b><div class="row" style="margin-top:9px"><input id="newAllocationGroup" placeholder="Nhập tên nhóm mới"><button class="fit" type="button" onclick="addAllocationGroup()">Thêm</button></div><div class="small" style="margin:7px 0">Có thể đổi tên hoặc xóa nhóm bên dưới. Nhóm có giao dịch sẽ không thể xóa.</div><div id="allocationGroupManager"></div></div></details></details>
+<details><summary>Lịch sử thu nhập</summary><div id="incomeHistory"></div></details>
+</section>
+
+
+
+<section><h2>3. Quản lý chi phí</h2><div id="groups" class="grid"></div><div class="card" style="margin:12px 0 0"><h2 id="selectedTitle">Sinh hoạt</h2><div class="grid"><div class="metric"><div class="small">Ngân sách phân bổ</div><div class="v" id="budget">0</div></div><div class="metric"><div class="small">Chi thực tế</div><div class="v expense" id="spent">0</div></div><div class="metric" style="grid-column:1/-1"><div class="small">Còn lại</div><div class="v" id="remaining">0</div></div></div><label>Hạn mức chi phí riêng (tùy chọn)</label><input id="limit" type="number" inputmode="decimal" placeholder="Nhập hạn mức riêng" onchange="saveLimit()"><div id="categoryMetrics" class="grid" style="margin-top:10px"></div></div>
+<details><summary>Quản lý danh mục chi phí</summary><div class="row" style="margin-top:10px"><input id="newExpense" placeholder="Tên danh mục mới"><button class="fit" onclick="addExpenseCategory()">Thêm</button></div><div id="expenseCategories"></div></details><details><summary>Lịch sử chi tiêu</summary><div id="expenseHistory"></div></details></section>
+
+<section id="loanModule">
+ <h2>4. Quản lý khoản vay</h2>
+ <div class="grid" id="loanMetrics"></div>
+ <details open>
+  <summary id="loanFormTitle">Thêm khoản vay</summary>
+  <label>Tên khoản vay</label><input id="loanName" placeholder="Ví dụ: Vay mua xe">
+  <label>Ngày vay</label><input id="loanDate" type="date" class="date-value"><button type="button" class="date-trigger" id="loanDateButton" onclick="openPESCalendar('loanDate')"></button>
+  <label>Số tiền vay</label><input id="loanAmount" type="number" min="0" step="any" inputmode="decimal">
+  <div class="row"><div><label>Thời hạn (tháng)</label><input id="loanTerm" type="number" min="1" step="1"></div><div><label>Lãi suất năm (%)</label><input id="loanRate" type="number" min="0" step="any"></div></div>
+  <label>Phương thức trả nợ</label><select id="loanMethod"><option value="equal">Trả góp đều</option><option value="principal">Gốc cố định, lãi giảm dần</option><option value="bullet">Trả lãi định kỳ, gốc cuối kỳ</option></select>
+  <div class="row"><div><label>Số tiền trả định kỳ (nếu có)</label><input id="loanInstallment" type="number" min="0" step="any"></div><div><label>Ngày trả tiếp theo</label><input id="loanNextDate" type="date" class="date-value"><button type="button" class="date-trigger" id="loanNextDateButton" onclick="openPESCalendar('loanNextDate')"></button></div></div>
+  <div class="row" style="margin-top:10px"><button class="primary" onclick="saveLoan()">Lưu khoản vay</button><button id="loanCancel" class="hidden" onclick="cancelLoanEdit()">Hủy sửa</button></div>
+ </details>
+ <div id="loanList" style="margin-top:12px"></div>
+ 
+</section>
+
+<section id="btcInvestment">
+<h2>5. Quản lý đầu tư</h2>
+<div class="grid">
+ <div class="metric"><div class="small">Tổng vốn đã mua</div><div class="v" id="btcCost">0 USD</div></div>
+ <div class="metric"><div class="small">Giá vốn trung bình</div><div class="v" id="btcAvg">0 USD</div></div>
+ <div class="metric"><div class="small">Giá trị tài sản hiện tại</div><div class="v" id="btcValue">—</div></div>
+ <div class="metric"><div class="small">Lãi/lỗ đã thực hiện</div><div class="v" id="btcRealized">0 USD</div></div>
+</div>
+<div class="between" style="margin-top:12px"><span class="notice" id="btcPriceStatus">Giá tham chiếu từ Binance.</span><button type="button" class="fit" onclick="refreshBtcMarket(true)">Cập nhật giá</button></div>
+<details open>
+ <summary id="btcFormTitle">Thêm giao dịch</summary>
+ <div class="pills" style="margin-top:10px"><button type="button" id="btcBuyTab" class="active" onclick="setBtcType('buy')">MUA</button><button type="button" id="btcSellTab" onclick="setBtcType('sell')">BÁN</button></div>
+ <label>Ngày giao dịch</label><input id="btcDate" type="date" class="date-value"><button type="button" class="date-trigger" id="btcDateButton" onclick="openPESCalendar('btcDate')"></button>
+ <label>Đơn vị tiền giao dịch</label><select id="btcCurrency"><option>USD</option><option>TWD</option><option>VND</option></select>
+ <label>Số tiền cần mua hoặc bán</label><input id="btcAmount" type="number" min="0" step="any" inputmode="decimal" placeholder="Nhập số tiền">
+ <label>Giá tại thời điểm giao dịch (theo đơn vị tiền đã chọn)</label><input id="btcTradePrice" type="number" min="0" step="any" inputmode="decimal" placeholder="Ví dụ: 45000">
+ 
+ <div class="row" style="margin-top:10px"><button type="button" class="primary" onclick="saveBtcTrade()" id="btcSaveBtn">Lưu giao dịch</button><button type="button" onclick="cancelBtcEdit()" id="btcCancelBtn" class="hidden">Hủy sửa</button></div>
+</details>
+<details><summary>Lịch sử giao dịch</summary><div id="btcHistory" style="margin-top:8px"></div></details>
+
+</section>
+
+<section><h2 data-i18n="6. Báo cáo tổng hợp">6. Báo cáo tổng hợp</h2>
+<div class="pills report-tabs"><button type="button" id="reportMonthTab" class="active" onclick="setReportPeriod('month')" data-i18n="Tháng">Tháng</button><button type="button" id="reportYearTab" onclick="setReportPeriod('year')" data-i18n="Năm">Năm</button></div>
+<div class="barwrap" id="chart"></div><div class="pills small"><span><i class="legend-dot legend-income"></i>Thu nhập</span><span><i class="legend-dot legend-expense"></i>Chi phí</span></div>
+<div id="monthlyReport"><div class="row report-year"><div style="flex:1"><label data-i18n="Tháng cần xem">Tháng cần xem</label><select id="reportMonth" onchange="renderReport()"></select></div><div style="flex:1"><label data-i18n="Năm cần xem">Năm cần xem</label><input id="reportMonthYear" value="2026" inputmode="numeric" onchange="renderReport()"></div></div>
+<div class="grid"><div class="metric"><div class="small" data-i18n="Tổng thu tháng">Tổng thu tháng</div><div class="v income" id="monthlyIncome">0</div></div><div class="metric"><div class="small" data-i18n="Tổng chi tháng">Tổng chi tháng</div><div class="v expense" id="monthlyExpense">0</div></div><div class="metric" style="grid-column:1/-1"><div class="small" data-i18n="Chênh lệch thu − chi tháng">Chênh lệch thu − chi tháng</div><div class="v" id="monthlyBalance">0</div></div></div>
+<div style="margin-top:14px"><b data-i18n="Chi phí theo nhóm">Chi phí theo nhóm</b><div id="monthlyGroupBreakdown" style="margin-top:8px"></div></div></div>
+<div id="annualReport" class="hidden"><div class="report-year"><label data-i18n="Năm cần xem">Năm cần xem</label><input id="reportYear" value="2026" inputmode="numeric" onchange="renderReport()"></div><div class="grid"><div class="metric"><div class="small" data-i18n="Tổng thu năm">Tổng thu năm</div><div class="v income" id="annualIncome">0</div></div><div class="metric"><div class="small" data-i18n="Tổng chi năm">Tổng chi năm</div><div class="v expense" id="annualExpense">0</div></div><div class="metric" style="grid-column:1/-1"><div class="small" data-i18n="Chênh lệch thu − chi năm">Chênh lệch thu − chi năm</div><div class="v" id="annualBalance">0</div></div></div></div></section>
+
+
+
+
+
+
+<section id="settingsModule" class="pes-settings">
+ <div class="settings-heading"><h2 data-i18n="7. Cài đặt hệ thống">7. Cài đặt hệ thống</h2></div>
+ <div class="settings-grid">
+  <div class="settings-group">
+   <label for="currency" data-i18n="Tiền tệ">Tiền tệ</label>
+   <select id="currency" class="currency-select" aria-label="Chọn đơn vị tiền tệ" onchange="changeCurrency()"><option value="USD">USD</option><option value="TWD">TWD</option><option value="VND">VND</option></select>
+  </div>
+  <div class="settings-group">
+   <label for="languageSelect" data-i18n="Ngôn ngữ">Ngôn ngữ</label>
+   <select id="languageSelect" aria-label="Chọn ngôn ngữ" onchange="setLanguage(this.value)"><option value="vi">Tiếng Việt</option><option value="en">English</option><option value="zh-TW">繁體中文</option></select>
+  </div>
+ </div>
+ <div class="settings-actions">
+  <button type="button" class="settings-save" onclick="backup()"><span class="settings-action-icon" aria-hidden="true">↓</span><span data-i18n="Lưu bản sao lưu JSON">Lưu bản sao lưu JSON</span></button>
+  <button type="button" class="settings-restore" onclick="document.getElementById('restoreFile').click()"><span class="settings-action-icon" aria-hidden="true">↑</span><span data-i18n="Khôi phục từ file">Khôi phục từ file</span></button>
+ </div>
+ <input id="restoreFile" type="file" accept="application/json,.json" class="hidden" onchange="restore(event)">
+</section>
+</main>
+<div id="pesCalendar" class="calendar-backdrop hidden" role="dialog" aria-modal="true" aria-label="Calendar"><div class="calendar-panel"><div class="calendar-head"><button type="button" onclick="calendarMove(-1)" aria-label="Previous month">‹</button><strong id="calendarTitle"></strong><button type="button" onclick="calendarMove(1)" aria-label="Next month">›</button></div><div class="calendar-week" id="calendarWeek"></div><div class="calendar-days" id="calendarDays"></div><div class="calendar-actions"><button type="button" onclick="calendarReset()" id="calendarReset">Reset</button><button type="button" class="confirm" onclick="calendarConfirm()" id="calendarConfirm">Done ✓</button></div></div></div>
+<script>
+const defaults={"groups":["Sinh hoạt","Giáo dục","Đầu tư","Gia đình","Tình cảm","Sức khoẻ"],"cats":{"Sinh hoạt":["Ăn uống","Mua sắm","Lưu trú","Đi lại","Wifi 5G","Khác"],"Giáo dục":["Học phí","Khác"],"Đầu tư":["Bitcoin","Khác"],"Gia đình":["Hỗ trợ","Khác"],"Tình cảm":["Quà tặng","Khác"],"Sức khoẻ":["Khám chữa bệnh","Khác"]},"incomes":["Lương","Thu nhập khác"],"alloc":{"Sinh hoạt":25,"Giáo dục":25,"Đầu tư":25,"Gia đình":10,"Tình cảm":10,"Sức khoẻ":5},"tx":[],"limits":{},"settings":{"currency":"TWD"}};
+let data;try{data=JSON.parse(localStorage.getItem("financeBoardV1"))||structuredClone(defaults)}catch(e){data=structuredClone(defaults)}
+if(!data.settings)data.settings={currency:"TWD"};
+if(!Array.isArray(data.btcTrades))data.btcTrades=[];
+if(!Array.isArray(data.loans))data.loans=[];
+if(!["USD","TWD","VND"].includes(data.settings.currency))data.settings.currency="TWD";
+// PES Data Model 1.0: giữ nguyên đơn vị tiền gốc của từng giao dịch.
+if(!data.settings.baseCurrency)data.settings.baseCurrency=data.settings.currency;
+if(!data.meta||typeof data.meta!=="object")data.meta={};
+const PES_SCHEMA_VERSION=1;
+const legacyCurrency=data.settings.baseCurrency;
+if(!Array.isArray(data.tx))data.tx=[];
+data.tx.forEach(t=>{
+ if(!t.currency)t.currency=legacyCurrency;
+ if(!t.id)t.id=Date.now()+Math.floor(Math.random()*100000);
+ if(!t.createdAt)t.createdAt=t.date||new Date().toISOString();
+ // Giao dịch cũ không có tỷ giá lịch sử: không tự bịa tỷ giá quá khứ.
+ if(typeof t.fxToUSD!=="number")t.fxStatus="legacy-rate-unavailable";
+});
+data.meta.schemaVersion=PES_SCHEMA_VERSION;
+let selected="Sinh hoạt",type="expense",filter="all",editingId=null;
+const $=id=>document.getElementById(id), money=n=>Number(n||0).toLocaleString("en-US")+" "+(data.settings?.currency||"TWD"), monthKey=()=>new Date().toLocaleDateString("sv-SE",{timeZone:"Asia/Taipei"}).slice(0,7);
+function currencyRate(cur){const rates=(typeof btcDisplayRates!=="undefined"&&btcDisplayRates)||{USD:1};const r=Number(rates[cur]);return r>0?r:null;}
+function convertTxAmount(t,target=data.settings.currency){const targetRate=currencyRate(target),fx=Number(t.fxToUSD);if(!(targetRate>0)||!(fx>0)||!Number.isFinite(fx)){return null;}return (Number(t.amount)||0)/fx*targetRate;}
+function allocationTotal(exceptGroup=null,newValue=null){return data.groups.reduce((s,g)=>s+(g===exceptGroup?newValue:(Number(data.alloc[g])||0)),0);}
+// Lưu dữ liệu cục bộ trên thiết bị; sao lưu file được thực hiện thủ công.
+localStorage.removeItem("financeBackupApiTokenV1");
+if(data.settings)delete data.settings.backupEmail;
+function persist(){data.meta={...(data.meta||{}),schemaVersion:PES_SCHEMA_VERSION,updatedAt:new Date().toISOString()};localStorage.setItem("financeBoardV1",JSON.stringify(data));}
+function changeCurrency(){data.settings.currency=$("currency").value;persist();render();if(typeof renderBtcPortfolio==="function")renderBtcPortfolio()}
+function sum(list){return list.reduce((s,t)=>{const v=convertTxAmount(t);return s+(v===null?0:v)},0)}
+// Loan principal reduces debt and cash; it is not an expense. Only interest is in expense reports.
+function isOutflow(t){return t.type==='expense'}
+function hasLegacyFx(list){return list.some(t=>t.type!=='loan_principal'&&(!(Number(t.fxToUSD)>0)||!Number.isFinite(Number(t.fxToUSD))))}
+function sumOutflow(list){return sum(list.filter(isOutflow))}
+function current(){return data.tx.filter(t=>t.date.startsWith(monthKey()))}
+function setType(t){type=t;$('typeExpense').classList.toggle('active',t==='expense');$('typeIncome').classList.toggle('active',t==='income');$('expenseGroupFields').classList.toggle('hidden',t==='income');syncCategories()}
+function syncCategories(){let cats=type==='income'?data.incomes:data.cats[$('entryGroup').value||selected];$('entryCategory').innerHTML=cats.map(c=>`<option>${esc(c)}</option>`).join('')}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function addTransaction(){let amount=Number($('entryAmount').value),date=$('entryDate').value,category=$('entryCategory').value,group=type==='income'?'Thu nhập':$('entryGroup').value,currency=data.settings.currency,rate=currencyRate(currency);if(!amount||amount<=0||!date||!category)return alert('Vui lòng nhập danh mục, số tiền và ngày hợp lệ.');if(!rate)return alert('Chưa có tỷ giá '+currency+'/USD. Hãy kết nối mạng và thử lại để lưu giao dịch chính xác.');data.tx.push({id:Date.now(),type,group,category,amount,date,currency,fxToUSD:rate,fxCapturedAt:new Date().toISOString(),fxStatus:'captured',createdAt:new Date().toISOString()});$('entryAmount').value='';persist();render()}
+function addIncomeCategory(){let v=$('newIncome').value.trim();if(v&&!data.incomes.includes(v)){data.incomes.push(v);$('newIncome').value='';persist();render()}}
+function addExpenseCategory(){let v=$('newExpense').value.trim();if(v&&!data.cats[selected].includes(v)){data.cats[selected].push(v);$('newExpense').value='';persist();render()}}
+function renameCategory(kind,old){let v=prompt('Nhập tên mới:',old);if(!v||!v.trim()||v.trim()===old)return;v=v.trim();let arr=kind==='income'?data.incomes:data.cats[selected];if(arr.includes(v))return alert('Tên này đã tồn tại.');let i=arr.indexOf(old);arr[i]=v;data.tx.forEach(t=>{if(t.category===old&&(kind==='income'?t.type==='income':t.type==='expense'&&t.group===selected))t.category=v});persist();render()}
+function deleteCategory(kind,name){let used=data.tx.some(t=>t.category===name&&(kind==='income'?t.type==='income':t.type==='expense'&&t.group===selected));if(used)return alert('Danh mục đã có giao dịch, không thể xóa.');if(!confirm('Xóa danh mục '+name+'?'))return;if(kind==='income')data.incomes=data.incomes.filter(x=>x!==name);else data.cats[selected]=data.cats[selected].filter(x=>x!==name);persist();render()}
+function editTx(id){editingId=id;renderHistory()}
+function cancelEdit(){editingId=null;renderHistory()}
+function saveEdit(id){
+ const t=data.tx.find(x=>x.id===id);if(!t)return;
+ const amount=Number($('editAmount').value),date=$('editDate').value,category=$('editCategory').value;
+ const group=t.type==='expense'?$('editGroup').value:'Thu nhập';
+ if(!Number.isFinite(amount)||amount<=0||!date||!category)return alert('Vui lòng kiểm tra số tiền, ngày và danh mục.');
+ if(t.type==='expense'&&(!data.groups.includes(group)||!data.cats[group].includes(category)))return alert('Nhóm hoặc danh mục không hợp lệ.');
+ if(t.type==='income'&&!data.incomes.includes(category))return alert('Nguồn thu không hợp lệ.');
+ t.amount=amount;t.date=date;t.category=category;t.group=group;if(!t.currency)t.currency=data.settings.baseCurrency||data.settings.currency;if(!Number.isFinite(Number(t.fxToUSD))){t.fxStatus='legacy-rate-unavailable';}
+ editingId=null;persist();render();
+}
+function deleteTx(id){if(confirm('Xóa giao dịch này?')){data.tx=data.tx.filter(t=>t.id!==id);persist();render()}}
+function setFilter(f,el){filter=f;document.querySelectorAll('[data-filter]').forEach(b=>b.classList.toggle('active',b===el));renderHistory()}
+function selectGroup(g){selected=g;render()}
+function ensureAllocationData(){
+ if(!Array.isArray(data.groups))data.groups=[];
+ if(!data.cats||typeof data.cats!=="object")data.cats={};
+ if(!data.alloc||typeof data.alloc!=="object")data.alloc={};
+ if(!data.limits||typeof data.limits!=="object")data.limits={};
+ data.groups.forEach(g=>{if(!Array.isArray(data.cats[g]))data.cats[g]=["Khác"];if(!Number.isFinite(Number(data.alloc[g])))data.alloc[g]=0;});
+ if(!data.groups.length){data.groups=["Sinh hoạt"];data.cats["Sinh hoạt"]=["Khác"];data.alloc["Sinh hoạt"]=100;selected="Sinh hoạt";}
+ if(!data.groups.includes(selected))selected=data.groups[0];
+}
+function addAllocationGroup(){
+ const input=$("newAllocationGroup"),name=(input.value||"").trim();
+ if(!name)return alert("Vui lòng nhập tên nhóm.");
+ if(data.groups.some(g=>g.toLocaleLowerCase()===name.toLocaleLowerCase()))return alert("Tên nhóm đã tồn tại.");
+ data.groups.push(name);data.cats[name]=["Khác"];data.alloc[name]=0;input.value="";persist();render();
+}
+function renameAllocationGroup(index){
+ const old=data.groups[index];if(!old)return;
+ const answer=prompt("Nhập tên mới cho nhóm:",old);if(answer===null)return;
+ const name=answer.trim();if(!name)return alert("Tên nhóm không được để trống.");
+ if(name===old)return;
+ if(data.groups.some((g,i)=>i!==index&&g.toLocaleLowerCase()===name.toLocaleLowerCase()))return alert("Tên nhóm đã tồn tại.");
+ data.groups[index]=name;data.cats[name]=data.cats[old]||["Khác"];delete data.cats[old];
+ data.alloc[name]=Number(data.alloc[old])||0;delete data.alloc[old];
+ data.tx.forEach(t=>{if(t.type==="expense"&&t.group===old)t.group=name;});
+ Object.keys(data.limits).forEach(k=>{if(k.endsWith("-"+old)){const nk=k.slice(0,-old.length)+name;data.limits[nk]=data.limits[k];delete data.limits[k];}});
+ if(selected===old)selected=name;
+ persist();render();
+}
+function deleteAllocationGroup(index){
+ const name=data.groups[index];if(!name)return;
+ if(data.groups.length<=1)return alert("Phải giữ lại ít nhất một nhóm phân bổ.");
+ if(data.tx.some(t=>t.type==="expense"&&t.group===name))return alert("Nhóm này đã có giao dịch chi phí. Hãy chuyển hoặc xóa các giao dịch thuộc nhóm trước khi xóa.");
+ if(!confirm('Xóa nhóm phân bổ "'+name+'"?'))return;
+ data.groups.splice(index,1);delete data.cats[name];delete data.alloc[name];
+ Object.keys(data.limits).forEach(k=>{if(k.endsWith("-"+name))delete data.limits[k];});
+ if(selected===name)selected=data.groups[0];persist();render();
+}
+function saveLimit(){data.limits[monthKey()+'-'+selected]=Number($('limit').value)||0;persist();render()}
+function render(){ensureAllocationData();let rows=current(),income=sum(rows.filter(t=>t.type==='income')),expense=sumOutflow(rows),groupRows=rows.filter(t=>t.type==='expense'&&t.group===selected),spent=sum(groupRows),budget=income*(Number(data.alloc[selected])||0)/100;
+$('entryGroup').innerHTML=data.groups.map(g=>`<option ${g===selected?'selected':''}>${esc(g)}</option>`).join('');syncCategories();
+$('incomeMetrics').innerHTML=data.incomes.map(c=>`<div class="metric"><div class="small">${esc(c)}</div><div class="v">${money(sum(rows.filter(t=>t.type==='income'&&t.category===c)))}</div></div>`).join('');
+$('incomeCategories').innerHTML=data.incomes.map(c=>`<div class="listitem between"><span>${esc(c)}</span><div class="actions"><button onclick="renameCategory('income','${esc(c)}')">Đổi tên</button><button class="danger" onclick="deleteCategory('income','${esc(c)}')">Xóa</button></div></div>`).join('');
+$('allocation').innerHTML=data.groups.map(g=>`<div class="between" style="margin:9px 0"><b>${esc(g)}</b><span>${money(income*(Number(data.alloc[g])||0)/100)}</span></div><div class="progress"><i style="width:${Math.max(0,Math.min(100,Number(data.alloc[g])||0))}%"></i></div>`).join('');
+$('allocationInputs').innerHTML=data.groups.map((g,i)=>`<div class="row" style="margin:7px 0"><b>${esc(g)}</b><input type="number" min="0" max="100" value="${Number(data.alloc[g])||0}" onchange="{const v=Math.max(0,Math.min(100,Number(this.value)||0));if(allocationTotal(data.groups[${i}],v)>100){alert('Tổng phân bổ không được vượt quá 100%.');this.value=Number(data.alloc[data.groups[${i}]])||0;}else{data.alloc[data.groups[${i}]]=v;persist();render();}}" aria-label="Tỷ lệ ${esc(g)}"><span class="fit">%</span></div>`).join('');
+$('allocationGroupManager').innerHTML=data.groups.map((g,i)=>`<div class="listitem between"><span>${esc(g)}</span><div class="actions"><button type="button" onclick="renameAllocationGroup(${i})">Đổi tên</button><button type="button" class="danger" onclick="deleteAllocationGroup(${i})">Xóa</button></div></div>`).join('');
+let pct=data.groups.reduce((s,g)=>s+(Number(data.alloc[g])||0),0);$('allocationTotal').textContent=pct+'%';$('allocationTotal').style.color=pct===100?'var(--green)':'var(--red)';
+$('groups').innerHTML=data.groups.map(g=>`<button class="group ${g===selected?'active':''}" onclick="selectGroup('${esc(g)}')">${esc(g)}</button>`).join('');
+$('selectedTitle').textContent=selected;$('budget').textContent=money(budget);$('spent').textContent=money(spent);$('remaining').textContent=money(budget-spent);$('remaining').style.color=budget-spent>=0?'var(--green)':'var(--red)';
+let lk=monthKey()+'-'+selected;$('limit').value=data.limits[lk]||'';
+$('categoryMetrics').innerHTML=data.cats[selected].map(c=>`<div class="metric"><div class="small">${esc(c)}</div><div class="v">${money(sum(groupRows.filter(t=>t.category===c)))}</div></div>`).join('');
+$('expenseCategories').innerHTML=data.cats[selected].map(c=>`<div class="listitem between"><span>${esc(c)}</span><div class="actions"><button onclick="renameCategory('expense','${esc(c)}')">Đổi tên</button><button class="danger" onclick="deleteCategory('expense','${esc(c)}')">Xóa</button></div></div>`).join('');
+renderReport();
+renderChart();renderHistory();renderBtcPortfolio();renderLoans();localStorage.setItem("financeBoardV1",JSON.stringify(data));let activeLang="vi";try{activeLang=localStorage.getItem(LANGUAGE_KEY)||"vi"}catch(e){}if(typeof translatePage==="function")translatePage(activeLang)}
+let reportPeriod='month';
+function setReportPeriod(period){reportPeriod=period==='year'?'year':'month';$('monthlyReport').classList.toggle('hidden',reportPeriod!=='month');$('annualReport').classList.toggle('hidden',reportPeriod!=='year');$('reportMonthTab').classList.toggle('active',reportPeriod==='month');$('reportYearTab').classList.toggle('active',reportPeriod==='year');renderReport()}
+function renderReport(){
+ const lang=activePESLang(),months=lang==='zh-TW'?Array.from({length:12},(_,i)=>`${i+1}月`):lang==='en'?['January','February','March','April','May','June','July','August','September','October','November','December']:Array.from({length:12},(_,i)=>`Tháng ${i+1}`);
+ const rm=$('reportMonth');if(rm){const nowTaipei=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Taipei'}).split('-');const old=rm.value||String(Number(nowTaipei[1]));rm.innerHTML=months.map((m,i)=>`<option value="${i+1}">${m}</option>`).join('');rm.value=old;}
+ if(reportPeriod==='month'){
+  const nowYear=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Taipei'}).slice(0,4),y=$('reportMonthYear').value||nowYear,m=String($('reportMonth').value||Number(new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Taipei'}).slice(5,7))).padStart(2,'0'),key=`${y}-${m}`,rows=data.tx.filter(t=>String(t.date||'').startsWith(key)),inc=sum(rows.filter(t=>t.type==='income')),out=sumOutflow(rows);
+  $('monthlyIncome').textContent=money(inc);$('monthlyExpense').textContent=money(out);$('monthlyBalance').textContent=money(inc-out);$('monthlyBalance').style.color=inc>=out?'var(--green)':'var(--red)';
+  $('monthlyGroupBreakdown').innerHTML=data.groups.map(g=>{const v=sum(rows.filter(t=>t.type==='expense'&&t.group===g));return `<div class="between report-group-row"><span>${esc(g)}</span><b>${money(v)}</b></div>`}).join('')||'<div class="muted">—</div>';
+ }else{
+  const year=$('reportYear').value,annual=data.tx.filter(t=>String(t.date||'').startsWith(year)),ai=sum(annual.filter(t=>t.type==='income')),ae=sumOutflow(annual);$('annualIncome').textContent=money(ai);$('annualExpense').textContent=money(ae);$('annualBalance').textContent=money(ai-ae);$('annualBalance').style.color=ai>=ae?'var(--green)':'var(--red)';
+ }
+ const warn=hasLegacyFx(data.tx.filter(t=>String(t.date||'').startsWith(reportPeriod==='year'?($('reportYear').value||''):(($('reportMonthYear').value||'')+'-'+String($('reportMonth').value||'').padStart(2,'0')))));let note=$('legacyFxNotice');if(!note){note=document.createElement('p');note.id='legacyFxNotice';note.className='notice';const host=$('monthlyReport').parentElement;host.insertBefore(note,$('monthlyReport'));}note.textContent=warn?({vi:'Có giao dịch cũ thiếu tỷ giá lịch sử. Các giao dịch này được giữ nguyên đơn vị gốc và không đưa vào tổng quy đổi để tránh sai số.',en:'Some older transactions have no historical exchange rate. They remain in their original currency and are excluded from converted totals to prevent inaccurate figures.','zh-TW':'部分舊交易缺少歷史匯率。為避免錯誤，這些交易保留原始貨幣，不納入換算總額。'}[activePESLang()]):'';note.classList.toggle('hidden',!warn);
+ renderChart(); let l=activePESLang();if(typeof translatePage==='function')translatePage(l);
+}
+function renderChart(){let nowYear=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Taipei'}).slice(0,4),yr=(reportPeriod==='year'&&$('reportYear')?$('reportYear').value:($('reportMonthYear')?.value||nowYear)),months=Array.from({length:12},(_,i)=>{let k=yr+'-'+String(i+1).padStart(2,'0'),a=data.tx.filter(t=>t.date.startsWith(k));return {i:i+1,inc:sum(a.filter(t=>t.type==='income')),out:sumOutflow(a)}}),max=Math.max(1,...months.flatMap(x=>[x.inc,x.out]));$('chart').innerHTML=months.map(x=>`<div class="monthbar"><div class="bars"><i class="bar in" style="height:${x.inc/max*100}%"></i><i class="bar out" style="height:${x.out/max*100}%"></i></div><span>${x.i}</span></div>`).join('')}
+function renderHistory(){
+ const rows=current().sort((a,b)=>b.date.localeCompare(a.date));
+ const incomeRows=rows.filter(t=>t.type==='income');
+ const expenseRows=rows.filter(t=>t.type==='expense'||t.type==='loan_principal');
+ const renderRows=list=>list.length?list.map(t=>{
+  const editor=t.id===editingId?`<div style="margin-top:10px">
+   <label>Số tiền</label><input id="editAmount" type="number" min="1" inputmode="decimal" value="${Number(t.amount)}">
+   <label>Ngày giao dịch</label><input id="editDate" type="date" class="date-value" value="${esc(t.date)}"><button type="button" class="date-trigger" id="editDateButton" onclick="openPESCalendar('editDate')"></button>
+   ${t.type==='expense'?`<label>Nhóm chi phí</label><select id="editGroup" onchange="syncEditCategories()">${data.groups.map(g=>`<option value="${esc(g)}" ${g===t.group?'selected':''}>${esc(g)}</option>`).join('')}</select>`:''}
+   <label>Danh mục</label><select id="editCategory">${(t.type==='income'?data.incomes:data.cats[t.group]||[]).map(c=>`<option value="${esc(c)}" ${c===t.category?'selected':''}>${esc(c)}</option>`).join('')}</select>
+   <div class="actions"><button class="ghost" onclick="cancelEdit()">Hủy</button><button class="primary" onclick="saveEdit(${t.id})">Lưu</button></div>
+  </div>`:'';
+  return `<div class="listitem"><div class="between"><div><b>${esc(t.category)}</b><div class="small">${esc(formatPESDate(t.date))} · ${t.type==='income'?'Thu nhập':t.type==='loan_principal'?'Trả gốc khoản vay':esc(t.group||'Chi phí')}</div></div><b class="${t.type==='income'?'income':'expense'}">${t.type==='income'?'+':'−'}${(convertTxAmount(t)===null)?(Number(t.amount).toLocaleString('en-US')+' '+esc(t.currency||data.settings.baseCurrency||data.settings.currency)):money(convertTxAmount(t))}</b></div><div class="small">Tiền gốc: ${Number(t.amount).toLocaleString('en-US')} ${esc(t.currency||data.settings.baseCurrency||data.settings.currency)}${t.fxStatus==='legacy-rate-unavailable'?' · Chưa có tỷ giá lịch sử':''}</div><div class="actions">${t.loanId?'':`<button onclick="editTx(${t.id})">Sửa</button><button class="danger" onclick="deleteTx(${t.id})">Xóa</button>`}</div>${editor}</div>`;
+ }).join(''):'<p class="muted">Chưa có giao dịch.</p>';
+ $('incomeHistory').innerHTML=renderRows(incomeRows);
+ $('expenseHistory').innerHTML=renderRows(expenseRows);
+ refreshDateButtons();
+}
+function syncEditCategories(){
+ const g=$('editGroup').value,old=$('editCategory').value,cats=data.cats[g]||[];
+ $('editCategory').innerHTML=cats.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');
+ if(cats.includes(old))$('editCategory').value=old;
+}
+// ===== LOAN MANAGEMENT =====
+let loanEditingId=null;
+function loanFmt(n){return money(n)}
+function loanOutstanding(loan){return Math.max(0,Number(loan.amount||0)-(loan.payments||[]).reduce((a,p)=>a+Number(p.principal||0),0))}
+function renderLoans(){
+ if(!Array.isArray(data.loans))data.loans=[];
+ const total=data.loans.reduce((a,l)=>a+loanOutstanding(l),0);
+ $('loanMetrics').innerHTML=`<div class="metric"><div class="small">Số khoản vay</div><div class="v">${data.loans.length}</div></div><div class="metric"><div class="small">Tổng dư nợ còn lại</div><div class="v expense">${loanFmt(total)}</div></div>`;
+ $('loanList').innerHTML=data.loans.length?[...data.loans].map(l=>{
+  const balance=loanOutstanding(l),paid=(l.payments||[]).reduce((a,p)=>a+Number(p.principal||0)+Number(p.interest||0),0);
+  return `<div class="card"><div class="between"><b>${esc(l.name)}</b><b class="expense">${loanFmt(balance)}</b></div>
+  <div class="small">${translateValue('Ngày vay',activePESLang())}: ${esc(formatPESDate(l.date))} · ${translateValue('Ban đầu',activePESLang())}: ${loanFmt(l.amount)} · Còn nợ: ${loanFmt(balance)}</div>
+  <div class="small">${translateValue('Thời hạn:',activePESLang())} ${Number(l.term)||'—'} ${translateValue('tháng · Lãi suất:',activePESLang())} ${Number(l.rate)||0}${translateValue('%/năm · Đã thanh toán:',activePESLang())} ${loanFmt(paid)}</div>
+  <div class="small">${translateValue('Phương thức:',activePESLang())} ${esc(translateValue(({equal:'Trả góp đều',principal:'Gốc cố định, lãi giảm dần',bullet:'Trả lãi định kỳ, gốc cuối kỳ'})[l.method]||'—',activePESLang()))} · ${translateValue('Kỳ tiếp theo',activePESLang())}: ${esc(formatPESDate(l.nextDate))}</div>
+  <details><summary>${translateValue('Thanh toán khoản vay',activePESLang())}</summary>
+   <label>${translateValue('Ngày thanh toán',activePESLang())}</label><input id="payDate_${l.id}" type="date" class="date-value" value="${isoDate(new Date())}"><button type="button" class="date-trigger" id="payDate_${l.id}Button" onclick="openPESCalendar('payDate_${l.id}')"></button>
+   <div class="row"><div><label>${translateValue('Tiền gốc',activePESLang())}</label><input id="payPrincipal_${l.id}" type="number" min="0" step="any" placeholder="0"></div><div><label>${translateValue('Tiền lãi',activePESLang())}</label><input id="payInterest_${l.id}" type="number" min="0" step="any" placeholder="0"></div></div>
+   <p class="notice">${translateValue('Tổng dòng tiền ra:',activePESLang())} <b id="payTotal_${l.id}">0</b>. ${translateValue('Chỉ tiền lãi được tính vào chi phí.',activePESLang())}</p>
+   <button class="primary" style="width:100%" onclick="recordLoanPayment(${l.id})">${translateValue('Ghi nhận thanh toán',activePESLang())}</button>
+  </details>
+  ${(l.payments||[]).length?`<details><summary>${translateValue('Lịch sử thanh toán (',activePESLang())}${l.payments.length})</summary>${[...l.payments].reverse().map(p=>`<div class="listitem"><b>${esc(formatPESDate(p.date))}</b><div class="small">${translateValue('Gốc:',activePESLang())} ${loanFmt(p.principal)} · ${translateValue('Lãi:',activePESLang())} ${loanFmt(p.interest)} · ${translateValue('Tổng:',activePESLang())} ${loanFmt(Number(p.principal)+Number(p.interest))}</div></div>`).join('')}</details>`:''}
+  <div class="actions"><button onclick="editLoan(${l.id})">Sửa</button><button class="danger" onclick="deleteLoan(${l.id})">Xóa</button></div></div>`;
+ }).join(''):`<p class="muted">${translateValue('Chưa có khoản vay.',activePESLang())}</p>`;
+ refreshDateButtons();
+ if(typeof translatePage==='function')translatePage(activePESLang());
+}
+function saveLoan(){
+ const name=$('loanName').value.trim(),date=$('loanDate').value,amount=Number($('loanAmount').value),term=Number($('loanTerm').value),rate=Number($('loanRate').value),method=$('loanMethod').value;
+ if(!name||!date||!(amount>0)||!(term>0)||rate<0)return alert('Vui lòng nhập tên, ngày vay, số tiền, thời hạn và lãi suất hợp lệ.');
+ const item={id:loanEditingId||Date.now(),name,date,amount,term,rate,method,installment:Number($('loanInstallment').value)||0,nextDate:$('loanNextDate').value,payments:loanEditingId?(data.loans.find(x=>x.id===loanEditingId)?.payments||[]):[]};
+ if(loanEditingId){const i=data.loans.findIndex(x=>x.id===loanEditingId);if(i>=0)data.loans[i]=item}else data.loans.push(item);
+ cancelLoanEdit();persist();renderLoans();
+}
+function editLoan(id){const l=data.loans.find(x=>x.id===id);if(!l)return;loanEditingId=id;$('loanName').value=l.name;$('loanDate').value=l.date;$('loanAmount').value=l.amount;$('loanTerm').value=l.term;$('loanRate').value=l.rate;$('loanMethod').value=l.method;$('loanInstallment').value=l.installment||'';$('loanNextDate').value=l.nextDate||'';$('loanFormTitle').textContent='Sửa khoản vay';$('loanCancel').classList.remove('hidden');$('loanModule').scrollIntoView({behavior:'smooth',block:'start'});}
+function cancelLoanEdit(){loanEditingId=null;['loanName','loanDate','loanAmount','loanTerm','loanRate','loanInstallment','loanNextDate'].forEach(id=>$(id).value='');$('loanMethod').value='equal';$('loanFormTitle').textContent='Thêm khoản vay';$('loanCancel').classList.add('hidden');}
+function deleteLoan(id){const l=data.loans.find(x=>x.id===id);if(!l)return;const count=(l.payments||[]).length;const linked=(data.tx||[]).filter(t=>Number(t.loanId)===Number(id)).length;const warning=count?`\n\nKhoản vay có ${count} lần thanh toán. Các giao dịch gốc/lãi liên kết (${linked} dòng) cũng sẽ bị xóa khỏi lịch sử giao dịch.`:'';if(confirm(`Bạn có chắc muốn xóa khoản vay “${l.name}”?${warning}\n\nThao tác này không thể hoàn tác.`)){data.loans=data.loans.filter(x=>Number(x.id)!==Number(id));data.tx=(data.tx||[]).filter(t=>Number(t.loanId)!==Number(id));if(loanEditingId===id)cancelLoanEdit();persist();render();renderLoans();}}
+function recordLoanPayment(id){
+ const l=data.loans.find(x=>x.id===id);if(!l)return;
+ const date=$('payDate_'+id).value,principal=Number($('payPrincipal_'+id).value)||0,interest=Number($('payInterest_'+id).value)||0,total=principal+interest,rate=currencyRate(data.settings.currency);
+ if(!date||total<=0||principal<0||interest<0)return alert('Nhập ngày và số tiền gốc/lãi hợp lệ.');
+ if(principal>loanOutstanding(l)+1e-8)return alert('Tiền gốc thanh toán vượt dư nợ còn lại.');
+ if(!rate)return alert('Chưa có tỷ giá. Hãy kết nối mạng rồi thử lại.');
+ const pid=Date.now();
+ l.payments.push({id:pid,date,principal,interest,currency:data.settings.currency,fxToUSD:rate});
+ if(principal>0)data.tx.push({id:pid+1,type:'loan_principal',group:'Khoản vay',category:'Trả gốc khoản vay',amount:principal,date,currency:data.settings.currency,fxToUSD:rate,fxCapturedAt:new Date().toISOString(),fxStatus:'captured',createdAt:new Date().toISOString(),loanId:id});
+ if(interest>0)data.tx.push({id:pid+2,type:'expense',group:data.groups.includes('Đầu tư')?'Đầu tư':data.groups[0],category:'Lãi vay',amount:interest,date,currency:data.settings.currency,fxToUSD:rate,fxCapturedAt:new Date().toISOString(),fxStatus:'captured',createdAt:new Date().toISOString(),loanId:id});
+ persist();render();renderLoans();alert('Đã ghi nhận thanh toán. Tiền gốc giảm dư nợ; tiền lãi được tính vào chi phí.');
+}
+
+// ===== BTC INVESTMENT MODULE =====
+let btcType='buy',btcEditingId=null,btcEditingCurrency=null,btcEditingFx=null,btcMarketPrice=null,btcMarketUpdated=null,btcDisplayRates={USD:1,TWD:32.96,VND:26000};
+try{const cachedBtcRates=JSON.parse(localStorage.getItem('financeBtcDisplayRatesV1')||'null');if(cachedBtcRates&&Number(cachedBtcRates.TWD)>0&&Number(cachedBtcRates.VND)>0)btcDisplayRates={USD:1,TWD:Number(cachedBtcRates.TWD),VND:Number(cachedBtcRates.VND)};else{const fxCache=JSON.parse(localStorage.getItem('financeFxCalculatorV1')||'null');if(fxCache?.usdRates&&Number(fxCache.usdRates.TWD)>0&&Number(fxCache.usdRates.VND)>0)btcDisplayRates={USD:1,TWD:Number(fxCache.usdRates.TWD),VND:Number(fxCache.usdRates.VND)}}}catch(e){}
+const btcFmt=(n,cur='USD',digits=2)=>Number(n||0).toLocaleString('en-US',{minimumFractionDigits:digits,maximumFractionDigits:digits})+' '+cur;
+function setBtcType(t){btcType=t;$('btcBuyTab').classList.toggle('active',t==='buy');$('btcSellTab').classList.toggle('active',t==='sell');$('btcFormTitle').textContent=(btcEditingId?'Sửa':'Thêm')+' giao dịch '+(t==='buy'?'MUA':'BÁN');}
+function btcFxRateFor(cur){
+ if(cur==='USD')return 1;
+ const perUsd=Number(btcDisplayRates[cur]);
+ return perUsd>0?1/perUsd:null;
+}
+function btcCalculate(){const amount=Number($('btcAmount').value),p=Number($('btcTradePrice').value),q=(amount>0&&p>0)?amount/p:0,cur=$('btcCurrency').value;let fx=btcFxRateFor(cur);if(btcEditingId&&cur===btcEditingCurrency&&btcEditingFx>0)fx=btcEditingFx;return {q,p,amount,fee:0,fx,cur,date:$('btcDate').value};}
+['btcAmount','btcTradePrice','btcCurrency'].forEach(id=>document.addEventListener('input',e=>{if(e.target&&e.target.id===id)btcCalculate()}));
+$('btcCurrency').addEventListener('change',()=>{btcCalculate();renderBtcPortfolio();});
+function btcHistoryValid(trades){let qty=0;for(const t of [...trades].sort((a,b)=>a.date.localeCompare(b.date)||Number(a.id)-Number(b.id))){const q=Number(t.qty);if(t.type==='buy')qty+=q;else{if(q>qty+1e-10)return false;qty-=q;if(qty<1e-10)qty=0}}return true;}
+function btcLedger(){let qty=0,cost=0,realized=0,totalBought=0;const trades=[...(data.btcTrades||[])].sort((a,b)=>a.date.localeCompare(b.date)||Number(a.id)-Number(b.id));for(const t of trades){const q=Number(t.qty),gross=q*Number(t.price)*Number(t.fx);if(t.type==='buy'){qty+=q;cost+=gross;totalBought+=gross}else{if(q>qty+1e-10)continue;const avg=qty>0?cost/qty:0;realized+=gross-avg*q;cost-=avg*q;qty-=q;if(qty<1e-10){qty=0;cost=0}}}return {qty,cost,avg:qty?cost/qty:0,realized,totalBought};}
+async function refreshBtcMarket(showAlert=false){const status=$('btcPriceStatus');if(status)status.textContent='Đang cập nhật giá…';try{const r=await fetch('https://api.binance.com/api/v3/ticker/price?symbol=BTCUSDT',{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const j=await r.json();btcMarketPrice=Number(j.price);if(!Number.isFinite(btcMarketPrice)||btcMarketPrice<=0)throw Error('Giá không hợp lệ');btcMarketUpdated=new Date();renderBtcPortfolio();if(status)status.textContent='Nguồn Binance · Cập nhật '+btcMarketUpdated.toLocaleTimeString(activePESLang()==='zh-TW'?'zh-TW':activePESLang()==='en'?'en-US':'vi-VN',{hour:'2-digit',minute:'2-digit',second:'2-digit',timeZone:'Asia/Taipei'})+' (giờ Đài Loan).'}catch(e){if(status)status.textContent='Không cập nhật được giá. '+(btcMarketPrice?'Đang giữ giá gần nhất.':'Chưa có giá thị trường.');if(showAlert)alert('Không lấy được giá trực tuyến. Kiểm tra kết nối mạng rồi thử lại.')}}
+async function fetchBtcDisplayRates(){const fxStatus=$('btcFxStatus');try{const r=await fetch('https://open.er-api.com/v6/latest/USD',{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const j=await r.json();const twd=Number(j.rates?.TWD),vnd=Number(j.rates?.VND);if(j.result!=='success'||!(twd>0)||!(vnd>0))throw Error('Dữ liệu tỷ giá không hợp lệ');btcDisplayRates={USD:1,TWD:twd,VND:vnd};localStorage.setItem('financeBtcDisplayRatesV1',JSON.stringify(btcDisplayRates));const stamp=new Date(j.time_last_update_utc||Date.now()).toLocaleString(activePESLang()==='zh-TW'?'zh-TW':activePESLang()==='en'?'en-US':'vi-VN',{timeZone:'Asia/Taipei'});if(fxStatus)fxStatus.textContent='Tỷ giá USD/TWD/VND đã cập nhật trực tuyến lúc '+stamp+' (giờ Đài Loan).';renderBtcPortfolio()}catch(e){const selected=$('btcCurrency')?.value||'USD';const available=Number(btcDisplayRates[selected])>0;if(fxStatus)fxStatus.textContent=available?'Không kết nối được nguồn tỷ giá. Đang dùng tỷ giá gần nhất đã lưu hoặc mức tham chiếu; sẽ tự thử lại.':'Chưa có tỷ giá '+selected+'; tạm thời chưa thể quy đổi chính xác. Hãy kết nối mạng và bấm cập nhật lại.';renderBtcPortfolio()}}
+function renderBtcPortfolio(){if(!Array.isArray(data.btcTrades))data.btcTrades=[];const l=btcLedger(),cur=data.settings?.currency||$('currency')?.value||'TWD',rate=Number(btcDisplayRates[cur])>0?Number(btcDisplayRates[cur]):(cur==='USD'?1:null),displayCur=cur,convert=n=>n*(rate||1),fmt=n=>btcFmt(convert(n),displayCur,displayCur==='VND'?0:2),val=btcMarketPrice===null?null:l.qty*btcMarketPrice;
+$('btcCost').textContent=fmt(l.totalBought);$('btcAvg').textContent=l.qty?btcFmt(convert(l.avg),displayCur,displayCur==='VND'?0:2):'—';$('btcValue').textContent=val===null?'—':fmt(val);$('btcRealized').textContent=fmt(l.realized);
+const realizedEl=$('btcRealized');realizedEl.classList.remove('positive','negative');realizedEl.classList.add(l.realized>=0?'positive':'negative');
+if(!rate&&cur!=='USD')$('btcPriceStatus').textContent='Chưa có tỷ giá '+cur+'/USD; số liệu quy đổi đang chờ dữ liệu tỷ giá.';
+$('btcHistory').innerHTML=data.btcTrades.length?[...data.btcTrades].sort((a,b)=>b.date.localeCompare(a.date)||Number(b.id)-Number(a.id)).map(t=>`<div class="btc-trade"><div class="between"><div><b class="${t.type==='buy'?'income':'expense'}">${t.type==='buy'?'MUA':'BÁN'}</b><div class="small">${esc(t.date)}</div></div><b>${btcFmt(Number(t.qty)*Number(t.price),t.currency,2)}</b></div><div class="small">Giá: ${btcFmt(t.price,t.currency,2)} / đơn vị</div><div class="actions"><button onclick="editBtcTrade(${Number(t.id)})">Sửa</button><button class="danger" onclick="deleteBtcTrade(${Number(t.id)})">Xóa</button></div></div>`).join(''):'<p class="muted">Chưa có giao dịch.</p>';
+}
+function saveBtcTrade(){const v=btcCalculate();if(!v.date||!(v.amount>0)||!(v.p>0)||!(v.fx>0))return alert('Kiểm tra ngày, số tiền và giá. Nếu dùng TWD/VND, hãy kết nối mạng để hệ thống cập nhật tỷ giá.');if(btcType==='sell'){const l=btcLedger(),old=btcEditingId?data.btcTrades.find(t=>t.id===btcEditingId):null;let available=l.qty;if(old&&old.type==='sell'){// Restore the edited sale for validation by recalculating without it.
+ const saved=data.btcTrades;data.btcTrades=saved.filter(t=>t.id!==btcEditingId);available=btcLedger().qty;data.btcTrades=saved;
+ }if(v.q>available+1e-10)return alert('Số tiền bán vượt quá giá trị BTC hiện có theo giá giao dịch.')}
+ const trade={id:btcEditingId||Date.now(),type:btcType,date:v.date,qty:v.q,price:v.p,currency:v.cur,fx:v.fx};const previousTrades=[...data.btcTrades];if(btcEditingId){const i=data.btcTrades.findIndex(t=>t.id===btcEditingId);if(i>=0)data.btcTrades[i]=trade}else data.btcTrades.push(trade);if(!btcHistoryValid(data.btcTrades)){data.btcTrades=previousTrades;return alert('Lịch sử không hợp lệ: tại ngày bán, số BTC bán lớn hơn số BTC đã mua trước ngày đó.');}btcEditingId=null;btcEditingCurrency=null;btcEditingFx=null;$('btcFormTitle').textContent='Thêm giao dịch';$('btcSaveBtn').textContent='Lưu giao dịch';$('btcCancelBtn').classList.add('hidden');$('btcAmount').value='';$('btcTradePrice').value='';setBtcType('buy');persist();renderBtcPortfolio();alert('Đã lưu giao dịch. Giá vốn và lãi/lỗ đã được tính lại.')}
+function editBtcTrade(id){const t=data.btcTrades.find(x=>x.id===id);if(!t)return;btcEditingId=id;btcEditingCurrency=t.currency;btcEditingFx=Number(t.fx);setBtcType(t.type);$('btcDate').value=t.date;$('btcCurrency').value=t.currency;$('btcAmount').value=(Number(t.qty)*Number(t.price)).toFixed(2);$('btcTradePrice').value=t.price;$('btcFormTitle').textContent='Sửa giao dịch';$('btcSaveBtn').textContent='Lưu thay đổi';$('btcCancelBtn').classList.remove('hidden');btcCalculate();$('btcInvestment').scrollIntoView({behavior:'smooth',block:'start'})}
+function cancelBtcEdit(){btcEditingId=null;btcEditingCurrency=null;btcEditingFx=null;$('btcFormTitle').textContent='Thêm giao dịch';$('btcSaveBtn').textContent='Lưu giao dịch';$('btcCancelBtn').classList.add('hidden');$('btcAmount').value='';$('btcTradePrice').value='';setBtcType('buy');btcCalculate()}
+function deleteBtcTrade(id){if(!confirm('Xóa giao dịch BTC này? Giá vốn và lãi/lỗ sẽ được tính lại.'))return;data.btcTrades=data.btcTrades.filter(t=>t.id!==id);if(btcEditingId===id)cancelBtcEdit();persist();renderBtcPortfolio()}
+
+function backup(){
+ const stamp=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Taipei'}).replaceAll('-','');
+ const exportData={...data,meta:{...(data.meta||{}),schemaVersion:PES_SCHEMA_VERSION,exportedAt:new Date().toISOString()}};const blob=new Blob([JSON.stringify(exportData,null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='QuanLyTaiChinh-'+stamp+'.json';
+ document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+ alert('Đã tạo file sao lưu. Trên iPhone, mở mục Tải về của Safari hoặc chọn Chia sẻ → Lưu vào Tệp để cất giữ file JSON.');
+}
+function restore(e){const f=e.target.files?.[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d||!Array.isArray(d.tx)||!d.cats||typeof d.cats!=='object'||Array.isArray(d.cats)||!Array.isArray(d.groups)||!d.settings||typeof d.settings!=='object')throw Error('Cấu trúc không hợp lệ');if(!['USD','TWD','VND'].includes(d.settings.currency))throw Error('Tiền tệ không hợp lệ');if(!['USD','TWD','VND'].includes(d.settings.baseCurrency||d.settings.currency))throw Error('Đơn vị tiền gốc không hợp lệ');if(d.tx.some(t=>!t||typeof t!=='object'||!Number.isFinite(Number(t.amount))||Number(t.amount)<0||!/^\d{4}-\d{2}-\d{2}$/.test(String(t.date||''))))throw Error('Có giao dịch không hợp lệ');if(!Array.isArray(d.btcTrades))d.btcTrades=[];if(!Array.isArray(d.loans))d.loans=[];if(!d.meta||typeof d.meta!=='object')d.meta={};d.tx.forEach(t=>{if(!t.currency)t.currency=d.settings.baseCurrency||d.settings.currency;if(!(Number(t.fxToUSD)>0)||!Number.isFinite(Number(t.fxToUSD)))t.fxStatus='legacy-rate-unavailable';if(!t.id)t.id=Date.now()+Math.floor(Math.random()*100000)});if(!d.alloc||typeof d.alloc!=='object')d.alloc={};const total=d.groups.reduce((a,g)=>a+(Number(d.alloc[g])||0),0);if(total>100)throw Error('Tổng phân bổ vượt 100%');if(!confirm('Khôi phục sẽ thay thế toàn bộ dữ liệu PES hiện tại trên thiết bị này. Bạn đã có bản sao lưu dữ liệu hiện tại và muốn tiếp tục?'))return;d.meta.schemaVersion=PES_SCHEMA_VERSION;delete d.settings.backupEmail;data=d;$("currency").value=data.settings.currency;persist();render();alert('Đã khôi phục dữ liệu PES.')}catch(err){alert('Không thể khôi phục: '+(err.message||'Tệp sao lưu không hợp lệ.'))}finally{e.target.value=''}};r.readAsText(f)}
+
+
+// ===== INTERFACE LANGUAGE: Vietnamese / English / Traditional Chinese =====
+const LANGUAGE_KEY='pesLanguageV1';
+const UI_TEXT={
+"Nền tảng quản lý kinh tế cá nhân":{"en":"Personal economic management platform","zh-TW":"個人經濟管理平台"},
+"Ngôn ngữ":{"en":"Language","zh-TW":"語言"},"Chọn đơn vị tiền tệ":{"en":"Select currency","zh-TW":"選擇貨幣"},"Chọn tháng":{"en":"Select month","zh-TW":"選擇月份"},"Nhập năm":{"en":"Enter year","zh-TW":"輸入年份"},"Năm":{"en":"Year","zh-TW":"年份"},
+"Thu nhập":{"en":"Income","zh-TW":"收入"},"Chi phí":{"en":"Expenses","zh-TW":"支出"},"Chi tiêu":{"en":"Spending","zh-TW":"支出"},"Nhập giao dịch":{"en":"Add transaction","zh-TW":"新增交易"},"Tháng đang chọn":{"en":"Selected month","zh-TW":"目前選擇月份"},"Nhóm chi phí":{"en":"Expense group","zh-TW":"支出群組"},"Danh mục":{"en":"Category","zh-TW":"類別"},"Số tiền":{"en":"Amount","zh-TW":"金額"},"Nhập số tiền":{"en":"Enter amount","zh-TW":"輸入金額"},"Ngày giao dịch":{"en":"Transaction date","zh-TW":"交易日期"},"Ngày vay":{"en":"Loan date","zh-TW":"借款日期"},"Ngày trả tiếp theo":{"en":"Next payment date","zh-TW":"下次還款日期"},"Ngày thanh toán":{"en":"Payment date","zh-TW":"付款日期"},"Chọn ngày":{"en":"Choose date","zh-TW":"選擇日期"},"Ban đầu":{"en":"Original amount","zh-TW":"原始金額"},"Kỳ tiếp theo":{"en":"Next payment","zh-TW":"下次付款"},"Lưu giao dịch":{"en":"Save transaction","zh-TW":"儲存交易"},
+"1. Quản lý thu nhập":{"en":"1. Income management","zh-TW":"1. 收入管理"},"Quản lý danh mục thu nhập":{"en":"Manage income categories","zh-TW":"管理收入類別"},"Tên nguồn thu mới":{"en":"New income source","zh-TW":"新增收入來源"},"Thêm":{"en":"Add","zh-TW":"新增"},"2. Phân bổ thu nhập":{"en":"2. Income allocation","zh-TW":"2. 收入分配"},"Thiết lập tỷ lệ và quản lý nhóm phân bổ":{"en":"Set percentages and manage allocation groups","zh-TW":"設定比例及管理分配群組"},"Tổng tỷ lệ":{"en":"Total allocation","zh-TW":"分配總比例"},"Thêm nhóm phân bổ":{"en":"Add allocation group","zh-TW":"新增分配群組"},"Nhập tên nhóm mới":{"en":"Enter new group name","zh-TW":"輸入新群組名稱"},"Có thể đổi tên hoặc xóa nhóm bên dưới. Nhóm có giao dịch sẽ không thể xóa.":{"en":"You can rename or delete groups below. Groups with transactions cannot be deleted.","zh-TW":"可在下方重新命名或刪除群組。已有交易的群組無法刪除。"},
+"3. Quản lý chi phí":{"en":"3. Expense management","zh-TW":"3. 支出管理"},"Ngân sách phân bổ":{"en":"Allocated budget","zh-TW":"分配預算"},"Chi thực tế":{"en":"Actual spending","zh-TW":"實際支出"},"Còn lại":{"en":"Remaining","zh-TW":"剩餘金額"},"Hạn mức chi phí riêng (tùy chọn)":{"en":"Custom expense limit (optional)","zh-TW":"自訂支出上限（選填）"},"Nhập hạn mức riêng":{"en":"Enter custom limit","zh-TW":"輸入自訂上限"},"Quản lý danh mục chi phí":{"en":"Manage expense categories","zh-TW":"管理支出類別"},"Tên danh mục mới":{"en":"New category name","zh-TW":"新增類別名稱"},
+"5. Lịch sử giao dịch":{"en":"5. Transaction history","zh-TW":"4. 交易紀錄"},"Chi tiết":{"en":"Details","zh-TW":"詳細資料"},"Tất cả":{"en":"All","zh-TW":"全部"},"6. Báo cáo tổng hợp":{"en":"6. Summary report","zh-TW":"5. 總覽報告"},"Tháng":{"en":"Month","zh-TW":"月份"},"Năm":{"en":"Year","zh-TW":"年份"},"Tháng cần xem":{"en":"Report month","zh-TW":"報告月份"},"Tổng thu tháng":{"en":"Monthly income","zh-TW":"本月收入總額"},"Tổng chi tháng":{"en":"Monthly expenses","zh-TW":"本月支出總額"},"Chênh lệch thu − chi tháng":{"en":"Monthly net income","zh-TW":"本月收支差額"},"Chi phí theo nhóm":{"en":"Expenses by group","zh-TW":"各群組支出"},"Năm cần xem":{"en":"Report year","zh-TW":"報告年份"},"Tổng thu năm":{"en":"Annual income","zh-TW":"年度收入總額"},"Tổng chi năm":{"en":"Annual expenses","zh-TW":"年度支出總額"},"Chênh lệch thu − chi năm":{"en":"Annual net income","zh-TW":"年度收支差額"},
+"Dữ liệu được lưu trên thiết bị này. Hãy tải file JSON và lưu vào ứng dụng Tệp để có bản dự phòng khi đổi hoặc mất thiết bị.":{"en":"Data is stored on this device. Download the JSON file and save it in Files as a backup in case you change or lose your device.","zh-TW":"資料儲存在此裝置。請下載 JSON 檔並儲存至「檔案」App，以便更換或遺失裝置時備份。"},
+"4. Quản lý khoản vay":{"en":"4. Loan management","zh-TW":"4. 貸款管理"},"Thêm khoản vay":{"en":"Add loan","zh-TW":"新增貸款"},"Tên khoản vay":{"en":"Loan name","zh-TW":"貸款名稱"},"Ngày vay":{"en":"Loan date","zh-TW":"借款日期"},"Số tiền vay":{"en":"Loan amount","zh-TW":"貸款金額"},"Thời hạn (tháng)":{"en":"Term (months)","zh-TW":"期限（月）"},"Lãi suất năm (%)":{"en":"Annual interest rate (%)","zh-TW":"年利率（%）"},"Phương thức trả nợ":{"en":"Repayment method","zh-TW":"還款方式"},"Trả góp đều":{"en":"Equal installments","zh-TW":"等額本息"},"Gốc cố định, lãi giảm dần":{"en":"Fixed principal, declining interest","zh-TW":"固定本金、利息遞減"},"Trả lãi định kỳ, gốc cuối kỳ":{"en":"Periodic interest, principal at maturity","zh-TW":"定期付息、到期還本"},"Thanh toán khoản vay":{"en":"Loan payment","zh-TW":"貸款還款"},"Tiền gốc":{"en":"Principal","zh-TW":"本金"},"Tiền lãi":{"en":"Interest","zh-TW":"利息"},"7. Quản lý danh mục đầu tư":{"en":"7. Investment portfolio","zh-TW":"7. 投資組合管理"},"Tổng vốn đã mua":{"en":"Total amount invested","zh-TW":"累計買入本金"},"Giá vốn trung bình":{"en":"Average cost","zh-TW":"平均成本"},"Giá trị tài sản hiện tại":{"en":"Current asset value","zh-TW":"目前資產價值"},"Lãi/lỗ đã thực hiện":{"en":"Realized profit/loss","zh-TW":"已實現損益"},"Giá tham chiếu từ Binance.":{"en":"Reference price from Binance.","zh-TW":"參考價格來源：Binance。"},"Cập nhật giá":{"en":"Refresh price","zh-TW":"更新價格"},"Thêm giao dịch":{"en":"Add transaction","zh-TW":"新增交易"},"Sửa giao dịch":{"en":"Edit transaction","zh-TW":"編輯交易"},"MUA":{"en":"BUY","zh-TW":"買入"},"BÁN":{"en":"SELL","zh-TW":"賣出"},"Đơn vị tiền giao dịch":{"en":"Transaction currency","zh-TW":"交易貨幣"},"Số tiền cần mua hoặc bán":{"en":"Amount to buy or sell","zh-TW":"買入或賣出金額"},"Giá tại thời điểm giao dịch (theo đơn vị tiền đã chọn)":{"en":"Price at transaction time (in selected currency)","zh-TW":"交易時價格（以所選貨幣計價）"},"Ví dụ: 45000":{"en":"Example: 45000","zh-TW":"例如：45000"},"Tỷ giá USD/TWD/VND được hệ thống tự cập nhật trực tuyến và lưu theo từng giao dịch.":{"en":"USD/TWD/VND exchange rates are updated online and saved for each transaction.","zh-TW":"系統會自動線上更新 USD/TWD/VND 匯率，並將匯率記錄於每筆交易。"},"Lưu thay đổi":{"en":"Save changes","zh-TW":"儲存變更"},"Hủy sửa":{"en":"Cancel edit","zh-TW":"取消編輯"},"Lịch sử giao dịch":{"en":"Transaction history","zh-TW":"交易紀錄"},"Chưa có giao dịch.":{"en":"No transactions yet.","zh-TW":"目前尚無交易紀錄。"},"Giá trực tuyến là giá tham chiếu từ Binance, không đảm bảo trùng giá khớp lệnh tại sàn của bạn. Giá vốn dùng bình quân gia quyền. Tỷ giá nhập được lưu cố định theo từng giao dịch.":{"en":"The online price is a Binance reference price and may differ from your exchange's execution price. Cost basis uses the weighted average method. The exchange rate is fixed and stored with each transaction.","zh-TW":"線上價格為 Binance 參考價格，不保證與您交易所的成交價格一致。成本採加權平均法計算；匯率會固定記錄於每筆交易。"},
+"8. Công cụ quy đổi tiền tệ":{"en":"8. Currency converter","zh-TW":"7. 貨幣換算工具"},"Tiền tệ bên trái":{"en":"Left currency","zh-TW":"左側貨幣"},"Tiền tệ bên phải":{"en":"Right currency","zh-TW":"右側貨幣"},"Tỷ giá · 1 USD = VND":{"en":"Exchange rate · 1 USD = VND","zh-TW":"匯率 · 1 USD = VND"},"Số tiền (USD)":{"en":"Amount (USD)","zh-TW":"金額（USD）"},"Số tiền (VND)":{"en":"Amount (VND)","zh-TW":"金額（VND）"},"Tỷ giá tham khảo đang tải...":{"en":"Loading reference exchange rate...","zh-TW":"正在載入參考匯率..."},
+"9. Sao lưu và khôi phục":{"en":"9. Backup and restore","zh-TW":"8. 備份與還原"},"Sao lưu tạo một file JSON chứa toàn bộ dữ liệu tài chính. Trên iPhone, hãy chọn lưu vào ứng dụng Tệp → Trên iPhone của tôi hoặc iCloud Drive. Khi cần, dùng Khôi phục từ file để nạp lại dữ liệu.":{"en":"Backup creates a JSON file containing all financial data. On iPhone, save it to Files → On My iPhone or iCloud Drive. Use Restore from file when needed.","zh-TW":"備份會建立包含所有財務資料的 JSON 檔。在 iPhone 上，請儲存至「檔案」→「我的 iPhone」或 iCloud Drive。需要時可使用「從檔案還原」匯入資料。"},"Lưu bản sao lưu JSON":{"en":"Save JSON backup","zh-TW":"儲存 JSON 備份"},"Khôi phục từ file":{"en":"Restore from file","zh-TW":"從檔案還原"},"Nên tạo bản sao lưu định kỳ và trước khi đổi điện thoại hoặc xóa dữ liệu Safari. Khôi phục sẽ thay thế dữ liệu hiện tại trên thiết bị.":{"en":"Back up regularly and before changing phones or deleting Safari data. Restoring will replace the current data on this device.","zh-TW":"建議定期備份，並在更換手機或刪除 Safari 資料前備份。還原會取代此裝置目前的資料。"},
+"Sinh hoạt":{"en":"Living","zh-TW":"生活"},"Giáo dục":{"en":"Education","zh-TW":"教育"},"Đầu tư":{"en":"Investment","zh-TW":"投資"},"Gia đình":{"en":"Family","zh-TW":"家庭"},"Tình cảm":{"en":"Relationships","zh-TW":"感情"},"Sức khoẻ":{"en":"Health","zh-TW":"健康"},"Ăn uống":{"en":"Food","zh-TW":"飲食"},"Mua sắm":{"en":"Shopping","zh-TW":"購物"},"Lưu trú":{"en":"Accommodation","zh-TW":"住宿"},"Đi lại":{"en":"Transport","zh-TW":"交通"},"Khác":{"en":"Other","zh-TW":"其他"},"Học phí":{"en":"Tuition","zh-TW":"學費"},"Hỗ trợ":{"en":"Support","zh-TW":"支援"},"Quà tặng":{"en":"Gifts","zh-TW":"禮物"},"Khám chữa bệnh":{"en":"Medical care","zh-TW":"醫療"},"Lương":{"en":"Salary","zh-TW":"薪資"},"Thu nhập khác":{"en":"Other income","zh-TW":"其他收入"},"Bitcoin":{"en":"Bitcoin","zh-TW":"比特幣"},"Wifi 5G":{"en":"Wi-Fi / 5G","zh-TW":"Wi-Fi／5G"},"Thu nhập · Phân bổ · Chi phí · Báo cáo":{"en":"Income · Allocation · Expenses · Reports","zh-TW":"收入 · 分配 · 支出 · 報告"}
+
+,"Số khoản vay":{"en":"Number of loans","zh-TW":"貸款筆數"},"Tổng dư nợ còn lại":{"en":"Total outstanding balance","zh-TW":"剩餘貸款總額"},"Tên khoản vay":{"en":"Loan name","zh-TW":"貸款名稱"},"Ví dụ: Vay mua xe":{"en":"Example: Car loan","zh-TW":"例如：購車貸款"},"Số tiền vay":{"en":"Loan amount","zh-TW":"貸款金額"},"Thời hạn (tháng)":{"en":"Term (months)","zh-TW":"期限（月）"},"Lãi suất năm (%)":{"en":"Annual interest rate (%)","zh-TW":"年利率（%）"},"Phương thức trả nợ":{"en":"Repayment method","zh-TW":"還款方式"},"Số tiền trả định kỳ (nếu có)":{"en":"Periodic payment amount (optional)","zh-TW":"每期還款金額（選填）"},"Lưu khoản vay":{"en":"Save loan","zh-TW":"儲存貸款"},"Hủy sửa":{"en":"Cancel edit","zh-TW":"取消編輯"},"Sửa khoản vay":{"en":"Edit loan","zh-TW":"編輯貸款"},"Nguyên tắc hạch toán: tiền gốc trả làm giảm dư nợ, không tính là chi phí. Tiền lãi được tính vào chi phí. Tổng tiền trả vẫn được ghi nhận là dòng tiền ra.":{"en":"Accounting: principal repayments reduce the outstanding balance and are not expenses. Interest is an expense. The full payment is recorded as a cash outflow.","zh-TW":"會計原則：償還本金會降低未償貸款，不列為費用；利息列為費用。還款總額仍記錄為現金流出。"},"Còn nợ:":{"en":"Outstanding:","zh-TW":"剩餘欠款："},"Thời hạn:":{"en":"Term:","zh-TW":"期限："},"tháng · Lãi suất:":{"en":"months · Interest rate:","zh-TW":"個月 · 利率："},"%/năm · Đã thanh toán:":{"en":"%/year · Paid:","zh-TW":"%／年 · 已付款："},"Phương thức:":{"en":"Method:","zh-TW":"還款方式："},"Thanh toán khoản vay":{"en":"Loan payment","zh-TW":"貸款還款"},"Ngày thanh toán":{"en":"Payment date","zh-TW":"付款日期"},"Tiền gốc":{"en":"Principal","zh-TW":"本金"},"Tiền lãi":{"en":"Interest","zh-TW":"利息"},"Tổng dòng tiền ra:":{"en":"Total cash outflow:","zh-TW":"現金流出總額："},"Chỉ tiền lãi được tính vào chi phí.":{"en":"Only interest is counted as an expense.","zh-TW":"只有利息會計入費用。"},"Ghi nhận thanh toán":{"en":"Record payment","zh-TW":"記錄還款"},"Lịch sử thanh toán (":{"en":"Payment history (","zh-TW":"還款紀錄（"},"Gốc:":{"en":"Principal:","zh-TW":"本金："},"Lãi:":{"en":"Interest:","zh-TW":"利息："},"Tổng:":{"en":"Total:","zh-TW":"總額："},"Còn nợ:":{"en":"Outstanding:","zh-TW":"剩餘欠款："},"Thời hạn:":{"en":"Term:","zh-TW":"期限："},"tháng · Lãi suất:":{"en":"months · Interest rate:","zh-TW":"個月 · 利率："},"%/năm · Đã thanh toán:":{"en":"%/year · Paid:","zh-TW":"%／年 · 已付款："},"Phương thức:":{"en":"Method:","zh-TW":"還款方式："},"Ngày thanh toán":{"en":"Payment date","zh-TW":"付款日期"},"Ghi nhận thanh toán":{"en":"Record payment","zh-TW":"記錄還款"},"Chưa có khoản vay.":{"en":"No loans yet.","zh-TW":"目前沒有貸款。"},"Sửa":{"en":"Edit","zh-TW":"編輯"},"Xóa":{"en":"Delete","zh-TW":"刪除"},"Chưa có khoản vay.":{"en":"No loans yet.","zh-TW":"目前沒有貸款。"},"Ban đầu":{"en":"Original amount","zh-TW":"原始金額"},"Kỳ tiếp theo":{"en":"Next payment","zh-TW":"下次付款"},"Gốc cố định, lãi giảm dần":{"en":"Fixed principal, declining interest","zh-TW":"固定本金、利息遞減"},"Trả góp đều":{"en":"Equal installments","zh-TW":"等額本息"},"Trả lãi định kỳ, gốc cuối kỳ":{"en":"Periodic interest, principal at maturity","zh-TW":"定期付息、到期還本"}
+
+,"Nền tảng quản lý kinh tế cá nhân":{"en":"Personal finance management platform","zh-TW":"個人經濟管理平台"}
+,"1. Công cụ quy đổi tiền tệ":{"en":"1. Currency converter","zh-TW":"1. 貨幣換算工具"}
+,"Nhập giao dịch":{"en":"Add transaction","zh-TW":"新增交易"}
+,"Chi phí":{"en":"Expense","zh-TW":"支出"}
+,"Thu nhập":{"en":"Income","zh-TW":"收入"}
+,"Nhóm chi phí":{"en":"Expense group","zh-TW":"支出群組"}
+,"Danh mục":{"en":"Category","zh-TW":"類別"}
+,"Số tiền":{"en":"Amount","zh-TW":"金額"}
+,"Ngày giao dịch":{"en":"Transaction date","zh-TW":"交易日期"}
+,"Lưu giao dịch":{"en":"Save transaction","zh-TW":"儲存交易"}
+,"Quản lý danh mục thu nhập":{"en":"Manage income categories","zh-TW":"管理收入類別"}
+,"Thêm":{"en":"Add","zh-TW":"新增"}
+,"Phân bổ thu nhập":{"en":"Income allocation","zh-TW":"收入分配"}
+,"Thiết lập tỷ lệ và quản lý nhóm phân bổ":{"en":"Set percentages and manage allocation groups","zh-TW":"設定比例與管理分配群組"}
+,"Tổng tỷ lệ":{"en":"Total allocation","zh-TW":"分配總比例"}
+,"Thêm nhóm phân bổ":{"en":"Add allocation group","zh-TW":"新增分配群組"}
+,"Có thể đổi tên hoặc xóa nhóm bên dưới. Nhóm có giao dịch sẽ không thể xóa.":{"en":"You can rename or delete groups below. Groups with transactions cannot be deleted.","zh-TW":"可在下方重新命名或刪除群組。有交易紀錄的群組無法刪除。"}
+,"Lịch sử thu nhập":{"en":"Income history","zh-TW":"收入紀錄"}
+,"3. Quản lý chi phí":{"en":"3. Expense management","zh-TW":"3. 支出管理"}
+,"Ngân sách phân bổ":{"en":"Allocated budget","zh-TW":"分配預算"}
+,"Chi thực tế":{"en":"Actual expenses","zh-TW":"實際支出"}
+,"Còn lại":{"en":"Remaining","zh-TW":"剩餘金額"}
+,"Hạn mức chi phí riêng (tùy chọn)":{"en":"Custom expense limit (optional)","zh-TW":"自訂支出上限（選填）"}
+,"Quản lý danh mục chi phí":{"en":"Manage expense categories","zh-TW":"管理支出類別"}
+,"Lịch sử chi tiêu":{"en":"Expense history","zh-TW":"支出紀錄"}
+,"4. Quản lý khoản vay":{"en":"4. Loan management","zh-TW":"4. 貸款管理"}
+,"Ngày vay":{"en":"Loan date","zh-TW":"借款日期"}
+,"Ngày trả tiếp theo":{"en":"Next payment date","zh-TW":"下次還款日期"}
+,"5. Quản lý đầu tư":{"en":"5. Investment management","zh-TW":"5. 投資管理"}
+,"6. Báo cáo tổng hợp":{"en":"6. Summary report","zh-TW":"6. 綜合報表"}
+,"Thu nhập":{"en":"Income","zh-TW":"收入"}
+,"Chi phí":{"en":"Expenses","zh-TW":"支出"}
+,"7. Cài đặt hệ thống":{"en":"7. System settings","zh-TW":"7. 系統設定"}
+,"Tiền tệ":{"en":"Currency","zh-TW":"貨幣"}
+,"Đơn vị tiền tệ hiển thị":{"en":"Display currency","zh-TW":"顯示貨幣單位"}
+,"Tiếng Việt":{"en":"Vietnamese","zh-TW":"越南語"}
+,"Sao lưu và khôi phục":{"en":"Backup and restore","zh-TW":"備份與還原"}
+,"Nhập số tiền":{"en":"Enter amount","zh-TW":"輸入金額"}
+,"Nhập tên nhóm mới":{"en":"Enter new group name","zh-TW":"輸入新群組名稱"}
+,"Nhập tên nguồn thu mới":{"en":"Enter new income source","zh-TW":"輸入新的收入來源"}
+,"Nhập danh mục mới":{"en":"Enter new category","zh-TW":"輸入新類別"}
+,"Đổi tên":{"en":"Rename","zh-TW":"重新命名"}
+,"Xóa":{"en":"Delete","zh-TW":"刪除"}
+,"Hủy":{"en":"Cancel","zh-TW":"取消"}
+,"Lưu":{"en":"Save","zh-TW":"儲存"}
+,"Chưa có giao dịch.":{"en":"No transactions yet.","zh-TW":"目前尚無交易紀錄。"}
+,"Số khoản vay":{"en":"Number of loans","zh-TW":"貸款筆數"}
+,"Tổng dư nợ còn lại":{"en":"Total outstanding balance","zh-TW":"剩餘貸款總額"}
+,"Còn nợ:":{"en":"Outstanding:","zh-TW":"剩餘欠款："}
+,"Thời hạn:":{"en":"Term:","zh-TW":"期限："}
+,"Phương thức:":{"en":"Method:","zh-TW":"還款方式："}
+,"Thanh toán khoản vay":{"en":"Loan payment","zh-TW":"貸款還款"}
+,"Ngày thanh toán":{"en":"Payment date","zh-TW":"付款日期"}
+,"Tiền gốc":{"en":"Principal","zh-TW":"本金"}
+,"Tiền lãi":{"en":"Interest","zh-TW":"利息"}
+,"Tổng dòng tiền ra:":{"en":"Total cash outflow:","zh-TW":"現金流出總額："}
+,"Chỉ tiền lãi được tính vào chi phí.":{"en":"Only interest is counted as an expense.","zh-TW":"只有利息會計入費用。"}
+,"Ghi nhận thanh toán":{"en":"Record payment","zh-TW":"記錄還款"}
+,"Chưa có khoản vay.":{"en":"No loans yet.","zh-TW":"目前沒有貸款。"}
+,"Lưu khoản vay":{"en":"Save loan","zh-TW":"儲存貸款"}
+,"Ví dụ: Vay mua xe":{"en":"Example: Car loan","zh-TW":"例如：購車貸款"}
+,"Ngày trả tiếp theo":{"en":"Next payment date","zh-TW":"下次還款日期"}
+
+,"Sửa khoản vay":{"en":"Edit loan","zh-TW":"編輯貸款"}
+,"Xóa khoản vay":{"en":"Delete loan","zh-TW":"刪除貸款"}
+,"Khoản vay":{"en":"Loan","zh-TW":"貸款"}
+,"Khoản vay đã được lưu.":{"en":"Loan saved.","zh-TW":"貸款已儲存。"}
+,"Đã ghi nhận thanh toán.":{"en":"Payment recorded.","zh-TW":"已記錄還款。"}
+,"Không thể xóa khoản vay đã có thanh toán.":{"en":"A loan with payments cannot be deleted.","zh-TW":"已有還款紀錄的貸款無法刪除。"}
+,"Chọn ngày":{"en":"Choose date","zh-TW":"選擇日期"}
+,"Hôm nay":{"en":"Today","zh-TW":"今天"}
+,"Đặt lại":{"en":"Reset","zh-TW":"重設"}
+,"Xác nhận":{"en":"Confirm","zh-TW":"確認"}
+,"Đang cập nhật giá…":{"en":"Updating price…","zh-TW":"正在更新價格…"}
+,"Không cập nhật được giá.":{"en":"Could not update price.","zh-TW":"無法更新價格。"}
+,"Chưa có giá thị trường.":{"en":"No market price available.","zh-TW":"目前沒有市場價格。"}
+,"Giá:":{"en":"Price:","zh-TW":"價格："}
+,"/ đơn vị":{"en":"/ unit","zh-TW":"／單位"}
+,"Đã lưu giao dịch.":{"en":"Transaction saved.","zh-TW":"交易已儲存。"}
+,"Sửa":{"en":"Edit","zh-TW":"編輯"}
+,"Lưu thay đổi":{"en":"Save changes","zh-TW":"儲存變更"}
+,"Hủy sửa":{"en":"Cancel edit","zh-TW":"取消編輯"}
+,"Không có dữ liệu.":{"en":"No data.","zh-TW":"沒有資料。"}
+,"Tổng thu nhập":{"en":"Total income","zh-TW":"總收入"}
+,"Tổng chi phí":{"en":"Total expenses","zh-TW":"總支出"}
+,"Chênh lệch":{"en":"Net difference","zh-TW":"收支差額"}
+,"Tháng cần xem":{"en":"Month to view","zh-TW":"查看月份"}
+,"Năm cần xem":{"en":"Year to view","zh-TW":"查看年份"}
+,"Chi phí theo nhóm":{"en":"Expenses by group","zh-TW":"各群組支出"}
+,"Tổng thu tháng":{"en":"Monthly income","zh-TW":"本月收入總額"}
+,"Tổng chi tháng":{"en":"Monthly expenses","zh-TW":"本月支出總額"}
+,"Chênh lệch thu − chi tháng":{"en":"Monthly net cash flow","zh-TW":"本月收支差額"}
+,"Tổng thu năm":{"en":"Annual income","zh-TW":"年度收入總額"}
+,"Tổng chi năm":{"en":"Annual expenses","zh-TW":"年度支出總額"}
+,"Chênh lệch thu − chi năm":{"en":"Annual net cash flow","zh-TW":"年度收支差額"}
+
+// Complete labels that were missing from the first translation table.
+,"1. Công cụ quy đổi tiền tệ":{"en":"1. Currency converter","zh-TW":"1. 貨幣換算工具"}
+,"4. Quản lý khoản vay":{"en":"4. Loan management","zh-TW":"4. 貸款管理"}
+,"5. Quản lý đầu tư":{"en":"5. Investment management","zh-TW":"5. 投資管理"}
+,"6. Báo cáo tổng hợp":{"en":"6. Summary report","zh-TW":"6. 綜合報表"}
+,"7. Cài đặt hệ thống":{"en":"7. System settings","zh-TW":"7. 系統設定"}
+,"2. Quản lý thu nhập":{"en":"2. Income management","zh-TW":"2. 收入管理"}
+,"3. Quản lý chi phí":{"en":"3. Expense management","zh-TW":"3. 支出管理"}
+,"Phân bổ thu nhập":{"en":"Income allocation","zh-TW":"收入分配"}
+,"Sao lưu và khôi phục":{"en":"Backup and restore","zh-TW":"備份與還原"}
+,"Thiết lập tỷ lệ và quản lý nhóm phân bổ":{"en":"Set allocation percentages and manage groups","zh-TW":"設定分配比例與管理群組"}
+,"Thêm nhóm phân bổ":{"en":"Add allocation group","zh-TW":"新增分配群組"}
+,"Có thể đổi tên hoặc xóa nhóm bên dưới. Nhóm có giao dịch sẽ không thể xóa.":{"en":"You can rename or delete groups below. Groups with transactions cannot be deleted.","zh-TW":"您可以在下方重新命名或刪除群組。已有交易的群組無法刪除。"}
+,"Tổng tỷ lệ":{"en":"Total allocation","zh-TW":"分配總比例"}
+,"Nhập tên nhóm mới":{"en":"Enter new group name","zh-TW":"輸入新群組名稱"}
+,"Quản lý danh mục thu nhập":{"en":"Manage income categories","zh-TW":"管理收入類別"}
+,"Lịch sử thu nhập":{"en":"Income history","zh-TW":"收入紀錄"}
+,"Lịch sử chi tiêu":{"en":"Expense history","zh-TW":"支出紀錄"}
+,"Quản lý danh mục chi phí":{"en":"Manage expense categories","zh-TW":"管理支出類別"}
+,"Ngân sách phân bổ":{"en":"Allocated budget","zh-TW":"分配預算"}
+,"Chi thực tế":{"en":"Actual spending","zh-TW":"實際支出"}
+,"Còn lại":{"en":"Remaining","zh-TW":"剩餘金額"}
+,"Hạn mức chi phí riêng (tùy chọn)":{"en":"Custom expense limit (optional)","zh-TW":"自訂支出上限（選填）"}
+,"Nhập hạn mức riêng":{"en":"Enter custom limit","zh-TW":"輸入自訂上限"}
+,"Tên danh mục mới":{"en":"New category name","zh-TW":"新增類別名稱"}
+,"Tổng thu nhập":{"en":"Total income","zh-TW":"總收入"}
+,"Tổng chi phí":{"en":"Total expenses","zh-TW":"總支出"}
+,"Chi phí theo nhóm":{"en":"Expenses by group","zh-TW":"各群組支出"}
+,"Không có giao dịch nào.":{"en":"No transactions yet.","zh-TW":"目前尚無交易紀錄。"}
+,"Sao lưu tạo một tệp JSON chứa toàn bộ dữ liệu tài chính.":{"en":"Backup creates a JSON file containing all financial data.","zh-TW":"備份會建立包含所有財務資料的 JSON 檔案。"}
+,"Trên iPhone, hãy lưu vào Tệp → Trên iPhone của tôi hoặc iCloud Drive. Khi cần, dùng Khôi phục từ tệp để nhập dữ liệu.":{"en":"On iPhone, save it to Files → On My iPhone or iCloud Drive. Use Restore from file when needed.","zh-TW":"在 iPhone 上，請儲存至「檔案」→「我的 iPhone」或 iCloud Drive。需要時可使用「從檔案還原」匯入資料。"}
+,"Lưu JSON sao lưu":{"en":"Save JSON backup","zh-TW":"儲存 JSON 備份"}
+,"Khôi phục từ tệp":{"en":"Restore from file","zh-TW":"從檔案還原"}
+,"Nên sao lưu định kỳ và trước khi đổi điện thoại hoặc xóa dữ liệu Safari. Khôi phục sẽ thay thế dữ liệu hiện tại trên thiết bị.":{"en":"Back up regularly and before changing phones or deleting Safari data. Restoring will replace the current data on this device.","zh-TW":"建議定期備份，並在更換手機或刪除 Safari 資料前備份。還原會取代此裝置目前的資料。"}
+,"Thu nhập · Phân bổ · Chi phí · Báo cáo":{"en":"Income · Allocation · Expenses · Reports","zh-TW":"收入 · 分配 · 支出 · 報告"}
+,"Số khoản vay":{"en":"Number of loans","zh-TW":"貸款筆數"}
+,"Tổng dư nợ còn lại":{"en":"Total outstanding balance","zh-TW":"剩餘貸款總額"}
+,"Thêm khoản vay":{"en":"Add loan","zh-TW":"新增貸款"}
+,"Tên khoản vay":{"en":"Loan name","zh-TW":"貸款名稱"}
+,"Số tiền vay":{"en":"Loan amount","zh-TW":"貸款金額"}
+,"Thời hạn (tháng)":{"en":"Term (months)","zh-TW":"期限（月）"}
+,"Lãi suất năm (%)":{"en":"Annual interest rate (%)","zh-TW":"年利率（%）"}
+,"Phương thức trả nợ":{"en":"Repayment method","zh-TW":"還款方式"}
+,"Trả góp đều":{"en":"Equal installments","zh-TW":"等額本息"}
+,"Gốc cố định, lãi giảm dần":{"en":"Fixed principal, declining interest","zh-TW":"固定本金、利息遞減"}
+,"Trả lãi định kỳ, gốc cuối kỳ":{"en":"Periodic interest, principal at maturity","zh-TW":"定期付息、到期還本"}
+,"Số tiền trả định kỳ (nếu có)":{"en":"Periodic payment amount (optional)","zh-TW":"每期還款金額（選填）"}
+,"Lưu khoản vay":{"en":"Save loan","zh-TW":"儲存貸款"}
+,"Nguyên tắc hạch toán: tiền gốc trả làm giảm dư nợ, không tính là chi phí. Tiền lãi được tính vào chi phí. Tổng tiền trả vẫn được ghi nhận là dòng tiền ra.":{"en":"Accounting: principal repayments reduce the outstanding balance and are not expenses. Interest is an expense. The full payment is recorded as a cash outflow.","zh-TW":"會計原則：償還本金會降低未償餘額，不列為費用；利息列為費用；全部還款金額仍記錄為現金流出。"}
+,"Đơn vị tiền tệ hiển thị":{"en":"Display currency","zh-TW":"顯示貨幣單位"}
+,"Tiếng Việt":{"en":"Vietnamese","zh-TW":"越南語"}
+,"繁體中文":{"en":"Traditional Chinese","zh-TW":"繁體中文"}
+,"English":{"en":"English","zh-TW":"英文"}
+
+};
+function canonicalText(value){const t=value.trim();for(const [vi,langs] of Object.entries(UI_TEXT)){if(t===vi||t===langs.en||t===langs['zh-TW'])return vi;}return t;}
+function translateValue(value,lang){const lead=value.match(/^\s*/)?.[0]||'',trail=value.match(/\s*$/)?.[0]||'',core=value.trim();let vi=canonicalText(core);let out=UI_TEXT[vi]?.[lang]||vi;if(/^Tháng \d+$/.test(vi)){const n=vi.match(/\d+/)[0];out=lang==='en'?'Month '+n:lang==='zh-TW'?'月份 '+n:vi;}return lead+out+trail;}
+function translateSubtree(root,lang){
+ if(!root)return;
+ const skip='script,style,textarea';
+ const translateTextNode=node=>{if(!node||!node.nodeValue||!node.nodeValue.trim()||node.parentElement?.closest(skip))return;const old=node.nodeValue,next=translateValue(old,lang);if(next!==old)node.nodeValue=next;};
+ if(root.nodeType===Node.TEXT_NODE){translateTextNode(root);return;}
+ if(root.nodeType!==Node.ELEMENT_NODE&&root!==document.body)return;
+ if(root.matches?.(skip))return;
+ const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let node;while(node=walker.nextNode())translateTextNode(node);
+ const attrs=['placeholder','aria-label','title'];
+ const elements=[];if(root.nodeType===Node.ELEMENT_NODE)elements.push(root);if(root.querySelectorAll)elements.push(...root.querySelectorAll('[placeholder],[aria-label],[title]'));
+ for(const el of elements)for(const a of attrs){const v=el.getAttribute?.(a);if(v){const next=translateValue(v,lang);if(next!==v)el.setAttribute(a,next);}}
+}
+function translatePage(lang){document.documentElement.lang=lang==='zh-TW'?'zh-Hant':lang;document.title='PERSONAL ECONOMIC SYSTEM';translateSubtree(document.body,lang);const status=document.getElementById('languageSelect');if(status)status.value=lang;}
+// Observe dynamically rendered sections, records, options and status messages so language
+// changes remain consistent after adding/editing transactions or loans.
+(function observeDynamicTranslations(){
+ if(!document.body||window.pesLanguageObserver)return;
+ window.pesLanguageObserver=new MutationObserver(records=>{
+  const lang=activePESLang();
+  for(const record of records){
+   if(record.type==='characterData')translateSubtree(record.target,lang);
+   else for(const node of record.addedNodes)translateSubtree(node,lang);
+  }
+ });
+ window.pesLanguageObserver.observe(document.body,{subtree:true,childList:true,characterData:true});
+})();
+function setLanguage(lang){if(!['vi','en','zh-TW'].includes(lang))lang='vi';try{localStorage.setItem(LANGUAGE_KEY,lang)}catch(e){}translatePage(lang);const l=document.getElementById('calcFxLeftCur'),r=document.getElementById('calcFxRightCur');if(l&&r){document.getElementById('calcFxLeftLabel').textContent=(lang==='en'?'Amount':lang==='zh-TW'?'金額':'Số tiền')+' ('+l.value+')';document.getElementById('calcFxRightLabel').textContent=(lang==='en'?'Amount':lang==='zh-TW'?'金額':'Số tiền')+' ('+r.value+')';document.getElementById('calcFxRateLabel').textContent=(lang==='en'?'Exchange rate · 1 ':lang==='zh-TW'?'匯率 · 1 ':'Tỷ giá · 1 ')+l.value+' = '+r.value;}if(typeof window.pesRefreshFxLanguage==='function')window.pesRefreshFxLanguage();if(typeof refreshDateButtons==='function')refreshDateButtons();}
+(function initLanguage(){let lang='vi';try{lang=localStorage.getItem(LANGUAGE_KEY)||'vi'}catch(e){}setLanguage(lang);})();
+let pesCalendarTarget=null,pesCalendarSelected=null,pesCalendarView=null;
+const calText={vi:{week:['T2','T3','T4','T5','T6','T7','CN'],reset:'Đặt lại',done:'Xác nhận',today:'Hôm nay'},en:{week:['Mo','Tu','We','Th','Fr','Sa','Su'],reset:'Reset',done:'Done',today:'Today'},'zh-TW':{week:['週一','週二','週三','週四','週五','週六','週日'],reset:'重設',done:'確認',today:'今天'}};
+function activePESLang(){try{return localStorage.getItem(LANGUAGE_KEY)||'vi'}catch(e){return 'vi'}}
+function parseISODate(v){if(/^\d{4}-\d{2}-\d{2}$/.test(v||'')){const [y,m,d]=v.split('-').map(Number);return new Date(y,m-1,d)}return new Date()}
+function isoDate(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+function updateDateButton(id){const input=$(id),btn=$(id+'Button');if(input&&btn){const lang=activePESLang(),locale=lang==='zh-TW'?'zh-TW':lang==='en'?'en-US':'vi-VN';btn.textContent=input.value?parseISODate(input.value).toLocaleDateString(locale,{year:'numeric',month:'long',day:'numeric'}):({vi:'Chọn ngày',en:'Choose date','zh-TW':'選擇日期'}[lang]);}}
+function refreshDateButtons(){document.querySelectorAll('input[type=date]').forEach(input=>updateDateButton(input.id))}
+function formatPESDate(value,options={year:'numeric',month:'short',day:'numeric'}){if(!value)return '—';const lang=activePESLang(),locale=lang==='zh-TW'?'zh-TW':lang==='en'?'en-US':'vi-VN';return parseISODate(value).toLocaleDateString(locale,options)}
+function openPESCalendar(id){const input=$(id);if(!input)return;pesCalendarTarget=id;pesCalendarSelected=parseISODate(input.value);pesCalendarView=new Date(pesCalendarSelected.getFullYear(),pesCalendarSelected.getMonth(),1);renderPESCalendar();$('pesCalendar').classList.remove('hidden')}
+function calendarMove(delta){pesCalendarView.setMonth(pesCalendarView.getMonth()+delta);renderPESCalendar()}
+function renderPESCalendar(){const lang=activePESLang(),locale=lang==='zh-TW'?'zh-TW':lang==='en'?'en-US':'vi-VN',t=calText[lang]||calText.vi;const y=pesCalendarView.getFullYear(),m=pesCalendarView.getMonth();$('calendarTitle').textContent=pesCalendarView.toLocaleDateString(locale,{month:'long',year:'numeric'});$('calendarWeek').innerHTML=t.week.map(x=>`<span>${x}</span>`).join('');$('calendarReset').textContent=t.reset;$('calendarConfirm').textContent=t.done+' ✓';const first=new Date(y,m,1),offset=(first.getDay()+6)%7,days=new Date(y,m+1,0).getDate(),today=isoDate(new Date());let html='';for(let i=0;i<offset;i++)html+='<span></span>';for(let d=1;d<=days;d++){const dt=new Date(y,m,d),v=isoDate(dt),cls=[v===isoDate(pesCalendarSelected)?'selected':'',v===today?'today':''].filter(Boolean).join(' ');html+=`<button type="button" class="calendar-day ${cls}" onclick="calendarSelect(${d})">${d}</button>`;}$('calendarDays').innerHTML=html}
+function calendarSelect(day){pesCalendarSelected=new Date(pesCalendarView.getFullYear(),pesCalendarView.getMonth(),day);renderPESCalendar()}
+function calendarReset(){pesCalendarSelected=new Date();pesCalendarView=new Date(pesCalendarSelected.getFullYear(),pesCalendarSelected.getMonth(),1);renderPESCalendar()}
+function calendarConfirm(){const input=$(pesCalendarTarget);if(input){input.value=isoDate(pesCalendarSelected);updateDateButton(pesCalendarTarget);input.dispatchEvent(new Event('change',{bubbles:true}));}$('pesCalendar').classList.add('hidden')}
+$('pesCalendar').addEventListener('click',e=>{if(e.target===$('pesCalendar'))$('pesCalendar').classList.add('hidden')});
+
+
+// ===== INDEPENDENT TWO-WAY CURRENCY CALCULATOR =====
+(function initIndependentFx(){
+ const $fx=id=>document.getElementById(id);
+ const fallbackRates={USD:1,TWD:32.96,VND:26000};
+ let usdRates={...fallbackRates},lastEdited='left',saved={};
+ const fxLang=()=>{try{return localStorage.getItem('pesLanguageV1')||'vi'}catch(e){return 'vi'}};
+ const fxMessages={
+  'Tỷ giá · 1 {l} = {r}':{en:'Exchange rate · 1 {l} = {r}','zh-TW':'匯率 · 1 {l} = {r}'},
+  'Số tiền ({c})':{en:'Amount ({c})','zh-TW':'金額（{c}）'},
+  'Hãy chọn hai loại tiền tệ khác nhau.':{en:'Please select two different currencies.','zh-TW':'請選擇兩種不同的貨幣。'},
+  'Tỷ giá tham khảo · Dữ liệu cập nhật lúc {stamp} (giờ Đài Loan), trễ khoảng 15 phút. Tự kiểm tra mỗi 60 giây. Nguồn: exchangerate.dev.':{en:'Reference rate · Data updated at {stamp} (Taiwan time), approximately 15 minutes delayed. Checked every 60 seconds. Source: exchangerate.dev.','zh-TW':'參考匯率 · 資料更新時間：{stamp}（台灣時間），約延遲 15 分鐘。每 60 秒自動檢查。來源：exchangerate.dev。'},
+  'Không kết nối được nguồn tỷ giá. Đang giữ tỷ giá gần nhất ({stamp} giờ Đài Loan).':{en:'Unable to connect to the exchange-rate source. Keeping the most recent rate ({stamp} Taiwan time).','zh-TW':'無法連線至匯率來源。保留最近一次匯率（台灣時間 {stamp}）。'},
+  'Chưa tải được tỷ giá trực tuyến. Đang dùng mức tham chiếu lưu sẵn; sẽ thử lại sau 60 giây.':{en:'Unable to load live rates. Using the saved reference rate; will retry in 60 seconds.','zh-TW':'目前無法載入即時匯率。暫時使用已儲存的參考匯率，60 秒後再試。'}
+ };
+ const fxT=(key,vars={})=>{let lang=fxLang(),out=fxMessages[key]?.[lang]||key;return out.replace(/\{(\w+)\}/g,(_,k)=>vars[k]??'')};
+ try{saved=JSON.parse(localStorage.getItem('financeFxCalculatorV1')||'{}')||{}}catch(e){}
+ if(saved.leftCur)$fx('calcFxLeftCur').value=saved.leftCur;
+ if(saved.rightCur)$fx('calcFxRightCur').value=saved.rightCur;
+ if(saved.leftAmount!==undefined)$fx('calcFxLeftAmount').value=saved.leftAmount;
+ if(saved.rightAmount!==undefined)$fx('calcFxRightAmount').value=saved.rightAmount;
+ if(saved.usdRates&&Number(saved.usdRates.TWD)>0&&Number(saved.usdRates.VND)>0)usdRates={USD:1,TWD:Number(saved.usdRates.TWD),VND:Number(saved.usdRates.VND)};
+ let rateTimestamp=saved.rateTimestamp||'';
+ const pairKey=()=> $fx('calcFxLeftCur').value+'_'+$fx('calcFxRightCur').value;
+ const livePairRate=()=>usdRates[$fx('calcFxRightCur').value]/usdRates[$fx('calcFxLeftCur').value];
+ function updateLabels(){
+  const l=$fx('calcFxLeftCur').value,r=$fx('calcFxRightCur').value;
+  $fx('calcFxLeftLabel').textContent=fxT('Số tiền ({c})',{c:l});
+  $fx('calcFxRightLabel').textContent=fxT('Số tiền ({c})',{c:r});
+  $fx('calcFxRateLabel').textContent=fxT('Tỷ giá · 1 {l} = {r}',{l,r});
+ }
+ function persistFx(){
+  try{localStorage.setItem('financeFxCalculatorV1',JSON.stringify({leftCur:$fx('calcFxLeftCur').value,rightCur:$fx('calcFxRightCur').value,leftAmount:$fx('calcFxLeftAmount').value,rightAmount:$fx('calcFxRightAmount').value,usdRates,rateTimestamp}))}catch(e){}
+ }
+ function applyRate(recalculate=true){
+  const rate=livePairRate();
+  if(!(Number.isFinite(rate)&&rate>0))return;
+  $fx('calcFxRate').value=String(Number(rate.toPrecision(8)));
+  updateLabels();
+  if(recalculate)calculate(lastEdited,false);
+  persistFx();
+ }
+ function calculate(side,save=true){
+  lastEdited=side;
+  const l=$fx('calcFxLeftCur').value,r=$fx('calcFxRightCur').value,rate=Number($fx('calcFxRate').value);
+  const left=$fx('calcFxLeftAmount'),right=$fx('calcFxRightAmount');
+  updateLabels();
+  if(l===r||!(rate>0)){if(side==='left')right.value='';else left.value='';if(save)persistFx();return}
+  if(side==='left')right.value=left.value.trim()===''?'':String(Number(left.value)*rate);
+  else left.value=right.value.trim()===''?'':String(Number(right.value)/rate);
+  if(save)persistFx();
+ }
+ function changePair(){
+  const l=$fx('calcFxLeftCur').value,r=$fx('calcFxRightCur').value;
+  updateLabels();
+  if(l===r){$fx('calcFxRate').value='1';$fx('calcFxStatus').textContent=fxT('Hãy chọn hai loại tiền tệ khác nhau.');return;}
+  applyRate(true);
+ }
+ function setStatus(message){$fx('calcFxStatus').textContent=message;}
+ async function refreshLiveRates(){
+  try{
+   const response=await fetch('https://api.exchangerate.dev/v1/latest/USD?symbols=TWD,VND',{cache:'no-store'});
+   if(!response.ok)throw new Error('HTTP '+response.status);
+   const body=await response.json();
+   if(body.result!=='success'||!(Number(body.rates?.TWD)>0)||!(Number(body.rates?.VND)>0))throw new Error(body.code||'Dữ liệu tỷ giá không hợp lệ');
+   usdRates={USD:1,TWD:Number(body.rates.TWD),VND:Number(body.rates.VND)};
+   rateTimestamp=body.data_updated_at||body.timestamp||new Date().toISOString();
+   applyRate(true);
+   const stamp=new Date(rateTimestamp).toLocaleString(activePESLang()==='zh-TW'?'zh-TW':activePESLang()==='en'?'en-US':'vi-VN',{timeZone:'Asia/Taipei'});
+   setStatus(fxT('Tỷ giá tham khảo · Dữ liệu cập nhật lúc {stamp} (giờ Đài Loan), trễ khoảng 15 phút. Tự kiểm tra mỗi 60 giây. Nguồn: exchangerate.dev.',{stamp}));
+  }catch(error){
+   const stamp=rateTimestamp?new Date(rateTimestamp).toLocaleString(activePESLang()==='zh-TW'?'zh-TW':activePESLang()==='en'?'en-US':'vi-VN',{timeZone:'Asia/Taipei'}):'';
+   setStatus(rateTimestamp?fxT('Không kết nối được nguồn tỷ giá. Đang giữ tỷ giá gần nhất ({stamp} giờ Đài Loan).',{stamp}):fxT('Chưa tải được tỷ giá trực tuyến. Đang dùng mức tham chiếu lưu sẵn; sẽ thử lại sau 60 giây.'));
+  }
+ }
+ window.pesRefreshFxLanguage=()=>{updateLabels();refreshLiveRates()};
+ $fx('calcFxLeftAmount').addEventListener('input',()=>calculate('left'));
+ $fx('calcFxRightAmount').addEventListener('input',()=>calculate('right'));
+ $fx('calcFxLeftCur').addEventListener('change',changePair);
+ $fx('calcFxRightCur').addEventListener('change',changePair);
+ applyRate(false);
+ if($fx('calcFxLeftAmount').value!=='')calculate('left');
+ else if($fx('calcFxRightAmount').value!=='')calculate('right');
+ refreshLiveRates();
+ setInterval(refreshLiveRates,60000);
+})();
+
+(function init(){if(!Array.isArray(data.loans))data.loans=[];$('loanDate').value=isoDate(new Date());$('entryDate').value=new Date().toISOString().slice(0,10);$('currency').value=data.settings.currency;render();$('btcDate').value=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Taipei'});$('btcCurrency').value=data.btcTrades?.length?(data.btcTrades[data.btcTrades.length-1].currency||'USD'):'USD';$('btcFx').value='1';renderBtcPortfolio();refreshDateButtons();refreshBtcMarket();fetchBtcDisplayRates();setInterval(refreshBtcMarket,60000);setInterval(fetchBtcDisplayRates,300000)})();
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(err => console.warn('Không đăng ký được offline cache:', err));
+  });
+}
+</script></body></html>
