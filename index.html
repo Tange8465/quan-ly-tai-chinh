@@ -49,6 +49,46 @@ details{border:1px solid var(--line);border-radius:12px;margin-top:10px;padding:
 .date-value{display:none!important}.date-trigger{width:100%;text-align:center;font-weight:600;min-height:48px;margin:0 0 2px}
 .calendar-backdrop{position:fixed;inset:0;background:#0009;z-index:9998;display:flex;align-items:center;justify-content:center;padding:18px}.calendar-panel{width:min(100%,390px);background:#29292c;border:1px solid #555;border-radius:22px;padding:16px;box-shadow:0 18px 60px #0009}.calendar-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}.calendar-head strong{font-size:18px;text-transform:capitalize}.calendar-head button,.calendar-actions button{min-height:40px;padding:7px 12px}.calendar-week,.calendar-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}.calendar-week span{font-size:11px;color:var(--muted);font-weight:700;padding:8px 0}.calendar-day{padding:0!important;min-height:42px!important;border-radius:50%!important;background:transparent;border-color:transparent}.calendar-day.selected{background:#438cf0!important;color:white!important}.calendar-day.today{border-color:var(--blue)}.calendar-actions{display:flex;justify-content:space-between;gap:10px;margin-top:16px}.calendar-actions button{flex:1}.calendar-actions .confirm{background:#438cf0;color:white;border-color:#438cf0}.calendar-backdrop.hidden{display:none!important}
 .settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.settings-grid .settings-group{margin-top:0;min-width:0;padding:12px}.settings-grid .settings-group h3{font-size:15px;line-height:1.25;min-height:38px;margin:0 0 8px}.settings-grid .settings-group label{font-size:11px;line-height:1.3;min-height:28px}.settings-grid .settings-group select{width:100%;padding:9px 7px;font-size:14px}.settings-backup{border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px}.settings-backup h3{margin:0 0 10px}.settings-backup .row>*{min-width:0}
+
+/* PES unified visual rhythm: consistent spacing, typography and control sizing */
+:root{--space-1:6px;--space-2:10px;--space-3:14px;--space-4:18px;--space-5:22px;--font-body:15px;--font-label:12px;--font-section:18px;--font-control:15px}
+body{font-size:var(--font-body);line-height:1.45}
+section,.card{padding:16px;margin:14px 0;border-radius:17px}
+h2{font-size:var(--font-section);line-height:1.3;margin:0 0 14px;font-weight:750}
+h3{font-size:16px;line-height:1.3;margin:0 0 10px}
+label{font-size:var(--font-label);line-height:1.35;margin:10px 0 6px}
+button,select,input{font-size:var(--font-control);line-height:1.35;min-height:44px;padding:10px 12px;border-radius:11px}
+.grid{gap:10px}.metric{padding:13px;border-radius:14px}.metric .v{line-height:1.2}
+details{margin-top:12px;padding:12px;border-radius:13px}summary{font-size:15px;line-height:1.4;padding:1px 0}
+.row{gap:10px}.listitem{padding:12px 0}.actions{gap:8px;margin-top:10px}
+.settings-grid{gap:12px}.settings-grid .settings-group{padding:13px}.settings-grid .settings-group h3{font-size:16px;line-height:1.3;min-height:0;margin:0 0 10px}.settings-grid .settings-group label{font-size:12px;line-height:1.35;min-height:0;margin:8px 0 6px}.settings-grid .settings-group select{font-size:15px;min-height:44px;padding:10px 12px}
+.settings-backup{padding:16px;margin-top:14px}.settings-backup h3{font-size:18px;line-height:1.3;margin:0 0 12px}.settings-backup p{margin:0 0 14px;line-height:1.55}.settings-backup .row{gap:10px}.settings-backup .row button{min-width:0;white-space:normal}
+@media(max-width:420px){section,.card{padding:14px;margin:12px 0}.settings-grid{gap:10px}.settings-grid .settings-group{padding:11px}.settings-grid .settings-group select{padding:9px 8px;font-size:14px}}
+
+/* Final settings alignment */
+.settings-grid{align-items:stretch;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.settings-grid .settings-group{display:flex;flex-direction:column;justify-content:flex-start;min-width:0}
+.settings-grid .settings-group h3{display:flex;align-items:flex-end;min-height:2.6em;margin:0 0 10px;line-height:1.3}
+.settings-grid .settings-group select{display:block;width:100%;height:46px;min-height:46px;box-sizing:border-box;margin:0}
+.settings-backup{margin-top:12px}
+@media(max-width:380px){.settings-grid{gap:8px}.settings-grid .settings-group{padding:9px}.settings-grid .settings-group h3{font-size:14px}}
+
+/* Section 7 — redesigned as a compact settings panel */
+#settingsModule.pes-settings{padding:17px;background:linear-gradient(145deg,#202023 0%,#19191b 100%);border-color:#45454a;box-shadow:0 8px 24px #0003}
+.pes-settings .settings-heading{display:flex;align-items:center;gap:0;margin:0 0 17px}
+.pes-settings .settings-heading h2{margin:0;font-size:18px;letter-spacing:-.2px}
+.pes-settings .settings-heading-icon{width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center;border-radius:11px;background:#3b3020;color:#e0b65f;border:1px solid #806538;font-size:21px}
+.pes-settings .settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pes-settings .settings-group{min-width:0;margin:0;padding:12px;border:1px solid #414146;border-radius:13px;background:#242427;display:flex;flex-direction:column;gap:8px}
+.pes-settings .settings-group label{margin:0;color:#c4c1b9;font-size:13px;font-weight:650;line-height:1.3;min-height:0}
+.pes-settings .settings-group select{width:100%;height:46px;min-height:46px;margin:0;padding:9px 10px;border-radius:10px;background:#19191c;border-color:#505056;font-size:15px;font-weight:650}
+.pes-settings .settings-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px;padding-top:14px;border-top:1px solid #3b3b40}
+.pes-settings .settings-actions button{min-width:0;min-height:58px;display:flex;align-items:center;justify-content:center;gap:8px;padding:10px;border-radius:12px;white-space:normal;line-height:1.25;font-size:14px}
+.pes-settings .settings-actions .settings-save{background:linear-gradient(135deg,#e0b65f,#b88a3d);border-color:#d2a44e;color:#171512}
+.pes-settings .settings-actions .settings-restore{background:#29292d;border-color:#505056;color:#f1f0ed}
+.pes-settings .settings-action-icon{width:34px;height:34px;box-sizing:border-box;border:1.5px solid currentColor;border-radius:50%;display:grid;place-items:center;font-size:19px;font-weight:800;line-height:1;flex:0 0 34px}
+@media(max-width:380px){#settingsModule.pes-settings{padding:13px}.pes-settings .settings-group{padding:10px}.pes-settings .settings-actions button{font-size:12px;gap:5px;padding:8px}.pes-settings .settings-heading h2{font-size:17px}}
+
 </style>
 </head>
 <body><main>
@@ -113,7 +153,7 @@ details{border:1px solid var(--line);border-radius:12px;margin-top:10px;padding:
   <div class="row" style="margin-top:10px"><button class="primary" onclick="saveLoan()">Lưu khoản vay</button><button id="loanCancel" class="hidden" onclick="cancelLoanEdit()">Hủy sửa</button></div>
  </details>
  <div id="loanList" style="margin-top:12px"></div>
- <p class="notice">Nguyên tắc hạch toán: tiền gốc trả làm giảm dư nợ, không tính là chi phí. Tiền lãi được tính vào chi phí. Tổng tiền trả vẫn được ghi nhận là dòng tiền ra.</p>
+ 
 </section>
 
 <section id="btcInvestment">
@@ -132,11 +172,11 @@ details{border:1px solid var(--line);border-radius:12px;margin-top:10px;padding:
  <label>Đơn vị tiền giao dịch</label><select id="btcCurrency"><option>USD</option><option>TWD</option><option>VND</option></select>
  <label>Số tiền cần mua hoặc bán</label><input id="btcAmount" type="number" min="0" step="any" inputmode="decimal" placeholder="Nhập số tiền">
  <label>Giá tại thời điểm giao dịch (theo đơn vị tiền đã chọn)</label><input id="btcTradePrice" type="number" min="0" step="any" inputmode="decimal" placeholder="Ví dụ: 45000">
- <p class="notice" id="btcFxStatus">Tỷ giá USD/TWD/VND được hệ thống tự cập nhật trực tuyến và lưu theo từng giao dịch.</p>
+ 
  <div class="row" style="margin-top:10px"><button type="button" class="primary" onclick="saveBtcTrade()" id="btcSaveBtn">Lưu giao dịch</button><button type="button" onclick="cancelBtcEdit()" id="btcCancelBtn" class="hidden">Hủy sửa</button></div>
 </details>
 <details><summary>Lịch sử giao dịch</summary><div id="btcHistory" style="margin-top:8px"></div></details>
-<p class="notice">Giá trực tuyến là giá tham chiếu từ Binance, không đảm bảo trùng giá khớp lệnh tại sàn của bạn. Giá vốn dùng bình quân gia quyền. Tỷ giá nhập được lưu cố định theo từng giao dịch.</p>
+
 </section>
 
 <section><h2 data-i18n="6. Báo cáo tổng hợp">6. Báo cáo tổng hợp</h2>
@@ -152,18 +192,23 @@ details{border:1px solid var(--line);border-radius:12px;margin-top:10px;padding:
 
 
 
-<section id="settingsModule"><h2>7. Cài đặt</h2>
-<div class="settings-grid">
- <div class="settings-group"><h3>Tiền tệ</h3><label for="currency">Đơn vị tiền tệ hiển thị</label><select id="currency" class="currency-select" aria-label="Chọn đơn vị tiền tệ" onchange="changeCurrency()"><option value="USD">USD</option><option value="TWD">TWD</option><option value="VND">VND</option></select></div>
- <div class="settings-group"><h3 data-i18n="Ngôn ngữ">Ngôn ngữ</h3><label for="languageSelect" data-i18n="Ngôn ngữ">Ngôn ngữ</label><select id="languageSelect" aria-label="Chọn ngôn ngữ" onchange="setLanguage(this.value)"><option value="vi">Tiếng Việt</option><option value="en">English</option><option value="zh-TW">繁體中文</option></select></div>
-</div>
-<div class="settings-group settings-backup">
-<h3>Sao lưu và khôi phục</h3>
-<p class="notice">Sao lưu tạo một file JSON chứa toàn bộ dữ liệu tài chính. Trên iPhone, hãy chọn lưu vào ứng dụng Tệp → Trên iPhone của tôi hoặc iCloud Drive. Khi cần, dùng Khôi phục từ file để nạp lại dữ liệu.</p>
-<div class="row"><button class="primary" onclick="backup()">Lưu bản sao lưu JSON</button><button onclick="document.getElementById('restoreFile').click()">Khôi phục từ file</button></div>
-<input id="restoreFile" type="file" accept="application/json,.json" class="hidden" onchange="restore(event)">
-<div class="notice" style="margin-top:10px">Nên tạo bản sao lưu định kỳ và trước khi đổi điện thoại hoặc xóa dữ liệu Safari. Khôi phục sẽ thay thế dữ liệu hiện tại trên thiết bị.</div>
-</div>
+<section id="settingsModule" class="pes-settings">
+ <div class="settings-heading"><h2 data-i18n="7. Cài đặt hệ thống">7. Cài đặt hệ thống</h2></div>
+ <div class="settings-grid">
+  <div class="settings-group">
+   <label for="currency" data-i18n="Tiền tệ">Tiền tệ</label>
+   <select id="currency" class="currency-select" aria-label="Chọn đơn vị tiền tệ" onchange="changeCurrency()"><option value="USD">USD</option><option value="TWD">TWD</option><option value="VND">VND</option></select>
+  </div>
+  <div class="settings-group">
+   <label for="languageSelect" data-i18n="Ngôn ngữ">Ngôn ngữ</label>
+   <select id="languageSelect" aria-label="Chọn ngôn ngữ" onchange="setLanguage(this.value)"><option value="vi">Tiếng Việt</option><option value="en">English</option><option value="zh-TW">繁體中文</option></select>
+  </div>
+ </div>
+ <div class="settings-actions">
+  <button type="button" class="settings-save" onclick="backup()"><span class="settings-action-icon" aria-hidden="true">↓</span><span data-i18n="Lưu bản sao lưu JSON">Lưu bản sao lưu JSON</span></button>
+  <button type="button" class="settings-restore" onclick="document.getElementById('restoreFile').click()"><span class="settings-action-icon" aria-hidden="true">↑</span><span data-i18n="Khôi phục từ file">Khôi phục từ file</span></button>
+ </div>
+ <input id="restoreFile" type="file" accept="application/json,.json" class="hidden" onchange="restore(event)">
 </section>
 </main>
 <div id="pesCalendar" class="calendar-backdrop hidden" role="dialog" aria-modal="true" aria-label="Calendar"><div class="calendar-panel"><div class="calendar-head"><button type="button" onclick="calendarMove(-1)" aria-label="Previous month">‹</button><strong id="calendarTitle"></strong><button type="button" onclick="calendarMove(1)" aria-label="Next month">›</button></div><div class="calendar-week" id="calendarWeek"></div><div class="calendar-days" id="calendarDays"></div><div class="calendar-actions"><button type="button" onclick="calendarReset()" id="calendarReset">Reset</button><button type="button" class="confirm" onclick="calendarConfirm()" id="calendarConfirm">Done ✓</button></div></div></div>
@@ -191,15 +236,17 @@ data.meta.schemaVersion=PES_SCHEMA_VERSION;
 let selected="Sinh hoạt",type="expense",filter="all",editingId=null;
 const $=id=>document.getElementById(id), money=n=>Number(n||0).toLocaleString("en-US")+" "+(data.settings?.currency||"TWD"), monthKey=()=>new Date().toLocaleDateString("sv-SE",{timeZone:"Asia/Taipei"}).slice(0,7);
 function currencyRate(cur){const rates=(typeof btcDisplayRates!=="undefined"&&btcDisplayRates)||{USD:1};const r=Number(rates[cur]);return r>0?r:null;}
-function convertTxAmount(t,target=data.settings.currency){const from=t.currency||data.settings.baseCurrency||data.settings.currency;const targetRate=currencyRate(target);if(!targetRate)return Number(t.amount)||0;let usd;if(Number.isFinite(Number(t.fxToUSD))&&Number(t.fxToUSD)>0)usd=Number(t.amount)/Number(t.fxToUSD);else{const fromRate=currencyRate(from);if(!fromRate)return Number(t.amount)||0;usd=Number(t.amount)/fromRate;}return usd*targetRate;}
+function convertTxAmount(t,target=data.settings.currency){const targetRate=currencyRate(target),fx=Number(t.fxToUSD);if(!(targetRate>0)||!(fx>0)||!Number.isFinite(fx)){return null;}return (Number(t.amount)||0)/fx*targetRate;}
 function allocationTotal(exceptGroup=null,newValue=null){return data.groups.reduce((s,g)=>s+(g===exceptGroup?newValue:(Number(data.alloc[g])||0)),0);}
 // Lưu dữ liệu cục bộ trên thiết bị; sao lưu file được thực hiện thủ công.
 localStorage.removeItem("financeBackupApiTokenV1");
 if(data.settings)delete data.settings.backupEmail;
 function persist(){data.meta={...(data.meta||{}),schemaVersion:PES_SCHEMA_VERSION,updatedAt:new Date().toISOString()};localStorage.setItem("financeBoardV1",JSON.stringify(data));}
 function changeCurrency(){data.settings.currency=$("currency").value;persist();render();if(typeof renderBtcPortfolio==="function")renderBtcPortfolio()}
-function sum(list){return list.reduce((s,t)=>s+convertTxAmount(t),0)}
-function isOutflow(t){return t.type==='expense'||t.type==='loan_principal'}
+function sum(list){return list.reduce((s,t)=>{const v=convertTxAmount(t);return s+(v===null?0:v)},0)}
+// Loan principal reduces debt and cash; it is not an expense. Only interest is in expense reports.
+function isOutflow(t){return t.type==='expense'}
+function hasLegacyFx(list){return list.some(t=>t.type!=='loan_principal'&&(!(Number(t.fxToUSD)>0)||!Number.isFinite(Number(t.fxToUSD))))}
 function sumOutflow(list){return sum(list.filter(isOutflow))}
 function current(){return data.tx.filter(t=>t.date.startsWith(monthKey()))}
 function setType(t){type=t;$('typeExpense').classList.toggle('active',t==='expense');$('typeIncome').classList.toggle('active',t==='income');$('expenseGroupFields').classList.toggle('hidden',t==='income');syncCategories()}
@@ -290,13 +337,14 @@ function renderReport(){
  }else{
   const year=$('reportYear').value,annual=data.tx.filter(t=>String(t.date||'').startsWith(year)),ai=sum(annual.filter(t=>t.type==='income')),ae=sumOutflow(annual);$('annualIncome').textContent=money(ai);$('annualExpense').textContent=money(ae);$('annualBalance').textContent=money(ai-ae);$('annualBalance').style.color=ai>=ae?'var(--green)':'var(--red)';
  }
+ const warn=hasLegacyFx(data.tx.filter(t=>String(t.date||'').startsWith(reportPeriod==='year'?($('reportYear').value||''):(($('reportMonthYear').value||'')+'-'+String($('reportMonth').value||'').padStart(2,'0')))));let note=$('legacyFxNotice');if(!note){note=document.createElement('p');note.id='legacyFxNotice';note.className='notice';const host=$('monthlyReport').parentElement;host.insertBefore(note,$('monthlyReport'));}note.textContent=warn?({vi:'Có giao dịch cũ thiếu tỷ giá lịch sử. Các giao dịch này được giữ nguyên đơn vị gốc và không đưa vào tổng quy đổi để tránh sai số.',en:'Some older transactions have no historical exchange rate. They remain in their original currency and are excluded from converted totals to prevent inaccurate figures.','zh-TW':'部分舊交易缺少歷史匯率。為避免錯誤，這些交易保留原始貨幣，不納入換算總額。'}[activePESLang()]):'';note.classList.toggle('hidden',!warn);
  renderChart(); let l=activePESLang();if(typeof translatePage==='function')translatePage(l);
 }
 function renderChart(){let nowYear=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Taipei'}).slice(0,4),yr=(reportPeriod==='year'&&$('reportYear')?$('reportYear').value:($('reportMonthYear')?.value||nowYear)),months=Array.from({length:12},(_,i)=>{let k=yr+'-'+String(i+1).padStart(2,'0'),a=data.tx.filter(t=>t.date.startsWith(k));return {i:i+1,inc:sum(a.filter(t=>t.type==='income')),out:sumOutflow(a)}}),max=Math.max(1,...months.flatMap(x=>[x.inc,x.out]));$('chart').innerHTML=months.map(x=>`<div class="monthbar"><div class="bars"><i class="bar in" style="height:${x.inc/max*100}%"></i><i class="bar out" style="height:${x.out/max*100}%"></i></div><span>${x.i}</span></div>`).join('')}
 function renderHistory(){
  const rows=current().sort((a,b)=>b.date.localeCompare(a.date));
  const incomeRows=rows.filter(t=>t.type==='income');
- const expenseRows=rows.filter(t=>isOutflow(t));
+ const expenseRows=rows.filter(t=>t.type==='expense'||t.type==='loan_principal');
  const renderRows=list=>list.length?list.map(t=>{
   const editor=t.id===editingId?`<div style="margin-top:10px">
    <label>Số tiền</label><input id="editAmount" type="number" min="1" inputmode="decimal" value="${Number(t.amount)}">
@@ -305,7 +353,7 @@ function renderHistory(){
    <label>Danh mục</label><select id="editCategory">${(t.type==='income'?data.incomes:data.cats[t.group]||[]).map(c=>`<option value="${esc(c)}" ${c===t.category?'selected':''}>${esc(c)}</option>`).join('')}</select>
    <div class="actions"><button class="ghost" onclick="cancelEdit()">Hủy</button><button class="primary" onclick="saveEdit(${t.id})">Lưu</button></div>
   </div>`:'';
-  return `<div class="listitem"><div class="between"><div><b>${esc(t.category)}</b><div class="small">${esc(formatPESDate(t.date))} · ${t.type==='income'?'Thu nhập':t.type==='loan_principal'?'Trả gốc khoản vay':esc(t.group||'Chi phí')}</div></div><b class="${t.type==='income'?'income':'expense'}">${t.type==='income'?'+':'−'}${money(convertTxAmount(t))}</b></div><div class="small">Tiền gốc: ${Number(t.amount).toLocaleString('en-US')} ${esc(t.currency||data.settings.baseCurrency||data.settings.currency)}${t.fxStatus==='legacy-rate-unavailable'?' · Chưa có tỷ giá lịch sử':''}</div><div class="actions">${t.type==='loan_principal'?'':`<button onclick="editTx(${t.id})">Sửa</button>`}<button class="danger" onclick="deleteTx(${t.id})">Xóa</button></div>${editor}</div>`;
+  return `<div class="listitem"><div class="between"><div><b>${esc(t.category)}</b><div class="small">${esc(formatPESDate(t.date))} · ${t.type==='income'?'Thu nhập':t.type==='loan_principal'?'Trả gốc khoản vay':esc(t.group||'Chi phí')}</div></div><b class="${t.type==='income'?'income':'expense'}">${t.type==='income'?'+':'−'}${(convertTxAmount(t)===null)?(Number(t.amount).toLocaleString('en-US')+' '+esc(t.currency||data.settings.baseCurrency||data.settings.currency)):money(convertTxAmount(t))}</b></div><div class="small">Tiền gốc: ${Number(t.amount).toLocaleString('en-US')} ${esc(t.currency||data.settings.baseCurrency||data.settings.currency)}${t.fxStatus==='legacy-rate-unavailable'?' · Chưa có tỷ giá lịch sử':''}</div><div class="actions">${t.loanId?'':`<button onclick="editTx(${t.id})">Sửa</button><button class="danger" onclick="deleteTx(${t.id})">Xóa</button>`}</div>${editor}</div>`;
  }).join(''):'<p class="muted">Chưa có giao dịch.</p>';
  $('incomeHistory').innerHTML=renderRows(incomeRows);
  $('expenseHistory').innerHTML=renderRows(expenseRows);
@@ -328,17 +376,17 @@ function renderLoans(){
   const balance=loanOutstanding(l),paid=(l.payments||[]).reduce((a,p)=>a+Number(p.principal||0)+Number(p.interest||0),0);
   return `<div class="card"><div class="between"><b>${esc(l.name)}</b><b class="expense">${loanFmt(balance)}</b></div>
   <div class="small">${translateValue('Ngày vay',activePESLang())}: ${esc(formatPESDate(l.date))} · ${translateValue('Ban đầu',activePESLang())}: ${loanFmt(l.amount)} · Còn nợ: ${loanFmt(balance)}</div>
-  <div class="small">Thời hạn: ${Number(l.term)||'—'} tháng · Lãi suất: ${Number(l.rate)||0}%/năm · Đã thanh toán: ${loanFmt(paid)}</div>
-  <div class="small">Phương thức: ${esc(({equal:'Trả góp đều',principal:'Gốc cố định, lãi giảm dần',bullet:'Trả lãi định kỳ, gốc cuối kỳ'})[l.method]||'—')} · ${translateValue('Kỳ tiếp theo',activePESLang())}: ${esc(formatPESDate(l.nextDate))}</div>
-  <details><summary>Thanh toán khoản vay</summary>
-   <label>Ngày thanh toán</label><input id="payDate_${l.id}" type="date" class="date-value" value="${isoDate(new Date())}"><button type="button" class="date-trigger" id="payDate_${l.id}Button" onclick="openPESCalendar('payDate_${l.id}')"></button>
-   <div class="row"><div><label>Tiền gốc</label><input id="payPrincipal_${l.id}" type="number" min="0" step="any" placeholder="0"></div><div><label>Tiền lãi</label><input id="payInterest_${l.id}" type="number" min="0" step="any" placeholder="0"></div></div>
-   <p class="notice">Tổng dòng tiền ra: <b id="payTotal_${l.id}">0</b>. Chỉ tiền lãi được tính vào chi phí.</p>
-   <button class="primary" style="width:100%" onclick="recordLoanPayment(${l.id})">Ghi nhận thanh toán</button>
+  <div class="small">${translateValue('Thời hạn:',activePESLang())} ${Number(l.term)||'—'} ${translateValue('tháng · Lãi suất:',activePESLang())} ${Number(l.rate)||0}${translateValue('%/năm · Đã thanh toán:',activePESLang())} ${loanFmt(paid)}</div>
+  <div class="small">${translateValue('Phương thức:',activePESLang())} ${esc(translateValue(({equal:'Trả góp đều',principal:'Gốc cố định, lãi giảm dần',bullet:'Trả lãi định kỳ, gốc cuối kỳ'})[l.method]||'—',activePESLang()))} · ${translateValue('Kỳ tiếp theo',activePESLang())}: ${esc(formatPESDate(l.nextDate))}</div>
+  <details><summary>${translateValue('Thanh toán khoản vay',activePESLang())}</summary>
+   <label>${translateValue('Ngày thanh toán',activePESLang())}</label><input id="payDate_${l.id}" type="date" class="date-value" value="${isoDate(new Date())}"><button type="button" class="date-trigger" id="payDate_${l.id}Button" onclick="openPESCalendar('payDate_${l.id}')"></button>
+   <div class="row"><div><label>${translateValue('Tiền gốc',activePESLang())}</label><input id="payPrincipal_${l.id}" type="number" min="0" step="any" placeholder="0"></div><div><label>${translateValue('Tiền lãi',activePESLang())}</label><input id="payInterest_${l.id}" type="number" min="0" step="any" placeholder="0"></div></div>
+   <p class="notice">${translateValue('Tổng dòng tiền ra:',activePESLang())} <b id="payTotal_${l.id}">0</b>. ${translateValue('Chỉ tiền lãi được tính vào chi phí.',activePESLang())}</p>
+   <button class="primary" style="width:100%" onclick="recordLoanPayment(${l.id})">${translateValue('Ghi nhận thanh toán',activePESLang())}</button>
   </details>
-  ${(l.payments||[]).length?`<details><summary>Lịch sử thanh toán (${l.payments.length})</summary>${[...l.payments].reverse().map(p=>`<div class="listitem"><b>${esc(formatPESDate(p.date))}</b><div class="small">Gốc: ${loanFmt(p.principal)} · Lãi: ${loanFmt(p.interest)} · Tổng: ${loanFmt(Number(p.principal)+Number(p.interest))}</div></div>`).join('')}</details>`:''}
+  ${(l.payments||[]).length?`<details><summary>${translateValue('Lịch sử thanh toán (',activePESLang())}${l.payments.length})</summary>${[...l.payments].reverse().map(p=>`<div class="listitem"><b>${esc(formatPESDate(p.date))}</b><div class="small">${translateValue('Gốc:',activePESLang())} ${loanFmt(p.principal)} · ${translateValue('Lãi:',activePESLang())} ${loanFmt(p.interest)} · ${translateValue('Tổng:',activePESLang())} ${loanFmt(Number(p.principal)+Number(p.interest))}</div></div>`).join('')}</details>`:''}
   <div class="actions"><button onclick="editLoan(${l.id})">Sửa</button><button class="danger" onclick="deleteLoan(${l.id})">Xóa</button></div></div>`;
- }).join(''):'<p class="muted">Chưa có khoản vay.</p>';
+ }).join(''):`<p class="muted">${translateValue('Chưa có khoản vay.',activePESLang())}</p>`;
  refreshDateButtons();
  if(typeof translatePage==='function')translatePage(activePESLang());
 }
@@ -405,7 +453,7 @@ function backup(){
  setTimeout(()=>URL.revokeObjectURL(url),1000);
  alert('Đã tạo file sao lưu. Trên iPhone, mở mục Tải về của Safari hoặc chọn Chia sẻ → Lưu vào Tệp để cất giữ file JSON.');
 }
-function restore(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!d||!Array.isArray(d.tx)||!d.cats||typeof d.cats!=='object'||!Array.isArray(d.groups)||!d.settings)throw Error('Cấu trúc không hợp lệ');if(!['USD','TWD','VND'].includes(d.settings.currency))throw Error('Tiền tệ không hợp lệ');if(!Array.isArray(d.btcTrades))d.btcTrades=[];if(!Array.isArray(d.loans))d.loans=[];if(!d.settings.baseCurrency)d.settings.baseCurrency=d.settings.currency;if(!d.meta||typeof d.meta!=='object')d.meta={};d.meta.schemaVersion=PES_SCHEMA_VERSION;d.tx.forEach(t=>{if(!t.currency)t.currency=d.settings.baseCurrency;if(!Number.isFinite(Number(t.fxToUSD)))t.fxStatus='legacy-rate-unavailable';if(!t.id)t.id=Date.now()+Math.floor(Math.random()*100000)});if(!d.alloc||typeof d.alloc!=='object')d.alloc={};let total=d.groups.reduce((a,g)=>a+(Number(d.alloc[g])||0),0);if(total>100)throw Error('Tổng phân bổ vượt 100%');delete d.settings.backupEmail;data=d;$("currency").value=data.settings.currency;persist();render();alert('Đã khôi phục và chuẩn hóa dữ liệu PES.')}catch(err){alert('Không thể khôi phục: '+(err.message||'Tệp sao lưu không hợp lệ.'))}finally{e.target.value=''}};r.readAsText(f)}
+function restore(e){const f=e.target.files?.[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d||!Array.isArray(d.tx)||!d.cats||typeof d.cats!=='object'||Array.isArray(d.cats)||!Array.isArray(d.groups)||!d.settings||typeof d.settings!=='object')throw Error('Cấu trúc không hợp lệ');if(!['USD','TWD','VND'].includes(d.settings.currency))throw Error('Tiền tệ không hợp lệ');if(!['USD','TWD','VND'].includes(d.settings.baseCurrency||d.settings.currency))throw Error('Đơn vị tiền gốc không hợp lệ');if(d.tx.some(t=>!t||typeof t!=='object'||!Number.isFinite(Number(t.amount))||Number(t.amount)<0||!/^\d{4}-\d{2}-\d{2}$/.test(String(t.date||''))))throw Error('Có giao dịch không hợp lệ');if(!Array.isArray(d.btcTrades))d.btcTrades=[];if(!Array.isArray(d.loans))d.loans=[];if(!d.meta||typeof d.meta!=='object')d.meta={};d.tx.forEach(t=>{if(!t.currency)t.currency=d.settings.baseCurrency||d.settings.currency;if(!(Number(t.fxToUSD)>0)||!Number.isFinite(Number(t.fxToUSD)))t.fxStatus='legacy-rate-unavailable';if(!t.id)t.id=Date.now()+Math.floor(Math.random()*100000)});if(!d.alloc||typeof d.alloc!=='object')d.alloc={};const total=d.groups.reduce((a,g)=>a+(Number(d.alloc[g])||0),0);if(total>100)throw Error('Tổng phân bổ vượt 100%');if(!confirm('Khôi phục sẽ thay thế toàn bộ dữ liệu PES hiện tại trên thiết bị này. Bạn đã có bản sao lưu dữ liệu hiện tại và muốn tiếp tục?'))return;d.meta.schemaVersion=PES_SCHEMA_VERSION;delete d.settings.backupEmail;data=d;$("currency").value=data.settings.currency;persist();render();alert('Đã khôi phục dữ liệu PES.')}catch(err){alert('Không thể khôi phục: '+(err.message||'Tệp sao lưu không hợp lệ.'))}finally{e.target.value=''}};r.readAsText(f)}
 
 
 // ===== INTERFACE LANGUAGE: Vietnamese / English / Traditional Chinese =====
@@ -423,7 +471,7 @@ const UI_TEXT={
 "9. Sao lưu và khôi phục":{"en":"9. Backup and restore","zh-TW":"8. 備份與還原"},"Sao lưu tạo một file JSON chứa toàn bộ dữ liệu tài chính. Trên iPhone, hãy chọn lưu vào ứng dụng Tệp → Trên iPhone của tôi hoặc iCloud Drive. Khi cần, dùng Khôi phục từ file để nạp lại dữ liệu.":{"en":"Backup creates a JSON file containing all financial data. On iPhone, save it to Files → On My iPhone or iCloud Drive. Use Restore from file when needed.","zh-TW":"備份會建立包含所有財務資料的 JSON 檔。在 iPhone 上，請儲存至「檔案」→「我的 iPhone」或 iCloud Drive。需要時可使用「從檔案還原」匯入資料。"},"Lưu bản sao lưu JSON":{"en":"Save JSON backup","zh-TW":"儲存 JSON 備份"},"Khôi phục từ file":{"en":"Restore from file","zh-TW":"從檔案還原"},"Nên tạo bản sao lưu định kỳ và trước khi đổi điện thoại hoặc xóa dữ liệu Safari. Khôi phục sẽ thay thế dữ liệu hiện tại trên thiết bị.":{"en":"Back up regularly and before changing phones or deleting Safari data. Restoring will replace the current data on this device.","zh-TW":"建議定期備份，並在更換手機或刪除 Safari 資料前備份。還原會取代此裝置目前的資料。"},
 "Sinh hoạt":{"en":"Living","zh-TW":"生活"},"Giáo dục":{"en":"Education","zh-TW":"教育"},"Đầu tư":{"en":"Investment","zh-TW":"投資"},"Gia đình":{"en":"Family","zh-TW":"家庭"},"Tình cảm":{"en":"Relationships","zh-TW":"感情"},"Sức khoẻ":{"en":"Health","zh-TW":"健康"},"Ăn uống":{"en":"Food","zh-TW":"飲食"},"Mua sắm":{"en":"Shopping","zh-TW":"購物"},"Lưu trú":{"en":"Accommodation","zh-TW":"住宿"},"Đi lại":{"en":"Transport","zh-TW":"交通"},"Khác":{"en":"Other","zh-TW":"其他"},"Học phí":{"en":"Tuition","zh-TW":"學費"},"Hỗ trợ":{"en":"Support","zh-TW":"支援"},"Quà tặng":{"en":"Gifts","zh-TW":"禮物"},"Khám chữa bệnh":{"en":"Medical care","zh-TW":"醫療"},"Lương":{"en":"Salary","zh-TW":"薪資"},"Thu nhập khác":{"en":"Other income","zh-TW":"其他收入"},"Bitcoin":{"en":"Bitcoin","zh-TW":"比特幣"},"Wifi 5G":{"en":"Wi-Fi / 5G","zh-TW":"Wi-Fi／5G"},"Thu nhập · Phân bổ · Chi phí · Báo cáo":{"en":"Income · Allocation · Expenses · Reports","zh-TW":"收入 · 分配 · 支出 · 報告"}
 
-,"Số khoản vay":{"en":"Number of loans","zh-TW":"貸款筆數"},"Tổng dư nợ còn lại":{"en":"Total outstanding balance","zh-TW":"剩餘貸款總額"},"Tên khoản vay":{"en":"Loan name","zh-TW":"貸款名稱"},"Ví dụ: Vay mua xe":{"en":"Example: Car loan","zh-TW":"例如：購車貸款"},"Số tiền vay":{"en":"Loan amount","zh-TW":"貸款金額"},"Thời hạn (tháng)":{"en":"Term (months)","zh-TW":"期限（月）"},"Lãi suất năm (%)":{"en":"Annual interest rate (%)","zh-TW":"年利率（%）"},"Phương thức trả nợ":{"en":"Repayment method","zh-TW":"還款方式"},"Số tiền trả định kỳ (nếu có)":{"en":"Periodic payment amount (optional)","zh-TW":"每期還款金額（選填）"},"Lưu khoản vay":{"en":"Save loan","zh-TW":"儲存貸款"},"Hủy sửa":{"en":"Cancel edit","zh-TW":"取消編輯"},"Sửa khoản vay":{"en":"Edit loan","zh-TW":"編輯貸款"},"Nguyên tắc hạch toán: tiền gốc trả làm giảm dư nợ, không tính là chi phí. Tiền lãi được tính vào chi phí. Tổng tiền trả vẫn được ghi nhận là dòng tiền ra.":{"en":"Accounting: principal repayments reduce the outstanding balance and are not expenses. Interest is an expense. The full payment is recorded as a cash outflow.","zh-TW":"會計原則：償還本金會降低未償貸款，不列為費用；利息列為費用。還款總額仍記錄為現金流出。"},"Còn nợ:":{"en":"Outstanding:","zh-TW":"剩餘欠款："},"Thời hạn:":{"en":"Term:","zh-TW":"期限："},"tháng · Lãi suất:":{"en":"months · Interest rate:","zh-TW":"個月 · 利率："},"%/năm · Đã thanh toán:":{"en":"%/year · Paid:","zh-TW":"%／年 · 已付款："},"Phương thức:":{"en":"Method:","zh-TW":"還款方式："},"Thanh toán khoản vay":{"en":"Loan payment","zh-TW":"貸款還款"},"Ngày thanh toán":{"en":"Payment date","zh-TW":"付款日期"},"Tiền gốc":{"en":"Principal","zh-TW":"本金"},"Tiền lãi":{"en":"Interest","zh-TW":"利息"},"Tổng dòng tiền ra:":{"en":"Total cash outflow:","zh-TW":"現金流出總額："},"Chỉ tiền lãi được tính vào chi phí.":{"en":"Only interest is counted as an expense.","zh-TW":"只有利息會計入費用。"},"Ghi nhận thanh toán":{"en":"Record payment","zh-TW":"記錄還款"},"Lịch sử thanh toán (":{"en":"Payment history (","zh-TW":"還款紀錄（"},"Gốc:":{"en":"Principal:","zh-TW":"本金："},"Lãi:":{"en":"Interest:","zh-TW":"利息："},"Tổng:":{"en":"Total:","zh-TW":"總額："},"Sửa":{"en":"Edit","zh-TW":"編輯"},"Xóa":{"en":"Delete","zh-TW":"刪除"},"Chưa có khoản vay.":{"en":"No loans yet.","zh-TW":"目前沒有貸款。"},"Ban đầu":{"en":"Original amount","zh-TW":"原始金額"},"Kỳ tiếp theo":{"en":"Next payment","zh-TW":"下次付款"},"Gốc cố định, lãi giảm dần":{"en":"Fixed principal, declining interest","zh-TW":"固定本金、利息遞減"},"Trả góp đều":{"en":"Equal installments","zh-TW":"等額本息"},"Trả lãi định kỳ, gốc cuối kỳ":{"en":"Periodic interest, principal at maturity","zh-TW":"定期付息、到期還本"}
+,"Số khoản vay":{"en":"Number of loans","zh-TW":"貸款筆數"},"Tổng dư nợ còn lại":{"en":"Total outstanding balance","zh-TW":"剩餘貸款總額"},"Tên khoản vay":{"en":"Loan name","zh-TW":"貸款名稱"},"Ví dụ: Vay mua xe":{"en":"Example: Car loan","zh-TW":"例如：購車貸款"},"Số tiền vay":{"en":"Loan amount","zh-TW":"貸款金額"},"Thời hạn (tháng)":{"en":"Term (months)","zh-TW":"期限（月）"},"Lãi suất năm (%)":{"en":"Annual interest rate (%)","zh-TW":"年利率（%）"},"Phương thức trả nợ":{"en":"Repayment method","zh-TW":"還款方式"},"Số tiền trả định kỳ (nếu có)":{"en":"Periodic payment amount (optional)","zh-TW":"每期還款金額（選填）"},"Lưu khoản vay":{"en":"Save loan","zh-TW":"儲存貸款"},"Hủy sửa":{"en":"Cancel edit","zh-TW":"取消編輯"},"Sửa khoản vay":{"en":"Edit loan","zh-TW":"編輯貸款"},"Nguyên tắc hạch toán: tiền gốc trả làm giảm dư nợ, không tính là chi phí. Tiền lãi được tính vào chi phí. Tổng tiền trả vẫn được ghi nhận là dòng tiền ra.":{"en":"Accounting: principal repayments reduce the outstanding balance and are not expenses. Interest is an expense. The full payment is recorded as a cash outflow.","zh-TW":"會計原則：償還本金會降低未償貸款，不列為費用；利息列為費用。還款總額仍記錄為現金流出。"},"Còn nợ:":{"en":"Outstanding:","zh-TW":"剩餘欠款："},"Thời hạn:":{"en":"Term:","zh-TW":"期限："},"tháng · Lãi suất:":{"en":"months · Interest rate:","zh-TW":"個月 · 利率："},"%/năm · Đã thanh toán:":{"en":"%/year · Paid:","zh-TW":"%／年 · 已付款："},"Phương thức:":{"en":"Method:","zh-TW":"還款方式："},"Thanh toán khoản vay":{"en":"Loan payment","zh-TW":"貸款還款"},"Ngày thanh toán":{"en":"Payment date","zh-TW":"付款日期"},"Tiền gốc":{"en":"Principal","zh-TW":"本金"},"Tiền lãi":{"en":"Interest","zh-TW":"利息"},"Tổng dòng tiền ra:":{"en":"Total cash outflow:","zh-TW":"現金流出總額："},"Chỉ tiền lãi được tính vào chi phí.":{"en":"Only interest is counted as an expense.","zh-TW":"只有利息會計入費用。"},"Ghi nhận thanh toán":{"en":"Record payment","zh-TW":"記錄還款"},"Lịch sử thanh toán (":{"en":"Payment history (","zh-TW":"還款紀錄（"},"Gốc:":{"en":"Principal:","zh-TW":"本金："},"Lãi:":{"en":"Interest:","zh-TW":"利息："},"Tổng:":{"en":"Total:","zh-TW":"總額："},"Còn nợ:":{"en":"Outstanding:","zh-TW":"剩餘欠款："},"Thời hạn:":{"en":"Term:","zh-TW":"期限："},"tháng · Lãi suất:":{"en":"months · Interest rate:","zh-TW":"個月 · 利率："},"%/năm · Đã thanh toán:":{"en":"%/year · Paid:","zh-TW":"%／年 · 已付款："},"Phương thức:":{"en":"Method:","zh-TW":"還款方式："},"Ngày thanh toán":{"en":"Payment date","zh-TW":"付款日期"},"Ghi nhận thanh toán":{"en":"Record payment","zh-TW":"記錄還款"},"Chưa có khoản vay.":{"en":"No loans yet.","zh-TW":"目前沒有貸款。"},"Sửa":{"en":"Edit","zh-TW":"編輯"},"Xóa":{"en":"Delete","zh-TW":"刪除"},"Chưa có khoản vay.":{"en":"No loans yet.","zh-TW":"目前沒有貸款。"},"Ban đầu":{"en":"Original amount","zh-TW":"原始金額"},"Kỳ tiếp theo":{"en":"Next payment","zh-TW":"下次付款"},"Gốc cố định, lãi giảm dần":{"en":"Fixed principal, declining interest","zh-TW":"固定本金、利息遞減"},"Trả góp đều":{"en":"Equal installments","zh-TW":"等額本息"},"Trả lãi định kỳ, gốc cuối kỳ":{"en":"Periodic interest, principal at maturity","zh-TW":"定期付息、到期還本"}
 
 ,"Nền tảng quản lý kinh tế cá nhân":{"en":"Personal finance management platform","zh-TW":"個人經濟管理平台"}
 ,"1. Công cụ quy đổi tiền tệ":{"en":"1. Currency converter","zh-TW":"1. 貨幣換算工具"}
@@ -457,7 +505,7 @@ const UI_TEXT={
 ,"6. Báo cáo tổng hợp":{"en":"6. Summary report","zh-TW":"6. 綜合報表"}
 ,"Thu nhập":{"en":"Income","zh-TW":"收入"}
 ,"Chi phí":{"en":"Expenses","zh-TW":"支出"}
-,"7. Cài đặt":{"en":"7. Settings","zh-TW":"7. 設定"}
+,"7. Cài đặt hệ thống":{"en":"7. System settings","zh-TW":"7. 系統設定"}
 ,"Tiền tệ":{"en":"Currency","zh-TW":"貨幣"}
 ,"Đơn vị tiền tệ hiển thị":{"en":"Display currency","zh-TW":"顯示貨幣單位"}
 ,"Tiếng Việt":{"en":"Vietnamese","zh-TW":"越南語"}
@@ -526,7 +574,7 @@ const UI_TEXT={
 ,"4. Quản lý khoản vay":{"en":"4. Loan management","zh-TW":"4. 貸款管理"}
 ,"5. Quản lý đầu tư":{"en":"5. Investment management","zh-TW":"5. 投資管理"}
 ,"6. Báo cáo tổng hợp":{"en":"6. Summary report","zh-TW":"6. 綜合報表"}
-,"7. Cài đặt":{"en":"7. Settings","zh-TW":"7. 設定"}
+,"7. Cài đặt hệ thống":{"en":"7. System settings","zh-TW":"7. 系統設定"}
 ,"2. Quản lý thu nhập":{"en":"2. Income management","zh-TW":"2. 收入管理"}
 ,"3. Quản lý chi phí":{"en":"3. Expense management","zh-TW":"3. 支出管理"}
 ,"Phân bổ thu nhập":{"en":"Income allocation","zh-TW":"收入分配"}
