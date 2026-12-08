@@ -762,19 +762,21 @@ function renderReport(){
 }
 function renderChart(){let nowYear=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Taipei'}).slice(0,4),yr=(reportPeriod==='year'&&$('reportYear')?$('reportYear').value:($('reportMonthYear')?.value||nowYear)),months=Array.from({length:12},(_,i)=>{let k=yr+'-'+String(i+1).padStart(2,'0'),a=data.tx.filter(t=>t.date.startsWith(k));return {i:i+1,inc:sum(a.filter(t=>t.type==='income')),out:sumOutflow(a)}}),max=Math.max(1,...months.flatMap(x=>[x.inc,x.out]));$('chart').innerHTML=months.map(x=>`<div class="monthbar"><div class="bars"><i class="bar in" style="height:${x.inc/max*100}%"></i><i class="bar out" style="height:${x.out/max*100}%"></i></div><span>${x.i}</span></div>`).join('')}
 function renderHistory(){
+ const lang=activePESLang(),tr=(s)=>translateValue(s,lang);
  const rows=current().sort((a,b)=>b.date.localeCompare(a.date));
  const incomeRows=rows.filter(t=>t.type==='income');
  const expenseRows=rows.filter(t=>t.type==='expense'||t.type==='loan_principal');
  const renderRows=list=>list.length?list.map(t=>{
+  const category=tr(t.category||''),group=t.type==='income'?tr('Thu nhập'):t.type==='loan_principal'?tr('Trả gốc khoản vay'):tr(t.group||'Chi phí');
   const editor=t.id===editingId?`<div style="margin-top:10px">
-   <label>Số tiền</label><input id="editAmount" type="number" min="1" inputmode="decimal" value="${Number(t.amount)}">
-   <label>Ngày giao dịch</label><input id="editDate" type="date" class="date-value" value="${esc(t.date)}"><button type="button" class="date-trigger" id="editDateButton" onclick="openPESCalendar('editDate')"></button>
-   ${t.type==='expense'?`<label>Nhóm chi phí</label><select id="editGroup" onchange="syncEditCategories()">${data.groups.map(g=>`<option value="${esc(g)}" ${g===t.group?'selected':''}>${esc(g)}</option>`).join('')}</select>`:''}
-   <label>Danh mục</label><select id="editCategory">${(t.type==='income'?data.incomes:data.cats[t.group]||[]).map(c=>`<option value="${esc(c)}" ${c===t.category?'selected':''}>${esc(c)}</option>`).join('')}</select>
-   <div class="actions"><button class="ghost" onclick="cancelEdit()">Hủy</button><button class="primary" onclick="saveEdit(${t.id})">Lưu</button></div>
+   <label>${tr('Số tiền')}</label><input id="editAmount" type="number" min="1" inputmode="decimal" value="${Number(t.amount)}">
+   <label>${tr('Ngày giao dịch')}</label><input id="editDate" type="date" class="date-value" value="${esc(t.date)}"><button type="button" class="date-trigger" id="editDateButton" onclick="openPESCalendar('editDate')"></button>
+   ${t.type==='expense'?`<label>${tr('Nhóm chi phí')}</label><select id="editGroup" onchange="syncEditCategories()">${data.groups.map(g=>`<option value="${esc(g)}" ${g===t.group?'selected':''}>${esc(tr(g))}</option>`).join('')}</select>`:''}
+   <label>${tr('Danh mục')}</label><select id="editCategory">${(t.type==='income'?data.incomes:data.cats[t.group]||[]).map(c=>`<option value="${esc(c)}" ${c===t.category?'selected':''}>${esc(tr(c))}</option>`).join('')}</select>
+   <div class="actions"><button class="ghost" onclick="cancelEdit()">${tr('Hủy')}</button><button class="primary" onclick="saveEdit(${t.id})">${tr('Lưu')}</button></div>
   </div>`:'';
-  return `<div class="listitem"><div class="between"><div><b>${esc(t.category)}</b><div class="small">${esc(formatPESDate(t.date))} · ${t.type==='income'?'Thu nhập':t.type==='loan_principal'?'Trả gốc khoản vay':esc(t.group||'Chi phí')}</div></div><b class="${t.type==='income'?'income':'expense'}">${t.type==='income'?'+':'−'}${(convertTxAmount(t)===null)?(Number(t.amount).toLocaleString('en-US')+' '+esc(t.currency||data.settings.baseCurrency||data.settings.currency)):money(convertTxAmount(t))}</b></div><div class="small">Tiền gốc: ${Number(t.amount).toLocaleString('en-US')} ${esc(t.currency||data.settings.baseCurrency||data.settings.currency)}${t.fxStatus==='legacy-rate-unavailable'?' · Chưa có tỷ giá lịch sử':''}</div><div class="actions">${t.loanId?'':`<button onclick="editTx(${t.id})">Sửa</button><button class="danger" onclick="deleteTx(${t.id})">Xóa</button>`}</div>${editor}</div>`;
- }).join(''):'<p class="muted">Chưa có giao dịch.</p>';
+  return `<div class="listitem"><div class="between"><div><b>${esc(category)}</b><div class="small">${esc(formatPESDate(t.date))} · ${esc(group)}</div></div><b class="${t.type==='income'?'income':'expense'}">${t.type==='income'?'+':'−'}${(convertTxAmount(t)===null)?(Number(t.amount).toLocaleString('en-US')+' '+esc(t.currency||data.settings.baseCurrency||data.settings.currency)):money(convertTxAmount(t))}</b></div><div class="small">${tr('Tiền gốc')}: ${Number(t.amount).toLocaleString('en-US')} ${esc(t.currency||data.settings.baseCurrency||data.settings.currency)}${t.fxStatus==='legacy-rate-unavailable'?' · '+tr('Chưa có tỷ giá lịch sử'):''}</div><div class="actions">${t.loanId?'':`<button onclick="editTx(${t.id})">${tr('Sửa')}</button><button class="danger" onclick="deleteTx(${t.id})">${tr('Xóa')}</button>`}</div>${editor}</div>`;
+ }).join(''):`<p class="muted">${tr('Chưa có giao dịch.')}</p>`;
  $('incomeHistory').innerHTML=renderRows(incomeRows);
  $('expenseHistory').innerHTML=renderRows(expenseRows);
  refreshDateButtons();
@@ -1043,6 +1045,15 @@ const UI_TEXT={
 ,"繁體中文":{"en":"Traditional Chinese","zh-TW":"繁體中文"}
 ,"English":{"en":"English","zh-TW":"英文"}
 
+ ,"Tiền gốc":{"en":"Original amount","zh-TW":"原始金額"}
+ ,"Trả gốc khoản vay":{"en":"Loan principal repayment","zh-TW":"償還貸款本金"}
+ ,"Chưa có tỷ giá lịch sử":{"en":"Historical exchange rate unavailable","zh-TW":"缺少歷史匯率"}
+ ,"Chưa có giao dịch.":{"en":"No transactions yet.","zh-TW":"目前沒有交易紀錄。"}
+ ,"Sửa":{"en":"Edit","zh-TW":"編輯"}
+ ,"Xóa":{"en":"Delete","zh-TW":"刪除"}
+ ,"Hủy":{"en":"Cancel","zh-TW":"取消"}
+ ,"Lưu":{"en":"Save","zh-TW":"儲存"}
+
 };
 function canonicalText(value){const t=value.trim();for(const [vi,langs] of Object.entries(UI_TEXT)){if(t===vi||t===langs.en||t===langs['zh-TW'])return vi;}return t;}
 function translateValue(value,lang){const lead=value.match(/^\s*/)?.[0]||'',trail=value.match(/\s*$/)?.[0]||'',core=value.trim();let vi=canonicalText(core);let out=UI_TEXT[vi]?.[lang]||vi;if(/^Tháng \d+$/.test(vi)){const n=vi.match(/\d+/)[0];out=lang==='en'?'Month '+n:lang==='zh-TW'?'月份 '+n:vi;}return lead+out+trail;}
@@ -1101,7 +1112,7 @@ $('pesCalendar').addEventListener('click',e=>{if(e.target===$('pesCalendar'))$('
   'Tỷ giá · 1 {l} = {r}':{en:'Exchange rate · 1 {l} = {r}','zh-TW':'匯率 · 1 {l} = {r}'},
   'Số tiền ({c})':{en:'Amount ({c})','zh-TW':'金額（{c}）'},
   'Hãy chọn hai loại tiền tệ khác nhau.':{en:'Please select two different currencies.','zh-TW':'請選擇兩種不同的貨幣。'},
-  'Tỷ giá tham khảo · Dữ liệu cập nhật lúc {stamp} (giờ Đài Loan), trễ khoảng 15 phút. Tự kiểm tra mỗi 60 giây. Nguồn: exchangerate.dev.':{en:'Reference rate · Data updated at {stamp} (Taiwan time), approximately 15 minutes delayed. Checked every 60 seconds. Source: exchangerate.dev.','zh-TW':'參考匯率 · 資料更新時間：{stamp}（台灣時間），約延遲 15 分鐘。每 60 秒自動檢查。來源：exchangerate.dev。'},
+  'Dữ liệu cập nhật lúc {stamp} (giờ Đài Loan).':{en:'Data updated at {stamp} (Taiwan time).','zh-TW':'資料更新時間：{stamp}（台灣時間）。'},
   'Không kết nối được nguồn tỷ giá. Đang giữ tỷ giá gần nhất ({stamp} giờ Đài Loan).':{en:'Unable to connect to the exchange-rate source. Keeping the most recent rate ({stamp} Taiwan time).','zh-TW':'無法連線至匯率來源。保留最近一次匯率（台灣時間 {stamp}）。'},
   'Chưa tải được tỷ giá trực tuyến. Đang dùng mức tham chiếu lưu sẵn; sẽ thử lại sau 60 giây.':{en:'Unable to load live rates. Using the saved reference rate; will retry in 60 seconds.','zh-TW':'目前無法載入即時匯率。暫時使用已儲存的參考匯率，60 秒後再試。'}
  };
@@ -1159,7 +1170,7 @@ $('pesCalendar').addEventListener('click',e=>{if(e.target===$('pesCalendar'))$('
    rateTimestamp=body.data_updated_at||body.timestamp||new Date().toISOString();
    applyRate(true);
    const stamp=new Date(rateTimestamp).toLocaleString(activePESLang()==='zh-TW'?'zh-TW':activePESLang()==='en'?'en-US':'vi-VN',{timeZone:'Asia/Taipei'});
-   setStatus(fxT('Tỷ giá tham khảo · Dữ liệu cập nhật lúc {stamp} (giờ Đài Loan), trễ khoảng 15 phút. Tự kiểm tra mỗi 60 giây. Nguồn: exchangerate.dev.',{stamp}));
+   setStatus(fxT('Dữ liệu cập nhật lúc {stamp} (giờ Đài Loan).',{stamp}));
   }catch(error){
    const stamp=rateTimestamp?new Date(rateTimestamp).toLocaleString(activePESLang()==='zh-TW'?'zh-TW':activePESLang()==='en'?'en-US':'vi-VN',{timeZone:'Asia/Taipei'}):'';
    setStatus(rateTimestamp?fxT('Không kết nối được nguồn tỷ giá. Đang giữ tỷ giá gần nhất ({stamp} giờ Đài Loan).',{stamp}):fxT('Chưa tải được tỷ giá trực tuyến. Đang dùng mức tham chiếu lưu sẵn; sẽ thử lại sau 60 giây.'));
