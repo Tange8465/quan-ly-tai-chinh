@@ -1,15 +1,14 @@
 <!DOCTYPE html>
-
 <html lang="vi">
 <head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
-<meta content="#171717" name="theme-color"/>
-<meta content="yes" name="apple-mobile-web-app-capable"/>
-<meta content="black-translucent" name="apple-mobile-web-app-status-bar-style"/>
-<meta content="PERSONAL ECONOMIC SYSTEM" name="apple-mobile-web-app-title"/>
-<link href="manifest.webmanifest" rel="manifest"/>
-<link href="icon-192.png" rel="apple-touch-icon"/>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#171717">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PERSONAL ECONOMIC SYSTEM">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
 <title>PERSONAL ECONOMIC SYSTEM</title>
 <style>
 :root{color-scheme:dark;--bg:#111111;--panel:#1c1c1e;--panel2:#29292c;--line:#3a3a3d;--text:#f5f3ee;--muted:#aaa8a2;--green:#32c48d;--red:#ff6878;--blue:#d6b56d}
@@ -132,7 +131,7 @@ details{margin-top:12px;padding:12px;border-radius:13px}summary{font-size:15px;l
   --pes-section-gap:14px;
 }
 main{width:100%;max-width:760px;margin-inline:auto}
-main .pes-panel section{
+main>section{
   width:100%;
   min-width:0;
   margin:var(--pes-section-gap) 0;
@@ -142,8 +141,8 @@ main .pes-panel section{
   border-radius:var(--pes-radius);
   box-shadow:none;
 }
-main .pes-panel section>h2,
-main .pes-panel section>.between>h2{
+main>section>h2,
+main>section>.between>h2{
   display:flex;
   align-items:center;
   min-height:26px;
@@ -155,51 +154,51 @@ main .pes-panel section>.between>h2{
   line-height:1.3;
   letter-spacing:-.2px;
 }
-main .pes-panel section>.between{min-height:26px}
-main .pes-panel section>.between>h2{flex:1}
-main .pes-panel section>.grid{gap:10px}
-main .pes-panel section .metric{
+main>section>.between{min-height:26px}
+main>section>.between>h2{flex:1}
+main>section>.grid{gap:10px}
+main>section .metric{
   min-width:0;
   padding:13px;
   border:1px solid #343438;
   border-radius:13px;
   background:#262629;
 }
-main .pes-panel section .metric .small{line-height:1.35}
-main .pes-panel section .metric .v{
+main>section .metric .small{line-height:1.35}
+main>section .metric .v{
   margin-top:6px;
   font-size:clamp(17px,4.5vw,21px);
   line-height:1.25;
   overflow-wrap:anywhere;
 }
-main .pes-panel section label{
+main>section label{
   display:block;
   margin:10px 0 6px;
   font-size:12px;
   line-height:1.35;
 }
-main .pes-panel section input:not([type="file"]),
-main .pes-panel section select,
-main .pes-panel section button:not(.calendar-day){
+main>section input:not([type="file"]),
+main>section select,
+main>section button:not(.calendar-day){
   min-width:0;
   min-height:44px;
   border-radius:10px;
   font-size:15px;
   line-height:1.35;
 }
-main .pes-panel section input:not([type="file"]),
-main .pes-panel section select{
+main>section input:not([type="file"]),
+main>section select{
   width:100%;
   padding:10px 11px;
   background:var(--pes-control-bg);
   border:1px solid var(--pes-control-border);
 }
-main .pes-panel section button:not(.calendar-day){
+main>section button:not(.calendar-day){
   padding:9px 12px;
 }
-main .pes-panel section .pills{gap:8px}
-main .pes-panel section .pills button{flex:1}
-main .pes-panel section details{
+main>section .pills{gap:8px}
+main>section .pills button{flex:1}
+main>section details{
   min-width:0;
   margin-top:11px;
   padding:12px;
@@ -207,27 +206,27 @@ main .pes-panel section details{
   border-radius:12px;
   background:#202023;
 }
-main .pes-panel section details>summary{
+main>section details>summary{
   min-height:22px;
   font-size:14px;
   font-weight:700;
   line-height:1.4;
 }
-main .pes-panel section details details{background:#252528}
-main .pes-panel section .listitem{
+main>section details details{background:#252528}
+main>section .listitem{
   min-width:0;
   padding:11px 0;
   border-bottom:1px solid #38383c;
 }
-main .pes-panel section .actions{gap:7px;flex-wrap:wrap}
-main .pes-panel section .actions button{
+main>section .actions{gap:7px;flex-wrap:wrap}
+main>section .actions button{
   min-height:34px;
   padding:7px 10px;
   font-size:12px;
 }
-main .pes-panel section .row{gap:9px;align-items:end}
-main .pes-panel section .row>*{min-width:0}
-main .pes-panel section .notice{line-height:1.5}
+main>section .row{gap:9px;align-items:end}
+main>section .row>*{min-width:0}
+main>section .notice{line-height:1.5}
 #independentFx .fx-rate{margin-top:11px}
 #independentFx .fx-amount-row{margin-top:11px}
 #independentFx .fx-equals{min-width:28px}
@@ -275,10 +274,10 @@ main .pes-panel section .notice{line-height:1.5}
 #loanList>.card>details{background:#202023}
 @media(max-width:420px){
   :root{--pes-section-pad:13px;--pes-section-gap:11px}
-  main .pes-panel section>h2,
-  main .pes-panel section>.between>h2{font-size:17px;margin-bottom:12px;padding-bottom:9px}
-  main .pes-panel section .metric{padding:11px}
-  main .pes-panel section .row{gap:7px}
+  main>section>h2,
+  main>section>.between>h2{font-size:17px;margin-bottom:12px;padding-bottom:9px}
+  main>section .metric{padding:11px}
+  main>section .row{gap:7px}
   #settingsModule .settings-grid{gap:8px}
   #settingsModule .settings-group{padding:10px}
   #settingsModule .settings-actions button{font-size:12px;padding:8px}
@@ -383,8 +382,8 @@ details > summary::-webkit-details-marker {
 }
 
 /* Main section headings */
-main .pes-panel section>h2,
-main .pes-panel section>.between>h2,
+main>section>h2,
+main>section>.between>h2,
 #settingsModule .settings-heading h2{
   font-size:var(--pes-font-section) !important;
   font-weight:var(--pes-weight-heading) !important;
@@ -444,22 +443,22 @@ main details[open]>summary::before{
 }
 
 /* Body text and labels */
-main .pes-panel section label{
+main>section label{
   font-size:var(--pes-font-label) !important;
   line-height:1.35 !important;
 }
-main .pes-panel section .small,
-main .pes-panel section .notice{
+main>section .small,
+main>section .notice{
   font-size:var(--pes-font-small);
 }
-main .pes-panel section .listitem{
+main>section .listitem{
   font-size:var(--pes-font-body);
   line-height:1.4;
 }
 
 /* Inputs and selects share a consistent control height and type size */
-main .pes-panel section input:not([type="file"]),
-main .pes-panel section select{
+main>section input:not([type="file"]),
+main>section select{
   min-height:var(--pes-control-height) !important;
   font-size:15px !important;
   line-height:1.35 !important;
@@ -467,24 +466,24 @@ main .pes-panel section select{
 
 /* Standard buttons; compact history/action buttons remain intentionally
    smaller, but retain the same visual family and minimum touch target. */
-main .pes-panel section button:not(.calendar-day){
+main>section button:not(.calendar-day){
   font-size:14px;
   line-height:1.3;
 }
-main .pes-panel section .actions button{
+main>section .actions button{
   min-height:36px !important;
   font-size:12px !important;
 }
 
 /* Same-level card metrics */
-main .pes-panel section .metric{
+main>section .metric{
   border-radius:13px;
 }
-main .pes-panel section .metric .small{
+main>section .metric .small{
   font-size:12px;
   line-height:1.35;
 }
-main .pes-panel section .metric .v{
+main>section .metric .v{
   line-height:1.25;
 }
 
@@ -506,8 +505,8 @@ main .pes-panel section .metric .v{
 
 /* iPhone layout: change spacing, not typography between equivalent items */
 @media(max-width:420px){
-  main .pes-panel section>h2,
-  main .pes-panel section>.between>h2,
+  main>section>h2,
+  main>section>.between>h2,
   #settingsModule .settings-heading h2{
     font-size:17px !important;
   }
@@ -516,10 +515,10 @@ main .pes-panel section .metric .v{
   main details>summary #selectedTitle{
     font-size:15px !important;
   }
-  main .pes-panel section{
+  main>section{
     padding:13px;
   }
-  main .pes-panel section .metric{
+  main>section .metric{
     padding:11px;
   }
 }
@@ -551,152 +550,169 @@ main .pes-panel section .metric .v{
 .assets-line{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);align-items:center}.assets-line:last-child{border-bottom:0}
 .assets-line .left{display:flex;gap:9px;align-items:center;min-width:0}.assets-icon{width:34px;height:34px;border-radius:10px;background:#303034;display:grid;place-items:center;flex:0 0 auto;font-size:16px}.assets-line .amount{text-align:right;font-weight:700;overflow-wrap:anywhere}.assets-pnl-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:10px}.assets-pnl{background:#262629;border-radius:12px;padding:11px}.assets-pnl strong{display:block;font-size:18px;margin-top:4px;overflow-wrap:anywhere}.assets-tools{margin-top:10px}.assets-tools summary{font-size:13px}.assets-form-grid{display:grid;grid-template-columns:minmax(0,1fr) 105px;gap:8px}.assets-form-grid>*{min-width:0}.assets-empty{font-size:12px;color:var(--muted);padding:8px 0}
 
-
-
-/* PES 7-module navigation */
-.pes-tabs{display:flex;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;padding:8px 1px 12px;margin:4px 0 10px;position:sticky;top:0;z-index:50;background:var(--bg)}
-.pes-tabs::-webkit-scrollbar{display:none}
-.pes-tab{flex:0 0 auto;min-height:40px;padding:9px 13px;border-radius:12px;background:#202020;border:1px solid #3a3a3a;color:#c9c9c9;font-size:13px;white-space:nowrap}
-.pes-tab.active{background:#f2f2f2;border-color:#f2f2f2;color:#111;font-weight:800}
-.pes-panel{display:none;min-width:0}
-.pes-panel.active{display:block}
-.pes-panel>section{margin-top:10px}
-#cashflowModule,#budgetModule{background:transparent;border:0;padding:0;margin:0}
-#cashflowModule>h2,#budgetModule>h2{font-size:18px;margin:8px 2px 12px;padding:0;border:0}
-#cashflowModule>section,#budgetModule>section,#budgetModule>#incomeAllocation{margin:12px 0}
-#incomeAllocation{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:15px}
-#settingsModule #independentFx{margin-top:14px}
-@media(max-width:420px){.pes-tabs{gap:6px}.pes-tab{font-size:12px;padding:8px 11px;min-height:38px}}
 </style>
 </head>
 <body><main>
-<nav aria-label="PES sections" class="pes-tabs"><button class="pes-tab" data-i18n="01. Tổng quan tài sản" data-tab="overview" onclick="showPESTab('overview')" type="button">01. Tổng quan tài sản</button><button class="pes-tab" data-i18n="02. Quản lý dòng tiền" data-tab="cashflow" onclick="showPESTab('cashflow')" type="button">02. Quản lý dòng tiền</button><button class="pes-tab" data-i18n="03. Ngân sách &amp; phân bổ" data-tab="budget" onclick="showPESTab('budget')" type="button">03. Ngân sách &amp; phân bổ</button><button class="pes-tab" data-i18n="04. Đầu tư &amp; tài sản" data-tab="investments" onclick="showPESTab('investments')" type="button">04. Đầu tư &amp; tài sản</button><button class="pes-tab" data-i18n="05. Quản lý khoản vay" data-tab="loans" onclick="showPESTab('loans')" type="button">05. Quản lý khoản vay</button><button class="pes-tab" data-i18n="06. Báo cáo tổng hợp" data-tab="reports" onclick="showPESTab('reports')" type="button">06. Báo cáo tổng hợp</button><button class="pes-tab" data-i18n="07. Cài đặt &amp; công cụ" data-tab="settings" onclick="showPESTab('settings')" type="button">07. Cài đặt &amp; công cụ</button></nav><div class="pes-panel" id="panel-overview"><section class="assets-overview" id="totalAssetsSection">
-<div class="between" style="margin-bottom:10px"><h2 data-i18n="01. Tổng quan tài sản">01. Tổng quan tài sản</h2></div>
-<div class="assets-hero">
-<div class="assets-kicker" data-i18n="TỔNG TÀI SẢN">TỔNG TÀI SẢN</div>
-<div class="assets-total" id="assetsTotal">—</div>
-<div class="small" data-i18n="Giá trị tài sản hiện tại">Giá trị tài sản hiện tại</div>
-<div class="assets-subgrid">
-<div class="assets-mini"><div class="small" data-i18n="Tiền mặt">Tiền mặt</div><strong id="assetsCash">—</strong></div>
-<div class="assets-mini"><div class="small" data-i18n="Tài sản đầu tư">Tài sản đầu tư</div><strong id="assetsInvestments">—</strong></div>
-</div>
-</div>
-<div class="assets-line"><div class="left"><span class="assets-icon">₿</span><div><b>Bitcoin</b><div class="small" data-i18n="Giá trị thị trường hiện tại">Giá trị thị trường hiện tại</div></div></div><div class="amount" id="assetsBtc">—</div></div>
-<div class="assets-line"><div class="left"><span class="assets-icon">◈</span><div><b data-i18n="Tài sản khác">Tài sản khác</b><div class="small" data-i18n="Giá trị hiện tại do bạn cập nhật">Giá trị hiện tại do bạn cập nhật</div></div></div><div class="amount" id="assetsOther">—</div></div>
-<div id="assetsOtherList"></div>
-<div class="assets-pnl-grid">
-<div class="assets-pnl"><div class="small" data-i18n="Lãi/lỗ BTC">Lãi/lỗ BTC</div><strong id="assetsPnl">—</strong><div class="small" data-i18n="Đã thực hiện + chưa thực hiện">Đã thực hiện + chưa thực hiện</div></div>
-<div class="assets-pnl"><div class="small" data-i18n="Dòng tiền ròng">Dòng tiền ròng</div><strong id="assetsCashFlow">—</strong><div class="small" data-i18n="Từ đầu lịch sử đến nay">Từ đầu lịch sử đến nay</div></div>
-</div>
-<div class="assets-line" style="margin-top:8px"><b data-i18n="Tổng dư nợ">Tổng dư nợ</b><b class="expense" id="assetsDebt">—</b></div>
-<div class="assets-line"><b data-i18n="Tài sản ròng">Tài sản ròng</b><b id="assetsNetWorth">—</b></div>
-<p class="notice" id="assetsDataNotice"></p>
-</section></div><div class="pes-panel" id="panel-cashflow"><section id="cashflowModule"><h2 data-i18n="02. Quản lý dòng tiền">02. Quản lý dòng tiền</h2><section id="transactionEntry">
-<div class="between"><h2 data-i18n="Nhập giao dịch">Nhập giao dịch</h2></div>
-<div class="pills"><button class="active" id="typeExpense" onclick="setType('expense')">Chi phí</button><button id="typeIncome" onclick="setType('income')">Thu nhập</button></div>
-<div id="expenseGroupFields"><label>Nhóm chi phí</label><select id="entryGroup" onchange="syncCategories()"></select></div>
-<label>Danh mục</label><select id="entryCategory"></select>
-<label>Số tiền</label><input id="entryAmount" inputmode="decimal" min="1" placeholder="Nhập số tiền" type="number"/>
-<label>Ngày giao dịch</label><input class="date-value" id="entryDate" type="date"/><button class="date-trigger" id="entryDateButton" onclick="openPESCalendar('entryDate')" type="button"></button>
-<button class="primary" onclick="addTransaction()" style="width:100%;margin-top:12px">Lưu giao dịch</button>
-</section><section id="incomeModule"><h2 data-i18n="Thu nhập">Thu nhập</h2><div class="grid" id="incomeMetrics"></div>
-<details><summary>Quản lý danh mục thu nhập</summary><div class="row" style="margin-top:10px"><input id="newIncome" placeholder="Tên nguồn thu mới"/><button class="fit" onclick="addIncomeCategory()">Thêm</button></div><div id="incomeCategories"></div></details>
-<details><summary>Lịch sử thu nhập</summary><div id="incomeHistory"></div></details>
-</section></section></div><div class="pes-panel" id="panel-budget"><section id="budgetModule"><h2 data-i18n="03. Ngân sách &amp; phân bổ">03. Ngân sách &amp; phân bổ</h2><details id="incomeAllocation"><summary>Phân bổ thu nhập</summary><div id="allocation"></div><details><summary>Thiết lập tỷ lệ và quản lý nhóm phân bổ</summary>
-<div id="allocationInputs" style="margin-top:10px"></div>
-<div class="between" style="margin-top:12px"><b>Tổng tỷ lệ</b><b id="allocationTotal">100%</b></div>
-<div style="border-top:1px solid var(--line);margin-top:14px;padding-top:12px"><b>Thêm nhóm phân bổ</b><div class="row" style="margin-top:9px"><input id="newAllocationGroup" placeholder="Nhập tên nhóm mới"/><button class="fit" onclick="addAllocationGroup()" type="button">Thêm</button></div><div class="small" style="margin:7px 0">Có thể đổi tên hoặc xóa nhóm bên dưới. Nhóm có giao dịch sẽ không thể xóa.</div><div id="allocationGroupManager"></div></div></details></details><section id="expenseModule"><h2 data-i18n="Chi phí &amp; theo dõi ngân sách">Chi phí &amp; theo dõi ngân sách</h2><div class="grid" id="groups"></div><details class="card compact-expense-details" style="margin:12px 0 0"><summary><span id="selectedTitle">Sinh hoạt</span></summary><div class="compact-expense-content"><div class="grid"><div class="metric"><div class="small">Ngân sách phân bổ</div><div class="v" id="budget">0</div></div><div class="metric"><div class="small">Chi thực tế</div><div class="v expense" id="spent">0</div></div><div class="metric" style="grid-column:1/-1"><div class="small">Còn lại</div><div class="v" id="remaining">0</div></div></div><label>Hạn mức chi phí riêng (tùy chọn)</label><input id="limit" inputmode="decimal" onchange="saveLimit()" placeholder="Nhập hạn mức riêng" type="number"/><div class="grid" id="categoryMetrics" style="margin-top:10px"></div></div></details>
-<details><summary>Quản lý danh mục chi phí</summary><div class="row" style="margin-top:10px"><input id="newExpense" placeholder="Tên danh mục mới"/><button class="fit" onclick="addExpenseCategory()">Thêm</button></div><div id="expenseCategories"></div></details><details><summary>Lịch sử chi tiêu</summary><div id="expenseHistory"></div></details></section></section></div><div class="pes-panel" id="panel-investments"><section id="btcInvestment">
-<h2 data-i18n="04. Đầu tư &amp; tài sản">04. Đầu tư &amp; tài sản</h2>
-<div class="grid">
-<div class="metric"><div class="small">Tổng vốn đã mua</div><div class="v" id="btcCost">0 USD</div></div>
-<div class="metric"><div class="small">Giá vốn trung bình</div><div class="v" id="btcAvg">0 USD</div></div>
-<div class="metric"><div class="small">Giá trị tài sản hiện tại</div><div class="v" id="btcValue">—</div></div>
-<div class="metric"><div class="small">Lãi/lỗ đã thực hiện</div><div class="v" id="btcRealized">0 USD</div></div>
-</div>
-<div class="between" style="margin-top:12px"><span class="notice" id="btcPriceStatus">Giá tham chiếu từ Binance.</span><button class="fit" onclick="refreshBtcMarket(true)" type="button">Cập nhật giá</button></div>
-<details open="">
-<summary id="btcFormTitle">Thêm giao dịch</summary>
-<div class="pills" style="margin-top:10px"><button class="active" id="btcBuyTab" onclick="setBtcType('buy')" type="button">MUA</button><button id="btcSellTab" onclick="setBtcType('sell')" type="button">BÁN</button></div>
-<label>Ngày giao dịch</label><input class="date-value" id="btcDate" type="date"/><button class="date-trigger" id="btcDateButton" onclick="openPESCalendar('btcDate')" type="button"></button>
-<label>Đơn vị tiền giao dịch</label><select id="btcCurrency"><option>USD</option><option>TWD</option><option>VND</option></select>
-<label>Số tiền cần mua hoặc bán</label><input id="btcAmount" inputmode="decimal" min="0" placeholder="Nhập số tiền" step="any" type="number"/>
-<label>Giá BTC tại thời điểm giao dịch (USD/BTC)</label><input id="btcTradePrice" inputmode="decimal" min="0" placeholder="Ví dụ: 47500" step="any" type="number"/>
-<div class="row" style="margin-top:10px"><button class="primary" id="btcSaveBtn" onclick="saveBtcTrade()" type="button">Lưu giao dịch</button><button class="hidden" id="btcCancelBtn" onclick="cancelBtcEdit()" type="button">Hủy sửa</button></div>
-</details>
-<details><summary>Lịch sử giao dịch</summary><div id="btcHistory" style="margin-top:8px"></div></details>
-<details class="assets-tools"><summary data-i18n="Thiết lập số dư ban đầu và tài sản khác">Thiết lập số dư ban đầu và tài sản khác</summary>
-<label data-i18n="Số dư tiền mặt ban đầu">Số dư tiền mặt ban đầu</label>
-<input id="openingCashAmount" inputmode="decimal" min="0" placeholder="0" step="any" type="number"/>
-<button class="primary" data-i18n="Lưu số dư ban đầu" onclick="saveOpeningCash()" style="width:100%;margin-top:8px" type="button">Lưu số dư ban đầu</button>
-<div class="small" data-i18n="Số dư ban đầu là tiền mặt có sẵn trước các giao dịch được ghi trong PES." style="margin-top:6px">Số dư ban đầu là tiền mặt có sẵn trước các giao dịch được ghi trong PES.</div>
-<div class="divider"></div>
-<label data-i18n="Tên tài sản">Tên tài sản</label><input id="otherAssetName" placeholder="Ví dụ: Vàng, cổ phiếu"/>
-<label data-i18n="Giá trị hiện tại">Giá trị hiện tại</label><div class="assets-form-grid"><input id="otherAssetValue" inputmode="decimal" min="0" placeholder="0" step="any" type="number"/><select id="otherAssetCurrency"><option>USD</option><option>TWD</option><option>VND</option></select></div>
-<div class="row" style="margin-top:8px"><button class="primary" data-i18n="Thêm tài sản" id="otherAssetSaveBtn" onclick="saveOtherAsset()" type="button">Thêm tài sản</button><button class="ghost hidden" data-i18n="Hủy" id="otherAssetCancelBtn" onclick="cancelOtherAssetEdit()" type="button">Hủy</button></div>
-<div id="otherAssetManageList"></div>
-<p class="notice" data-i18n="Ghi chi phí mua tài sản trong sổ chi phí; mục này chỉ cập nhật giá trị tài sản hiện tại.">Ghi chi phí mua tài sản trong sổ chi phí; mục này chỉ cập nhật giá trị tài sản hiện tại.</p>
-</details></section></div><div class="pes-panel" id="panel-loans"><section id="loanModule">
-<h2 data-i18n="05. Quản lý khoản vay">05. Quản lý khoản vay</h2>
-<div class="grid" id="loanMetrics"></div>
-<details open="">
-<summary id="loanFormTitle">Thêm khoản vay</summary>
-<label>Tên khoản vay</label><input id="loanName" placeholder="Ví dụ: Vay mua xe"/>
-<label>Ngày vay</label><input class="date-value" id="loanDate" type="date"/><button class="date-trigger" id="loanDateButton" onclick="openPESCalendar('loanDate')" type="button"></button>
-<label>Loại tiền vay</label><select id="loanCurrency"><option value="USD">USD</option><option value="TWD">TWD</option><option value="VND">VND</option></select>
-<label>Số tiền vay</label><input id="loanAmount" inputmode="decimal" min="0" step="any" type="number"/>
-<div class="row"><div><label>Thời hạn (tháng)</label><input id="loanTerm" min="1" step="1" type="number"/></div><div><label>Lãi suất năm (%)</label><input id="loanRate" min="0" step="any" type="number"/></div></div>
-<label>Phương thức trả nợ</label><select id="loanMethod"><option value="equal">Trả góp đều</option><option value="principal">Gốc cố định, lãi giảm dần</option><option value="bullet">Trả lãi định kỳ, gốc cuối kỳ</option></select>
-<div class="row"><div><label>Số tiền trả định kỳ (nếu có)</label><input id="loanInstallment" min="0" step="any" type="number"/></div><div><label>Ngày trả tiếp theo</label><input class="date-value" id="loanNextDate" type="date"/><button class="date-trigger" id="loanNextDateButton" onclick="openPESCalendar('loanNextDate')" type="button"></button></div></div>
-<div class="row" style="margin-top:10px"><button class="primary" onclick="saveLoan()">Lưu khoản vay</button><button class="hidden" id="loanCancel" onclick="cancelLoanEdit()">Hủy sửa</button></div>
-</details>
-<details class="loan-list-section">
-<summary>Các khoản vay</summary>
-<div id="loanList" style="margin-top:12px"></div>
-</details>
-</section></div><div class="pes-panel" id="panel-reports"><section id="reportsModule"><h2 data-i18n="06. Báo cáo tổng hợp">06. Báo cáo tổng hợp</h2>
-<div class="pills report-tabs"><button class="active" data-i18n="Tháng" id="reportMonthTab" onclick="setReportPeriod('month')" type="button">Tháng</button><button data-i18n="Năm" id="reportYearTab" onclick="setReportPeriod('year')" type="button">Năm</button></div>
-<div class="barwrap" id="chart"></div><div class="pills small"><span><i class="legend-dot legend-income"></i>Thu nhập</span><span><i class="legend-dot legend-expense"></i>Chi phí</span></div>
-<div id="monthlyReport"><div class="row report-year"><div style="flex:1"><label data-i18n="Tháng cần xem">Tháng cần xem</label><select id="reportMonth" onchange="renderReport()"></select></div><div style="flex:1"><label data-i18n="Năm cần xem">Năm cần xem</label><input id="reportMonthYear" inputmode="numeric" onchange="renderReport()" value="2026"/></div></div>
-<div class="grid"><div class="metric"><div class="small" data-i18n="Tổng thu tháng">Tổng thu tháng</div><div class="v income" id="monthlyIncome">0</div></div><div class="metric"><div class="small" data-i18n="Tổng chi tháng">Tổng chi tháng</div><div class="v expense" id="monthlyExpense">0</div></div><div class="metric" style="grid-column:1/-1"><div class="small" data-i18n="Chênh lệch thu − chi tháng">Chênh lệch thu − chi tháng</div><div class="v" id="monthlyBalance">0</div></div></div>
-<details class="compact-report-details" style="margin-top:14px"><summary class="compact-report-title" data-i18n="Chi phí theo nhóm">Chi phí theo nhóm</summary><div id="monthlyGroupBreakdown" style="margin-top:8px"></div></details></div>
-<div class="hidden" id="annualReport"><div class="report-year"><label data-i18n="Năm cần xem">Năm cần xem</label><input id="reportYear" inputmode="numeric" onchange="renderReport()" value="2026"/></div><div class="grid"><div class="metric"><div class="small" data-i18n="Tổng thu năm">Tổng thu năm</div><div class="v income" id="annualIncome">0</div></div><div class="metric"><div class="small" data-i18n="Tổng chi năm">Tổng chi năm</div><div class="v expense" id="annualExpense">0</div></div><div class="metric" style="grid-column:1/-1"><div class="small" data-i18n="Chênh lệch thu − chi năm">Chênh lệch thu − chi năm</div><div class="v" id="annualBalance">0</div></div></div></div></section></div><div class="pes-panel" id="panel-settings"><section class="pes-settings" id="settingsModule">
-<div class="settings-heading"><h2 data-i18n="07. Cài đặt &amp; công cụ">07. Cài đặt &amp; công cụ</h2></div>
-<div class="settings-grid">
-<div class="settings-group">
-<label data-i18n="Tiền tệ" for="currency">Tiền tệ</label>
-<select aria-label="Chọn đơn vị tiền tệ" class="currency-select" id="currency" onchange="changeCurrency()"><option value="USD">USD</option><option value="TWD">TWD</option><option value="VND">VND</option></select>
-</div>
-<div class="settings-group">
-<label data-i18n="Ngôn ngữ" for="languageSelect">Ngôn ngữ</label>
-<select aria-label="Chọn ngôn ngữ" id="languageSelect" onchange="setLanguage(this.value)"><option value="vi">Tiếng Việt</option><option value="en">English</option><option value="zh-TW">繁體中文</option></select>
-</div>
-</div>
-<div class="settings-actions">
-<button class="settings-save" onclick="backup()" type="button"><span aria-hidden="true" class="settings-action-icon">↓</span><span data-i18n="Bản sao lưu Json">Bản sao lưu Json</span></button>
-<button class="settings-restore" onclick="document.getElementById('restoreFile').click()" type="button"><span aria-hidden="true" class="settings-action-icon">↑</span><span data-i18n="Khôi phục từ file">Khôi phục từ file</span></button>
-</div>
-<input accept="application/json,.json" class="hidden" id="restoreFile" onchange="restore(event)" type="file"/>
+<header class="top"><div class="brand-title"><h1>PERSONAL ECONOMIC SYSTEM</h1><div class="sub" data-i18n="Nền tảng quản lý kinh tế cá nhân">Nền tảng quản lý kinh tế cá nhân</div></div></header>
+
+<section class="assets-overview" id="totalAssetsSection">
+ <div class="between" style="margin-bottom:10px"><h2 data-i18n="Tổng quan tài sản">Tổng quan tài sản</h2></div>
+ <div class="assets-hero">
+  <div class="assets-kicker" data-i18n="TỔNG TÀI SẢN">TỔNG TÀI SẢN</div>
+  <div class="assets-total" id="assetsTotal">—</div>
+  <div class="small" data-i18n="Giá trị tài sản hiện tại">Giá trị tài sản hiện tại</div>
+  <div class="assets-subgrid">
+   <div class="assets-mini"><div class="small" data-i18n="Tiền mặt">Tiền mặt</div><strong id="assetsCash">—</strong></div>
+   <div class="assets-mini"><div class="small" data-i18n="Tài sản đầu tư">Tài sản đầu tư</div><strong id="assetsInvestments">—</strong></div>
+  </div>
+ </div>
+ <div class="assets-line"><div class="left"><span class="assets-icon">₿</span><div><b>Bitcoin</b><div class="small" data-i18n="Giá trị thị trường hiện tại">Giá trị thị trường hiện tại</div></div></div><div class="amount" id="assetsBtc">—</div></div>
+ <div class="assets-line"><div class="left"><span class="assets-icon">◈</span><div><b data-i18n="Tài sản khác">Tài sản khác</b><div class="small" data-i18n="Giá trị hiện tại do bạn cập nhật">Giá trị hiện tại do bạn cập nhật</div></div></div><div class="amount" id="assetsOther">—</div></div>
+ <div id="assetsOtherList"></div>
+ <div class="assets-pnl-grid">
+  <div class="assets-pnl"><div class="small" data-i18n="Lãi/lỗ BTC">Lãi/lỗ BTC</div><strong id="assetsPnl">—</strong><div class="small" data-i18n="Đã thực hiện + chưa thực hiện">Đã thực hiện + chưa thực hiện</div></div>
+  <div class="assets-pnl"><div class="small" data-i18n="Dòng tiền ròng">Dòng tiền ròng</div><strong id="assetsCashFlow">—</strong><div class="small" data-i18n="Từ đầu lịch sử đến nay">Từ đầu lịch sử đến nay</div></div>
+ </div>
+ <div class="assets-line" style="margin-top:8px"><b data-i18n="Tổng dư nợ">Tổng dư nợ</b><b class="expense" id="assetsDebt">—</b></div>
+ <div class="assets-line"><b data-i18n="Tài sản ròng">Tài sản ròng</b><b id="assetsNetWorth">—</b></div>
+ <details class="assets-tools"><summary data-i18n="Thiết lập số dư ban đầu và tài sản khác">Thiết lập số dư ban đầu và tài sản khác</summary>
+  <label data-i18n="Số dư tiền mặt ban đầu">Số dư tiền mặt ban đầu</label>
+  <input id="openingCashAmount" type="number" min="0" step="any" inputmode="decimal" placeholder="0">
+  <button type="button" class="primary" style="width:100%;margin-top:8px" onclick="saveOpeningCash()" data-i18n="Lưu số dư ban đầu">Lưu số dư ban đầu</button>
+  <div class="small" style="margin-top:6px" data-i18n="Số dư ban đầu là tiền mặt có sẵn trước các giao dịch được ghi trong PES.">Số dư ban đầu là tiền mặt có sẵn trước các giao dịch được ghi trong PES.</div>
+  <div class="divider"></div>
+  <label data-i18n="Tên tài sản">Tên tài sản</label><input id="otherAssetName" placeholder="Ví dụ: Vàng, cổ phiếu">
+  <label data-i18n="Giá trị hiện tại">Giá trị hiện tại</label><div class="assets-form-grid"><input id="otherAssetValue" type="number" min="0" step="any" inputmode="decimal" placeholder="0"><select id="otherAssetCurrency"><option>USD</option><option>TWD</option><option>VND</option></select></div>
+  <div class="row" style="margin-top:8px"><button type="button" class="primary" onclick="saveOtherAsset()" id="otherAssetSaveBtn" data-i18n="Thêm tài sản">Thêm tài sản</button><button type="button" class="ghost hidden" onclick="cancelOtherAssetEdit()" id="otherAssetCancelBtn" data-i18n="Hủy">Hủy</button></div>
+  <div id="otherAssetManageList"></div>
+  <p class="notice" data-i18n="Ghi chi phí mua tài sản trong sổ chi phí; mục này chỉ cập nhật giá trị tài sản hiện tại.">Ghi chi phí mua tài sản trong sổ chi phí; mục này chỉ cập nhật giá trị tài sản hiện tại.</p>
+ </details>
+ <p class="notice" id="assetsDataNotice"></p>
+</section>
+
 <section id="independentFx">
 <h2>1. Công cụ quy đổi tiền tệ</h2>
 <div class="fx-row fx-currency-row">
-<div class="fx-side"><select aria-label="Tiền tệ bên trái" id="calcFxLeftCur"><option value="USD">USD</option><option value="TWD">TWD</option><option value="VND">VND</option></select></div>
-<div aria-hidden="true"></div>
-<div class="fx-side"><select aria-label="Tiền tệ bên phải" id="calcFxRightCur"><option value="VND">VND</option><option value="USD">USD</option><option value="TWD">TWD</option></select></div>
+ <div class="fx-side"><select id="calcFxLeftCur" aria-label="Tiền tệ bên trái"><option value="USD">USD</option><option value="TWD">TWD</option><option value="VND">VND</option></select></div>
+ <div aria-hidden="true"></div>
+ <div class="fx-side"><select id="calcFxRightCur" aria-label="Tiền tệ bên phải"><option value="VND">VND</option><option value="USD">USD</option><option value="TWD">TWD</option></select></div>
 </div>
 <div class="metric fx-rate">
-<label id="calcFxRateLabel">Tỷ giá · 1 USD = VND</label>
-<input aria-label="Tỷ giá tự động cập nhật" id="calcFxRate" min="0" readonly="" step="any" type="number" value="26000"/>
+ <label id="calcFxRateLabel">Tỷ giá · 1 USD = VND</label>
+ <input id="calcFxRate" type="number" min="0" step="any" value="26000" readonly aria-label="Tỷ giá tự động cập nhật">
 </div>
 <div class="fx-row fx-amount-row" style="margin-top:12px">
-<div class="fx-side"><label id="calcFxLeftLabel">Số tiền (USD)</label><input id="calcFxLeftAmount" inputmode="decimal" placeholder="Nhập số tiền" step="any" type="number"/></div>
-<div aria-hidden="true" class="fx-equals">⇄</div>
-<div class="fx-side"><label id="calcFxRightLabel">Số tiền (VND)</label><input id="calcFxRightAmount" inputmode="decimal" placeholder="Nhập số tiền" step="any" type="number"/></div>
+ <div class="fx-side"><label id="calcFxLeftLabel">Số tiền (USD)</label><input id="calcFxLeftAmount" type="number" step="any" inputmode="decimal" placeholder="Nhập số tiền"></div>
+ <div class="fx-equals" aria-hidden="true">⇄</div>
+ <div class="fx-side"><label id="calcFxRightLabel">Số tiền (VND)</label><input id="calcFxRightAmount" type="number" step="any" inputmode="decimal" placeholder="Nhập số tiền"></div>
 </div>
 <p class="notice" id="calcFxStatus">Tỷ giá tham khảo đang tải...</p>
-</section></section></div><header class="top"><div class="brand-title"><h1>PERSONAL ECONOMIC SYSTEM</h1><div class="sub" data-i18n="Nền tảng quản lý kinh tế cá nhân">Nền tảng quản lý kinh tế cá nhân</div></div></header>
+</section>
+
+
+<section>
+<div class="between"><h2>Nhập giao dịch</h2></div>
+<div class="pills"><button id="typeExpense" class="active" onclick="setType('expense')">Chi phí</button><button id="typeIncome" onclick="setType('income')">Thu nhập</button></div>
+<div id="expenseGroupFields"><label>Nhóm chi phí</label><select id="entryGroup" onchange="syncCategories()"></select></div>
+<label>Danh mục</label><select id="entryCategory"></select>
+<label>Số tiền</label><input id="entryAmount" type="number" min="1" inputmode="decimal" placeholder="Nhập số tiền">
+<label>Ngày giao dịch</label><input id="entryDate" type="date" class="date-value"><button type="button" class="date-trigger" id="entryDateButton" onclick="openPESCalendar('entryDate')"></button>
+<button class="primary" style="width:100%;margin-top:12px" onclick="addTransaction()">Lưu giao dịch</button>
+</section>
+
+
+
+<section><h2>2. Quản lý thu nhập</h2><div id="incomeMetrics" class="grid"></div>
+<details><summary>Quản lý danh mục thu nhập</summary><div class="row" style="margin-top:10px"><input id="newIncome" placeholder="Tên nguồn thu mới"><button class="fit" onclick="addIncomeCategory()">Thêm</button></div><div id="incomeCategories"></div></details>
+<details><summary>Phân bổ thu nhập</summary><div id="allocation"></div><details><summary>Thiết lập tỷ lệ và quản lý nhóm phân bổ</summary>
+<div id="allocationInputs" style="margin-top:10px"></div>
+<div class="between" style="margin-top:12px"><b>Tổng tỷ lệ</b><b id="allocationTotal">100%</b></div>
+<div style="border-top:1px solid var(--line);margin-top:14px;padding-top:12px"><b>Thêm nhóm phân bổ</b><div class="row" style="margin-top:9px"><input id="newAllocationGroup" placeholder="Nhập tên nhóm mới"><button class="fit" type="button" onclick="addAllocationGroup()">Thêm</button></div><div class="small" style="margin:7px 0">Có thể đổi tên hoặc xóa nhóm bên dưới. Nhóm có giao dịch sẽ không thể xóa.</div><div id="allocationGroupManager"></div></div></details></details>
+<details><summary>Lịch sử thu nhập</summary><div id="incomeHistory"></div></details>
+</section>
+
+
+
+<section><h2>3. Quản lý chi phí</h2><div id="groups" class="grid"></div><details class="card compact-expense-details" style="margin:12px 0 0"><summary><span id="selectedTitle">Sinh hoạt</span></summary><div class="compact-expense-content"><div class="grid"><div class="metric"><div class="small">Ngân sách phân bổ</div><div class="v" id="budget">0</div></div><div class="metric"><div class="small">Chi thực tế</div><div class="v expense" id="spent">0</div></div><div class="metric" style="grid-column:1/-1"><div class="small">Còn lại</div><div class="v" id="remaining">0</div></div></div><label>Hạn mức chi phí riêng (tùy chọn)</label><input id="limit" type="number" inputmode="decimal" placeholder="Nhập hạn mức riêng" onchange="saveLimit()"><div id="categoryMetrics" class="grid" style="margin-top:10px"></div></div></details>
+<details><summary>Quản lý danh mục chi phí</summary><div class="row" style="margin-top:10px"><input id="newExpense" placeholder="Tên danh mục mới"><button class="fit" onclick="addExpenseCategory()">Thêm</button></div><div id="expenseCategories"></div></details><details><summary>Lịch sử chi tiêu</summary><div id="expenseHistory"></div></details></section>
+
+<section id="loanModule">
+ <h2>4. Quản lý khoản vay</h2>
+ <div class="grid" id="loanMetrics"></div>
+ <details open>
+  <summary id="loanFormTitle">Thêm khoản vay</summary>
+  <label>Tên khoản vay</label><input id="loanName" placeholder="Ví dụ: Vay mua xe">
+  <label>Ngày vay</label><input id="loanDate" type="date" class="date-value"><button type="button" class="date-trigger" id="loanDateButton" onclick="openPESCalendar('loanDate')"></button>
+  <label>Loại tiền vay</label><select id="loanCurrency"><option value="USD">USD</option><option value="TWD">TWD</option><option value="VND">VND</option></select>
+  <label>Số tiền vay</label><input id="loanAmount" type="number" min="0" step="any" inputmode="decimal">
+  <div class="row"><div><label>Thời hạn (tháng)</label><input id="loanTerm" type="number" min="1" step="1"></div><div><label>Lãi suất năm (%)</label><input id="loanRate" type="number" min="0" step="any"></div></div>
+  <label>Phương thức trả nợ</label><select id="loanMethod"><option value="equal">Trả góp đều</option><option value="principal">Gốc cố định, lãi giảm dần</option><option value="bullet">Trả lãi định kỳ, gốc cuối kỳ</option></select>
+  <div class="row"><div><label>Số tiền trả định kỳ (nếu có)</label><input id="loanInstallment" type="number" min="0" step="any"></div><div><label>Ngày trả tiếp theo</label><input id="loanNextDate" type="date" class="date-value"><button type="button" class="date-trigger" id="loanNextDateButton" onclick="openPESCalendar('loanNextDate')"></button></div></div>
+  <div class="row" style="margin-top:10px"><button class="primary" onclick="saveLoan()">Lưu khoản vay</button><button id="loanCancel" class="hidden" onclick="cancelLoanEdit()">Hủy sửa</button></div>
+ </details>
+ <details class="loan-list-section">
+  <summary>Các khoản vay</summary>
+  <div id="loanList" style="margin-top:12px"></div>
+ </details>
+ 
+</section>
+
+<section id="btcInvestment">
+<h2>5. Quản lý đầu tư</h2>
+<div class="grid">
+ <div class="metric"><div class="small">Tổng vốn đã mua</div><div class="v" id="btcCost">0 USD</div></div>
+ <div class="metric"><div class="small">Giá vốn trung bình</div><div class="v" id="btcAvg">0 USD</div></div>
+ <div class="metric"><div class="small">Giá trị tài sản hiện tại</div><div class="v" id="btcValue">—</div></div>
+ <div class="metric"><div class="small">Lãi/lỗ đã thực hiện</div><div class="v" id="btcRealized">0 USD</div></div>
+</div>
+<div class="between" style="margin-top:12px"><span class="notice" id="btcPriceStatus">Giá tham chiếu từ Binance.</span><button type="button" class="fit" onclick="refreshBtcMarket(true)">Cập nhật giá</button></div>
+<details open>
+ <summary id="btcFormTitle">Thêm giao dịch</summary>
+ <div class="pills" style="margin-top:10px"><button type="button" id="btcBuyTab" class="active" onclick="setBtcType('buy')">MUA</button><button type="button" id="btcSellTab" onclick="setBtcType('sell')">BÁN</button></div>
+ <label>Ngày giao dịch</label><input id="btcDate" type="date" class="date-value"><button type="button" class="date-trigger" id="btcDateButton" onclick="openPESCalendar('btcDate')"></button>
+ <label>Đơn vị tiền giao dịch</label><select id="btcCurrency"><option>USD</option><option>TWD</option><option>VND</option></select>
+ <label>Số tiền cần mua hoặc bán</label><input id="btcAmount" type="number" min="0" step="any" inputmode="decimal" placeholder="Nhập số tiền">
+ <label>Giá BTC tại thời điểm giao dịch (USD/BTC)</label><input id="btcTradePrice" type="number" min="0" step="any" inputmode="decimal" placeholder="Ví dụ: 47500">
+ 
+ <div class="row" style="margin-top:10px"><button type="button" class="primary" onclick="saveBtcTrade()" id="btcSaveBtn">Lưu giao dịch</button><button type="button" onclick="cancelBtcEdit()" id="btcCancelBtn" class="hidden">Hủy sửa</button></div>
+</details>
+<details><summary>Lịch sử giao dịch</summary><div id="btcHistory" style="margin-top:8px"></div></details>
+
+</section>
+
+<section><h2 data-i18n="6. Báo cáo tổng hợp">6. Báo cáo tổng hợp</h2>
+<div class="pills report-tabs"><button type="button" id="reportMonthTab" class="active" onclick="setReportPeriod('month')" data-i18n="Tháng">Tháng</button><button type="button" id="reportYearTab" onclick="setReportPeriod('year')" data-i18n="Năm">Năm</button></div>
+<div class="barwrap" id="chart"></div><div class="pills small"><span><i class="legend-dot legend-income"></i>Thu nhập</span><span><i class="legend-dot legend-expense"></i>Chi phí</span></div>
+<div id="monthlyReport"><div class="row report-year"><div style="flex:1"><label data-i18n="Tháng cần xem">Tháng cần xem</label><select id="reportMonth" onchange="renderReport()"></select></div><div style="flex:1"><label data-i18n="Năm cần xem">Năm cần xem</label><input id="reportMonthYear" value="2026" inputmode="numeric" onchange="renderReport()"></div></div>
+<div class="grid"><div class="metric"><div class="small" data-i18n="Tổng thu tháng">Tổng thu tháng</div><div class="v income" id="monthlyIncome">0</div></div><div class="metric"><div class="small" data-i18n="Tổng chi tháng">Tổng chi tháng</div><div class="v expense" id="monthlyExpense">0</div></div><div class="metric" style="grid-column:1/-1"><div class="small" data-i18n="Chênh lệch thu − chi tháng">Chênh lệch thu − chi tháng</div><div class="v" id="monthlyBalance">0</div></div></div>
+<details class="compact-report-details" style="margin-top:14px"><summary class="compact-report-title" data-i18n="Chi phí theo nhóm">Chi phí theo nhóm</summary><div id="monthlyGroupBreakdown" style="margin-top:8px"></div></details></div>
+<div id="annualReport" class="hidden"><div class="report-year"><label data-i18n="Năm cần xem">Năm cần xem</label><input id="reportYear" value="2026" inputmode="numeric" onchange="renderReport()"></div><div class="grid"><div class="metric"><div class="small" data-i18n="Tổng thu năm">Tổng thu năm</div><div class="v income" id="annualIncome">0</div></div><div class="metric"><div class="small" data-i18n="Tổng chi năm">Tổng chi năm</div><div class="v expense" id="annualExpense">0</div></div><div class="metric" style="grid-column:1/-1"><div class="small" data-i18n="Chênh lệch thu − chi năm">Chênh lệch thu − chi năm</div><div class="v" id="annualBalance">0</div></div></div></div></section>
+
+
+
+
+
+
+<section id="settingsModule" class="pes-settings">
+ <div class="settings-heading"><h2 data-i18n="7. Cài đặt hệ thống">7. Cài đặt hệ thống</h2></div>
+ <div class="settings-grid">
+  <div class="settings-group">
+   <label for="currency" data-i18n="Tiền tệ">Tiền tệ</label>
+   <select id="currency" class="currency-select" aria-label="Chọn đơn vị tiền tệ" onchange="changeCurrency()"><option value="USD">USD</option><option value="TWD">TWD</option><option value="VND">VND</option></select>
+  </div>
+  <div class="settings-group">
+   <label for="languageSelect" data-i18n="Ngôn ngữ">Ngôn ngữ</label>
+   <select id="languageSelect" aria-label="Chọn ngôn ngữ" onchange="setLanguage(this.value)"><option value="vi">Tiếng Việt</option><option value="en">English</option><option value="zh-TW">繁體中文</option></select>
+  </div>
+ </div>
+ <div class="settings-actions">
+  <button type="button" class="settings-save" onclick="backup()"><span class="settings-action-icon" aria-hidden="true">↓</span><span data-i18n="Bản sao lưu Json">Bản sao lưu Json</span></button>
+  <button type="button" class="settings-restore" onclick="document.getElementById('restoreFile').click()"><span class="settings-action-icon" aria-hidden="true">↑</span><span data-i18n="Khôi phục từ file">Khôi phục từ file</span></button>
+ </div>
+ <input id="restoreFile" type="file" accept="application/json,.json" class="hidden" onchange="restore(event)">
+</section>
 </main>
-<div aria-label="Calendar" aria-modal="true" class="calendar-backdrop hidden" id="pesCalendar" role="dialog"><div class="calendar-panel"><div class="calendar-head"><button aria-label="Previous month" onclick="calendarMove(-1)" type="button">‹</button><strong id="calendarTitle"></strong><button aria-label="Next month" onclick="calendarMove(1)" type="button">›</button></div><div class="calendar-week" id="calendarWeek"></div><div class="calendar-days" id="calendarDays"></div><div class="calendar-actions"><button id="calendarReset" onclick="calendarReset()" type="button">Reset</button><button class="confirm" id="calendarConfirm" onclick="calendarConfirm()" type="button">Done ✓</button></div></div></div>
+<div id="pesCalendar" class="calendar-backdrop hidden" role="dialog" aria-modal="true" aria-label="Calendar"><div class="calendar-panel"><div class="calendar-head"><button type="button" onclick="calendarMove(-1)" aria-label="Previous month">‹</button><strong id="calendarTitle"></strong><button type="button" onclick="calendarMove(1)" aria-label="Next month">›</button></div><div class="calendar-week" id="calendarWeek"></div><div class="calendar-days" id="calendarDays"></div><div class="calendar-actions"><button type="button" onclick="calendarReset()" id="calendarReset">Reset</button><button type="button" class="confirm" onclick="calendarConfirm()" id="calendarConfirm">Done ✓</button></div></div></div>
 <script>
 const defaults={"groups":["Sinh hoạt","Giáo dục","Đầu tư","Gia đình","Tình cảm","Sức khoẻ"],"cats":{"Sinh hoạt":["Ăn uống","Mua sắm","Lưu trú","Đi lại","Wifi 5G","Khác"],"Giáo dục":["Học phí","Khác"],"Đầu tư":["Bitcoin","Khác"],"Gia đình":["Hỗ trợ","Khác"],"Tình cảm":["Quà tặng","Khác"],"Sức khoẻ":["Khám chữa bệnh","Khác"]},"incomes":["Lương","Thu nhập khác"],"alloc":{"Sinh hoạt":25,"Giáo dục":25,"Đầu tư":25,"Gia đình":10,"Tình cảm":10,"Sức khoẻ":5},"tx":[],"limits":{},"settings":{"currency":"TWD"}};
 let data;try{data=JSON.parse(localStorage.getItem("financeBoardV1"))||structuredClone(defaults)}catch(e){data=structuredClone(defaults)}
@@ -1005,14 +1021,6 @@ function restore(e){const f=e.target.files?.[0];if(!f)return;const r=new FileRea
 // ===== INTERFACE LANGUAGE: Vietnamese / English / Traditional Chinese =====
 const LANGUAGE_KEY='pesLanguageV1';
 const UI_TEXT={
-"01. Tổng quan tài sản":{"en":"01. Asset overview","zh-TW":"01. 資產總覽"},
-"02. Quản lý dòng tiền":{"en":"02. Cash flow management","zh-TW":"02. 現金流管理"},
-"03. Ngân sách & phân bổ":{"en":"03. Budget & allocation","zh-TW":"03. 預算與分配"},
-"04. Đầu tư & tài sản":{"en":"04. Investments & assets","zh-TW":"04. 投資與資產"},
-"05. Quản lý khoản vay":{"en":"05. Loan management","zh-TW":"05. 貸款管理"},
-"06. Báo cáo tổng hợp":{"en":"06. Summary reports","zh-TW":"06. 綜合報表"},
-"07. Cài đặt & công cụ":{"en":"07. Settings & tools","zh-TW":"07. 設定與工具"},
-
 "Nền tảng quản lý kinh tế cá nhân":{"en":"Personal economic management platform","zh-TW":"個人經濟管理平台"},
 "Ngôn ngữ":{"en":"Language","zh-TW":"語言"},"Chọn đơn vị tiền tệ":{"en":"Select currency","zh-TW":"選擇貨幣"},"Chọn tháng":{"en":"Select month","zh-TW":"選擇月份"},"Nhập năm":{"en":"Enter year","zh-TW":"輸入年份"},"Năm":{"en":"Year","zh-TW":"年份"},
 "Thu nhập":{"en":"Income","zh-TW":"收入"},"Chi phí":{"en":"Expenses","zh-TW":"支出"},"Chi tiêu":{"en":"Spending","zh-TW":"支出"},"Nhập giao dịch":{"en":"Add transaction","zh-TW":"新增交易"},"Tháng đang chọn":{"en":"Selected month","zh-TW":"目前選擇月份"},"Nhóm chi phí":{"en":"Expense group","zh-TW":"支出群組"},"Danh mục":{"en":"Category","zh-TW":"類別"},"Số tiền":{"en":"Amount","zh-TW":"金額"},"Nhập số tiền":{"en":"Enter amount","zh-TW":"輸入金額"},"Ngày giao dịch":{"en":"Transaction date","zh-TW":"交易日期"},"Ngày vay":{"en":"Loan date","zh-TW":"借款日期"},"Ngày trả tiếp theo":{"en":"Next payment date","zh-TW":"下次還款日期"},"Ngày thanh toán":{"en":"Payment date","zh-TW":"付款日期"},"Chọn ngày":{"en":"Choose date","zh-TW":"選擇日期"},"Ban đầu":{"en":"Original amount","zh-TW":"原始金額"},"Kỳ tiếp theo":{"en":"Next payment","zh-TW":"下次付款"},"Trả gốc khoản vay":{"en":"Loan principal repayment","zh-TW":"償還貸款本金"},"Lãi vay":{"en":"Loan interest","zh-TW":"貸款利息"},"Lưu giao dịch":{"en":"Save transaction","zh-TW":"儲存交易"},
@@ -1375,20 +1383,7 @@ $('pesCalendar').addEventListener('click',e=>{if(e.target===$('pesCalendar'))$('
  setInterval(refreshLiveRates,60000);
 })();
 
-
-function showPESTab(key){
- const keys=['overview','cashflow','budget','investments','loans','reports','settings'];
- if(!keys.includes(key))key='overview';
- keys.forEach(k=>{
-  const panel=document.getElementById('panel-'+k),button=document.querySelector('.pes-tab[data-tab="'+k+'"]');
-  if(panel)panel.classList.toggle('active',k===key);
-  if(button){button.classList.toggle('active',k===key);button.setAttribute('aria-current',k===key?'page':'false');}
- });
- try{localStorage.setItem('pesActiveTab',key)}catch(e){}
- window.scrollTo({top:0,behavior:'auto'});
-}
-
-(function init(){showPESTab((()=>{try{return localStorage.getItem('pesActiveTab')||'overview'}catch(e){return 'overview'}})());if(!Array.isArray(data.loans))data.loans=[];syncBtcExpenseTransactions();$('loanDate').value=isoDate(new Date());$('entryDate').value=new Date().toISOString().slice(0,10);$('currency').value=data.settings.currency;render();$('btcDate').value=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Taipei'});$('btcCurrency').value=data.btcTrades?.length?(data.btcTrades[data.btcTrades.length-1].currency||'USD'):'USD';$('btcFx').value='1';renderBtcPortfolio();refreshDateButtons();refreshBtcMarket();fetchBtcDisplayRates();setInterval(refreshBtcMarket,60000);setInterval(fetchBtcDisplayRates,300000)})();
+(function init(){if(!Array.isArray(data.loans))data.loans=[];syncBtcExpenseTransactions();$('loanDate').value=isoDate(new Date());$('entryDate').value=new Date().toISOString().slice(0,10);$('currency').value=data.settings.currency;render();$('btcDate').value=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Taipei'});$('btcCurrency').value=data.btcTrades?.length?(data.btcTrades[data.btcTrades.length-1].currency||'USD'):'USD';$('btcFx').value='1';renderBtcPortfolio();refreshDateButtons();refreshBtcMarket();fetchBtcDisplayRates();setInterval(refreshBtcMarket,60000);setInterval(fetchBtcDisplayRates,300000)})();
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js').catch(err => console.warn('Không đăng ký được offline cache:', err));
