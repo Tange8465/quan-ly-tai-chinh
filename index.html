@@ -509,6 +509,21 @@ main>section .metric .v{
   }
 }
 
+
+/* PES v23: collapsible loan list and individual loan cards */
+#loanModule>.loan-list-section{margin-top:14px}
+#loanModule>.loan-list-section>summary{font-weight:800}
+#loanList{display:flex;flex-direction:column;gap:12px}
+#loanList>.loan-item{margin:0;padding:0;overflow:hidden}
+#loanList>.loan-item>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 16px;font-weight:800;list-style:none}
+#loanList>.loan-item>summary::-webkit-details-marker{display:none}
+#loanList>.loan-item>summary::before{content:"▶";display:inline-block;flex:0 0 18px;width:18px;color:var(--text,#f5f5f5);font-size:16px;line-height:1;text-align:center;transition:transform .18s ease}
+#loanList>.loan-item[open]>summary::before{transform:rotate(90deg)}
+#loanList>.loan-item>summary>span:first-of-type{flex:1;min-width:0}
+#loanList>.loan-item>.loan-item-content{padding:0 16px 16px}
+#loanList .loan-item-content>details{margin-top:12px}
+#loanList .loan-item-content>details>summary{font-weight:800}
+
 </style>
 </head>
 <body><main>
@@ -566,13 +581,17 @@ main>section .metric .v{
   <summary id="loanFormTitle">Thêm khoản vay</summary>
   <label>Tên khoản vay</label><input id="loanName" placeholder="Ví dụ: Vay mua xe">
   <label>Ngày vay</label><input id="loanDate" type="date" class="date-value"><button type="button" class="date-trigger" id="loanDateButton" onclick="openPESCalendar('loanDate')"></button>
+  <label>Loại tiền vay</label><select id="loanCurrency"><option value="USD">USD</option><option value="TWD">TWD</option><option value="VND">VND</option></select>
   <label>Số tiền vay</label><input id="loanAmount" type="number" min="0" step="any" inputmode="decimal">
   <div class="row"><div><label>Thời hạn (tháng)</label><input id="loanTerm" type="number" min="1" step="1"></div><div><label>Lãi suất năm (%)</label><input id="loanRate" type="number" min="0" step="any"></div></div>
   <label>Phương thức trả nợ</label><select id="loanMethod"><option value="equal">Trả góp đều</option><option value="principal">Gốc cố định, lãi giảm dần</option><option value="bullet">Trả lãi định kỳ, gốc cuối kỳ</option></select>
   <div class="row"><div><label>Số tiền trả định kỳ (nếu có)</label><input id="loanInstallment" type="number" min="0" step="any"></div><div><label>Ngày trả tiếp theo</label><input id="loanNextDate" type="date" class="date-value"><button type="button" class="date-trigger" id="loanNextDateButton" onclick="openPESCalendar('loanNextDate')"></button></div></div>
   <div class="row" style="margin-top:10px"><button class="primary" onclick="saveLoan()">Lưu khoản vay</button><button id="loanCancel" class="hidden" onclick="cancelLoanEdit()">Hủy sửa</button></div>
  </details>
- <div id="loanList" style="margin-top:12px"></div>
+ <details class="loan-list-section">
+  <summary>Các khoản vay</summary>
+  <div id="loanList" style="margin-top:12px"></div>
+ </details>
  
 </section>
 
@@ -806,52 +825,61 @@ function syncEditCategories(){
 }
 // ===== LOAN MANAGEMENT =====
 let loanEditingId=null;
-function loanFmt(n){return money(n)}
+function loanCurrency(loan){return ["USD","TWD","VND"].includes(loan.currency)?loan.currency:(data.settings.currency||"TWD")}
+function loanFmt(n,cur= data.settings.currency){const digits=cur==="USD"?2:0;return Number(n||0).toLocaleString('en-US',{minimumFractionDigits:digits,maximumFractionDigits:digits})+" "+cur}
+function loanFx(cur){return currencyRate(cur)}
+function loanToDisplay(n,cur,fx){const target=currencyRate(data.settings.currency),source=Number(fx)||loanFx(cur);if(cur===data.settings.currency)return Number(n)||0;if(!(target>0)||!(source>0))return null;return (Number(n)||0)/source*target}
 function loanOutstanding(loan){return Math.max(0,Number(loan.amount||0)-(loan.payments||[]).reduce((a,p)=>a+Number(p.principal||0),0))}
 function renderLoans(){
  if(!Array.isArray(data.loans))data.loans=[];
- const total=data.loans.reduce((a,l)=>a+loanOutstanding(l),0);
- $('loanMetrics').innerHTML=`<div class="metric"><div class="small">Số khoản vay</div><div class="v">${data.loans.length}</div></div><div class="metric"><div class="small">Tổng dư nợ còn lại</div><div class="v expense">${loanFmt(total)}</div></div>`;
+ const display=data.settings.currency;
+ const converted=data.loans.map(l=>loanToDisplay(loanOutstanding(l),loanCurrency(l),l.fxToUSD));
+ const total=converted.every(v=>v!==null)?converted.reduce((a,v)=>a+v,0):null;
+ $('loanMetrics').innerHTML=`<div class="metric"><div class="small">Số khoản vay</div><div class="v">${data.loans.length}</div></div><div class="metric"><div class="small">Tổng dư nợ còn lại (${display})</div><div class="v expense">${total===null?'—':loanFmt(total,display)}</div></div>`;
  $('loanList').innerHTML=data.loans.length?[...data.loans].map(l=>{
-  const balance=loanOutstanding(l),paid=(l.payments||[]).reduce((a,p)=>a+Number(p.principal||0)+Number(p.interest||0),0);
-  return `<div class="card"><div class="between"><b>${esc(l.name)}</b><b class="expense">${loanFmt(balance)}</b></div>
-  <div class="small">${translateValue('Ngày vay',activePESLang())}: ${esc(formatPESDate(l.date))} · ${translateValue('Ban đầu',activePESLang())}: ${loanFmt(l.amount)} · Còn nợ: ${loanFmt(balance)}</div>
-  <div class="small">${translateValue('Thời hạn:',activePESLang())} ${Number(l.term)||'—'} ${translateValue('tháng · Lãi suất:',activePESLang())} ${Number(l.rate)||0}${translateValue('%/năm · Đã thanh toán:',activePESLang())} ${loanFmt(paid)}</div>
+  const cur=loanCurrency(l),balance=loanOutstanding(l),paid=(l.payments||[]).reduce((a,p)=>a+Number(p.principal||0)+Number(p.interest||0),0);
+  const paymentHistory=(l.payments||[]).length?[...l.payments].reverse().map(p=>{const pc=p.currency||cur;return `<div class="listitem"><b>${esc(formatPESDate(p.date))}</b><div class="small">${translateValue('Gốc:',activePESLang())} ${loanFmt(p.principal,pc)} · ${translateValue('Lãi:',activePESLang())} ${loanFmt(p.interest,pc)} · ${translateValue('Tổng:',activePESLang())} ${loanFmt(Number(p.principal)+Number(p.interest),pc)}</div></div>`}).join(''):`<p class="muted">${translateValue('Chưa có lịch sử thanh toán.',activePESLang())}</p>`;
+  return `<details class="card loan-item"><summary><span>${esc(l.name)}</span><span class="expense">${loanFmt(balance,cur)}</span></summary><div class="loan-item-content">
+  <div class="small">${translateValue('Loại tiền vay:',activePESLang())} ${cur} · ${translateValue('Ngày vay',activePESLang())}: ${esc(formatPESDate(l.date))} · ${translateValue('Ban đầu',activePESLang())}: ${loanFmt(l.amount,cur)} · ${translateValue('Còn nợ:',activePESLang())} ${loanFmt(balance,cur)}</div>
+  <div class="small">${translateValue('Thời hạn:',activePESLang())} ${Number(l.term)||'—'} ${translateValue('tháng · Lãi suất:',activePESLang())} ${Number(l.rate)||0}${translateValue('%/năm · Đã thanh toán:',activePESLang())} ${loanFmt(paid,cur)}</div>
   <div class="small">${translateValue('Phương thức:',activePESLang())} ${esc(translateValue(({equal:'Trả góp đều',principal:'Gốc cố định, lãi giảm dần',bullet:'Trả lãi định kỳ, gốc cuối kỳ'})[l.method]||'—',activePESLang()))} · ${translateValue('Kỳ tiếp theo',activePESLang())}: ${esc(formatPESDate(l.nextDate))}</div>
   <details><summary>${translateValue('Thanh toán khoản vay',activePESLang())}</summary>
    <label>${translateValue('Ngày thanh toán',activePESLang())}</label><input id="payDate_${l.id}" type="date" class="date-value" value="${isoDate(new Date())}"><button type="button" class="date-trigger" id="payDate_${l.id}Button" onclick="openPESCalendar('payDate_${l.id}')"></button>
-   <div class="row"><div><label>${translateValue('Tiền gốc',activePESLang())}</label><input id="payPrincipal_${l.id}" type="number" min="0" step="any" placeholder="0"></div><div><label>${translateValue('Tiền lãi',activePESLang())}</label><input id="payInterest_${l.id}" type="number" min="0" step="any" placeholder="0"></div></div>
+   <div class="row"><div><label>${translateValue('Tiền gốc',activePESLang())} (${cur})</label><input id="payPrincipal_${l.id}" type="number" min="0" step="any" placeholder="0"></div><div><label>${translateValue('Tiền lãi',activePESLang())} (${cur})</label><input id="payInterest_${l.id}" type="number" min="0" step="any" placeholder="0"></div></div>
    <label>${translateValue('Nhóm chi phí',activePESLang())}</label><select id="loanExpenseGroup_${l.id}">${data.groups.map(g=>`<option value="${esc(g)}" ${g===data.groups[0]?'selected':''}>${esc(translateValue(g,activePESLang()))}</option>`).join('')}</select>
-   <p class="notice">${translateValue('Tổng dòng tiền ra:',activePESLang())} <b id="payTotal_${l.id}">0</b>. ${translateValue('Cả tiền gốc và tiền lãi đều được tính vào chi phí.',activePESLang())}</p>
+   <p class="notice">${translateValue('Tổng dòng tiền ra:',activePESLang())} <b id="payTotal_${l.id}">0 ${cur}</b>. ${translateValue('Cả tiền gốc và tiền lãi đều được tính vào chi phí.',activePESLang())}</p>
    <button class="primary" style="width:100%" onclick="recordLoanPayment(${l.id})">${translateValue('Ghi nhận thanh toán',activePESLang())}</button>
   </details>
-  ${(l.payments||[]).length?`<details><summary>${translateValue('Lịch sử thanh toán (',activePESLang())}${l.payments.length})</summary>${[...l.payments].reverse().map(p=>`<div class="listitem"><b>${esc(formatPESDate(p.date))}</b><div class="small">${translateValue('Gốc:',activePESLang())} ${loanFmt(p.principal)} · ${translateValue('Lãi:',activePESLang())} ${loanFmt(p.interest)} · ${translateValue('Tổng:',activePESLang())} ${loanFmt(Number(p.principal)+Number(p.interest))}</div></div>`).join('')}</details>`:''}
-  <div class="actions"><button onclick="editLoan(${l.id})">Sửa</button><button class="danger" onclick="deleteLoan(${l.id})">Xóa</button></div></div>`;
+  <details><summary>${translateValue('Lịch sử thanh toán',activePESLang())} (${(l.payments||[]).length})</summary>${paymentHistory}</details>
+  <div class="actions"><button onclick="editLoan(${l.id})">Sửa</button><button class="danger" onclick="deleteLoan(${l.id})">Xóa</button></div></div></details>`;
  }).join(''):`<p class="muted">${translateValue('Chưa có khoản vay.',activePESLang())}</p>`;
  refreshDateButtons();
  if(typeof translatePage==='function')translatePage(activePESLang());
 }
 function saveLoan(){
- const name=$('loanName').value.trim(),date=$('loanDate').value,amount=Number($('loanAmount').value),term=Number($('loanTerm').value),rate=Number($('loanRate').value),method=$('loanMethod').value;
- if(!name||!date||!(amount>0)||!(term>0)||rate<0)return alert('Vui lòng nhập tên, ngày vay, số tiền, thời hạn và lãi suất hợp lệ.');
- const item={id:loanEditingId||Date.now(),name,date,amount,term,rate,method,installment:Number($('loanInstallment').value)||0,nextDate:$('loanNextDate').value,payments:loanEditingId?(data.loans.find(x=>x.id===loanEditingId)?.payments||[]):[]};
+ const name=$('loanName').value.trim(),date=$('loanDate').value,amount=Number($('loanAmount').value),term=Number($('loanTerm').value),rate=Number($('loanRate').value),method=$('loanMethod').value,currency=$('loanCurrency').value,fx=loanFx(currency);
+ if(!name||!date||!(amount>0)||!(term>0)||rate<0)return alert('Vui lòng nhập tên, ngày vay, loại tiền, số tiền, thời hạn và lãi suất hợp lệ.');
+ if(!(fx>0))return alert('Chưa có tỷ giá cho loại tiền vay đã chọn. Hãy kết nối mạng rồi thử lại.');
+ const previous=loanEditingId?data.loans.find(x=>x.id===loanEditingId):null;
+ if(previous&&currency!==loanCurrency(previous)&&(previous.payments||[]).length)return alert('Không thể đổi loại tiền của khoản vay đã có lịch sử thanh toán.');
+ const item={id:loanEditingId||Date.now(),name,date,amount,term,rate,method,currency,fxToUSD:fx,installment:Number($('loanInstallment').value)||0,nextDate:$('loanNextDate').value,payments:previous?(previous.payments||[]):[]};
  if(loanEditingId){const i=data.loans.findIndex(x=>x.id===loanEditingId);if(i>=0)data.loans[i]=item}else data.loans.push(item);
  cancelLoanEdit();persist();renderLoans();
 }
-function editLoan(id){const l=data.loans.find(x=>x.id===id);if(!l)return;loanEditingId=id;$('loanName').value=l.name;$('loanDate').value=l.date;$('loanAmount').value=l.amount;$('loanTerm').value=l.term;$('loanRate').value=l.rate;$('loanMethod').value=l.method;$('loanInstallment').value=l.installment||'';$('loanNextDate').value=l.nextDate||'';$('loanFormTitle').textContent='Sửa khoản vay';$('loanCancel').classList.remove('hidden');$('loanModule').scrollIntoView({behavior:'smooth',block:'start'});}
-function cancelLoanEdit(){loanEditingId=null;['loanName','loanDate','loanAmount','loanTerm','loanRate','loanInstallment','loanNextDate'].forEach(id=>$(id).value='');$('loanMethod').value='equal';$('loanFormTitle').textContent='Thêm khoản vay';$('loanCancel').classList.add('hidden');}
+function editLoan(id){const l=data.loans.find(x=>x.id===id);if(!l)return;loanEditingId=id;$('loanName').value=l.name;$('loanDate').value=l.date;$('loanCurrency').value=loanCurrency(l);$('loanAmount').value=l.amount;$('loanTerm').value=l.term;$('loanRate').value=l.rate;$('loanMethod').value=l.method;$('loanInstallment').value=l.installment||'';$('loanNextDate').value=l.nextDate||'';$('loanFormTitle').textContent='Sửa khoản vay';$('loanCancel').classList.remove('hidden');$('loanModule').scrollIntoView({behavior:'smooth',block:'start'});}
+function cancelLoanEdit(){loanEditingId=null;['loanName','loanDate','loanAmount','loanTerm','loanRate','loanInstallment','loanNextDate'].forEach(id=>$(id).value='');$('loanCurrency').value=data.settings.currency||'TWD';$('loanMethod').value='equal';$('loanFormTitle').textContent='Thêm khoản vay';$('loanCancel').classList.add('hidden');}
 function deleteLoan(id){const l=data.loans.find(x=>x.id===id);if(!l)return;const count=(l.payments||[]).length;const linked=(data.tx||[]).filter(t=>Number(t.loanId)===Number(id)).length;const warning=count?`\n\nKhoản vay có ${count} lần thanh toán. Các giao dịch gốc/lãi liên kết (${linked} dòng) cũng sẽ bị xóa khỏi lịch sử giao dịch.`:'';if(confirm(`Bạn có chắc muốn xóa khoản vay “${l.name}”?${warning}\n\nThao tác này không thể hoàn tác.`)){data.loans=data.loans.filter(x=>Number(x.id)!==Number(id));data.tx=(data.tx||[]).filter(t=>Number(t.loanId)!==Number(id));if(loanEditingId===id)cancelLoanEdit();persist();render();renderLoans();}}
 function recordLoanPayment(id){
  const l=data.loans.find(x=>x.id===id);if(!l)return;
- const date=$('payDate_'+id).value,principal=Number($('payPrincipal_'+id).value)||0,interest=Number($('payInterest_'+id).value)||0,total=principal+interest,rate=currencyRate(data.settings.currency),group=$('loanExpenseGroup_'+id)?.value;
+ const date=$('payDate_'+id).value,principal=Number($('payPrincipal_'+id).value)||0,interest=Number($('payInterest_'+id).value)||0,total=principal+interest,cur=loanCurrency(l),rate=loanFx(cur),group=$('loanExpenseGroup_'+id)?.value;
  if(!date||total<=0||principal<0||interest<0)return alert('Nhập ngày và số tiền gốc/lãi hợp lệ.');
  if(principal>loanOutstanding(l)+1e-8)return alert('Tiền gốc thanh toán vượt dư nợ còn lại.');
  if(!data.groups.includes(group))return alert('Vui lòng chọn nhóm chi phí hợp lệ.');
- if(!rate)return alert('Chưa có tỷ giá. Hãy kết nối mạng rồi thử lại.');
+ if(!(rate>0))return alert('Chưa có tỷ giá cho loại tiền vay. Hãy kết nối mạng rồi thử lại.');
  const pid=Date.now();
- l.payments.push({id:pid,date,principal,interest,currency:data.settings.currency,fxToUSD:rate,expenseGroup:group});
- if(principal>0)data.tx.push({id:pid+1,type:'expense',group,category:'Trả gốc khoản vay',amount:principal,date,currency:data.settings.currency,fxToUSD:rate,fxCapturedAt:new Date().toISOString(),fxStatus:'captured',createdAt:new Date().toISOString(),loanId:id,loanPaymentId:pid,loanPart:'principal'});
- if(interest>0)data.tx.push({id:pid+2,type:'expense',group,category:'Lãi vay',amount:interest,date,currency:data.settings.currency,fxToUSD:rate,fxCapturedAt:new Date().toISOString(),fxStatus:'captured',createdAt:new Date().toISOString(),loanId:id,loanPaymentId:pid,loanPart:'interest'});
+ l.payments.push({id:pid,date,principal,interest,currency:cur,fxToUSD:rate,expenseGroup:group});
+ if(principal>0)data.tx.push({id:pid+1,type:'expense',group,category:'Trả gốc khoản vay',amount:principal,date,currency:cur,fxToUSD:rate,fxCapturedAt:new Date().toISOString(),fxStatus:'captured',createdAt:new Date().toISOString(),loanId:id,loanPaymentId:pid,loanPart:'principal'});
+ if(interest>0)data.tx.push({id:pid+2,type:'expense',group,category:'Lãi vay',amount:interest,date,currency:cur,fxToUSD:rate,fxCapturedAt:new Date().toISOString(),fxStatus:'captured',createdAt:new Date().toISOString(),loanId:id,loanPaymentId:pid,loanPart:'interest'});
  persist();render();renderLoans();alert('Đã ghi nhận thanh toán. Cả tiền gốc và tiền lãi đã được tính vào chi phí; tiền gốc đồng thời giảm dư nợ.');
 }
 
@@ -1073,7 +1101,7 @@ const UI_TEXT={
  ,"Xóa":{"en":"Delete","zh-TW":"刪除"}
  ,"Hủy":{"en":"Cancel","zh-TW":"取消"}
  ,"Lưu":{"en":"Save","zh-TW":"儲存"}
-
+,"Loại tiền vay":{"en":"Loan currency","zh-TW":"借款貨幣"},"Các khoản vay":{"en":"Loans","zh-TW":"貸款項目"},"Lịch sử thanh toán":{"en":"Payment history","zh-TW":"付款紀錄"},"Chưa có lịch sử thanh toán.":{"en":"No payment history yet.","zh-TW":"尚無付款紀錄"},"Loại tiền vay:":{"en":"Loan currency:","zh-TW":"借款貨幣："},"Còn nợ:":{"en":"Outstanding:","zh-TW":"剩餘債務："}
 };
 function canonicalText(value){const t=value.trim();for(const [vi,langs] of Object.entries(UI_TEXT)){if(t===vi||t===langs.en||t===langs['zh-TW'])return vi;}return t;}
 function translateValue(value,lang){const lead=value.match(/^\s*/)?.[0]||'',trail=value.match(/\s*$/)?.[0]||'',core=value.trim();let vi=canonicalText(core);let out=UI_TEXT[vi]?.[lang]||vi;if(/^Tháng \d+$/.test(vi)){const n=vi.match(/\d+/)[0];out=lang==='en'?'Month '+n:lang==='zh-TW'?'月份 '+n:vi;}return lead+out+trail;}
