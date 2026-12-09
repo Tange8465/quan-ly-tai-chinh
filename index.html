@@ -552,21 +552,57 @@ main>section .metric .v{
 
 
 
-/* PES main navigation: seven mobile-friendly tabs */
-.pes-main-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:14px 0 12px;position:sticky;top:0;z-index:30;padding:8px 0;background:var(--bg, #111);}
-.pes-main-tab{min-width:0;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:11px;padding:10px 5px;font-size:12px;font-weight:700;line-height:1.25;white-space:normal;}
-.pes-main-tab.active{background:var(--primary,#b58b43);border-color:var(--primary,#b58b43);color:#17130c;}
-.pes-tab-panel{display:none;}
-.pes-tab-panel.active{display:block;}
-.pes-tab-panel>section,.pes-tab-panel>.assets-overview{margin-top:0;}
-@media(min-width:700px){.pes-main-tabs{grid-template-columns:repeat(7,minmax(0,1fr));}.pes-main-tab{font-size:13px;padding:11px 6px;}}
+/* PES navigation and responsive dashboard refinement */
+.pes-main-tabs{
+ display:flex; flex-wrap:nowrap; align-items:center; gap:8px;
+ margin:14px -2px 16px; padding:9px 2px 11px;
+ position:sticky; top:0; z-index:30; background:var(--bg,#111);
+ overflow-x:auto; overflow-y:hidden; -webkit-overflow-scrolling:touch;
+ scrollbar-width:none; scroll-snap-type:x proximity;
+}
+.pes-main-tabs::-webkit-scrollbar{display:none}
+.pes-main-tab{
+ flex:0 0 auto; min-width:104px; min-height:46px; padding:11px 15px;
+ border:1px solid #3b3b40; border-radius:13px; background:#202023;
+ color:var(--text,#f5f5f5); font-size:13px; font-weight:700;
+ line-height:1.2; white-space:nowrap; letter-spacing:-.1px;
+ scroll-snap-align:start; transition:background .18s,border-color .18s,transform .18s;
+}
+.pes-main-tab.active{
+ background:var(--primary,#b58b43); border-color:var(--primary,#b58b43);
+ color:#17130c; box-shadow:0 3px 10px rgba(181,139,67,.16);
+}
+.pes-main-tab:active{transform:scale(.98)}
+.pes-tab-panel{display:none; min-width:0; animation:pesPanelIn .18s ease-out}
+.pes-tab-panel.active{display:block}
+.pes-tab-panel>section,.pes-tab-panel>.assets-overview{margin-top:0}
+#totalAssetsSection{padding:16px; border-radius:18px}
+#totalAssetsSection h2{font-size:19px; margin-bottom:15px}
+.assets-hero{border-radius:16px; padding:18px;}
+.assets-total{font-size:clamp(27px,7vw,36px); line-height:1.15; letter-spacing:-.7px; overflow-wrap:anywhere}
+.assets-line{min-height:66px; padding:13px 2px; gap:12px}
+.assets-line .amount{font-size:15px; font-weight:750; text-align:right; overflow-wrap:anywhere}
+.assets-pnl-grid{gap:9px}
+.assets-pnl{border:1px solid #38383d; border-radius:13px; padding:13px}
+@keyframes pesPanelIn{from{opacity:.65;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+@media(min-width:700px){
+ .pes-main-tabs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));overflow:visible;margin-left:0;margin-right:0}
+ .pes-main-tab{min-width:0;width:100%;padding:12px 6px;font-size:13px}
+}
+@media(max-width:420px){
+ .pes-main-tab{min-width:100px;padding:11px 13px;font-size:12px}
+ #totalAssetsSection{padding:13px}
+ .assets-hero{padding:15px}
+ .assets-line .amount{font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){.pes-tab-panel{animation:none}.pes-main-tab{transition:none}}
 
 </style>
 </head>
 <body><main>
 <header class="top"><div class="brand-title"><h1>PERSONAL ECONOMIC SYSTEM</h1><div class="sub" data-i18n="Nền tảng quản lý kinh tế cá nhân">Nền tảng quản lý kinh tế cá nhân</div></div></header>
 <nav class="pes-main-tabs" id="pesMainTabs" aria-label="PES sections">
- <button type="button" class="pes-main-tab active" data-tab="overview" data-i18n="Tổng quan">Tổng quan</button>
+ <button type="button" class="pes-main-tab active" aria-selected="true" data-tab="overview" data-i18n="Tổng quan">Tổng quan</button>
  <button type="button" class="pes-main-tab" data-tab="cashflow" data-i18n="Dòng tiền">Dòng tiền</button>
  <button type="button" class="pes-main-tab" data-tab="budget" data-i18n="Ngân sách">Ngân sách</button>
  <button type="button" class="pes-main-tab" data-tab="investments" data-i18n="Đầu tư">Đầu tư</button>
@@ -1428,12 +1464,12 @@ function buildPESMainTabs(){
   ['settings',[settings]]
  ];
  const panels={};
- for(const [key,nodes] of groups){const panel=document.createElement('div');panel.className='pes-tab-panel'+(key==='overview'?' active':'');panel.dataset.panel=key;panels[key]=panel;root.appendChild(panel);for(const node of nodes)if(node&&node.parentElement===root)panel.appendChild(node);}
+ for(const [key,nodes] of groups){const panel=document.createElement('div');panel.className='pes-tab-panel'+(key==='overview'?' active':'');panel.dataset.panel=key;panel.setAttribute('role','tabpanel');panel.setAttribute('aria-label',key);panels[key]=panel;root.appendChild(panel);for(const node of nodes)if(node&&node.parentElement===root)panel.appendChild(node);}
  // Move income allocation into its own dedicated Budget tab without duplicating data or handlers.
  if(income){const allocation=[...income.querySelectorAll('details')].find(d=>(d.querySelector(':scope > summary')?.textContent||'').trim().startsWith('Phân bổ thu nhập'));if(allocation)panels.budget.appendChild(allocation);}
  // Keep opening cash and manual asset editor with the investment tools, not on the overview card.
  const assetTools=assets?.querySelector('.assets-tools');if(assetTools)panels.investments.insertBefore(assetTools,investments||null);
- nav.addEventListener('click',e=>{const btn=e.target.closest('[data-tab]');if(!btn)return;const key=btn.dataset.tab;nav.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b===btn));root.querySelectorAll('[data-panel]').forEach(p=>p.classList.toggle('active',p.dataset.panel===key));try{sessionStorage.setItem('pesActiveTab',key)}catch(err){}});
+ nav.addEventListener('click',e=>{const btn=e.target.closest('[data-tab]');if(!btn)return;const key=btn.dataset.tab;nav.querySelectorAll('[data-tab]').forEach(b=>{const active=b===btn;b.classList.toggle('active',active);b.setAttribute('aria-selected',String(active));});root.querySelectorAll('[data-panel]').forEach(p=>p.classList.toggle('active',p.dataset.panel===key));try{sessionStorage.setItem('pesActiveTab',key)}catch(err){}});
  let initial='overview';try{const saved=sessionStorage.getItem('pesActiveTab');if(saved&&panels[saved])initial=saved;}catch(err){}
  nav.querySelector(`[data-tab="${initial}"]`)?.click();
  root.dataset.built='1';
