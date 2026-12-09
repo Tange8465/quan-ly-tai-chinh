@@ -660,7 +660,7 @@ data.tx.forEach(t=>{
 });
 data.meta.schemaVersion=PES_SCHEMA_VERSION;
 let selected="Sinh hoạt",type="expense",filter="all",editingId=null;
-const $=id=>document.getElementById(id), money=n=>Number(n||0).toLocaleString("en-US")+" "+(data.settings?.currency||"TWD"), monthKey=()=>new Date().toLocaleDateString("sv-SE",{timeZone:"Asia/Taipei"}).slice(0,7);
+const $=id=>document.getElementById(id), money=n=>{const cur=data.settings?.currency||"TWD",digits=cur==="USD"?2:0;return Number(n||0).toLocaleString("en-US",{minimumFractionDigits:digits,maximumFractionDigits:digits})+" "+cur}, monthKey=()=>new Date().toLocaleDateString("sv-SE",{timeZone:"Asia/Taipei"}).slice(0,7);
 function currencyRate(cur){const rates=(typeof btcDisplayRates!=="undefined"&&btcDisplayRates)||{USD:1};const r=Number(rates[cur]);return r>0?r:null;}
 function convertTxAmount(t,target=data.settings.currency){const targetRate=currencyRate(target),fx=Number(t.fxToUSD);if(!(targetRate>0)||!(fx>0)||!Number.isFinite(fx)){return null;}return (Number(t.amount)||0)/fx*targetRate;}
 function allocationTotal(exceptGroup=null,newValue=null){return data.groups.reduce((s,g)=>s+(g===exceptGroup?newValue:(Number(data.alloc[g])||0)),0);}
