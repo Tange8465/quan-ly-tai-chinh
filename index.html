@@ -1205,7 +1205,19 @@ function translateSubtree(root,lang){
  for(const el of elements)for(const a of attrs){const v=el.getAttribute?.(a);if(v){const next=translateValue(v,lang);if(next!==v)el.setAttribute(a,next);}}
 }
 function translatePage(lang){document.documentElement.lang=lang==='zh-TW'?'zh-Hant':lang;document.title='PERSONAL ECONOMIC SYSTEM';translateSubtree(document.body,lang);const status=document.getElementById('languageSelect');if(status)status.value=lang;}
-// Dynamic content is translated explicitly by its render function; no mutation observer.
+// Observe dynamically rendered sections, records, options and status messages so language
+// changes remain consistent after adding/editing transactions or loans.
+(function observeDynamicTranslations(){
+ if(!document.body||window.pesLanguageObserver)return;
+ window.pesLanguageObserver=new MutationObserver(records=>{
+  const lang=activePESLang();
+  for(const record of records){
+   if(record.type==='characterData')translateSubtree(record.target,lang);
+   else for(const node of record.addedNodes)translateSubtree(node,lang);
+  }
+ });
+ window.pesLanguageObserver.observe(document.body,{subtree:true,childList:true,characterData:true});
+})();
 function setLanguage(lang){if(!['vi','en','zh-TW'].includes(lang))lang='vi';try{localStorage.setItem(LANGUAGE_KEY,lang)}catch(e){}translatePage(lang);const l=document.getElementById('calcFxLeftCur'),r=document.getElementById('calcFxRightCur');if(l&&r){document.getElementById('calcFxLeftLabel').textContent=(lang==='en'?'Amount':lang==='zh-TW'?'金額':'Số tiền')+' ('+l.value+')';document.getElementById('calcFxRightLabel').textContent=(lang==='en'?'Amount':lang==='zh-TW'?'金額':'Số tiền')+' ('+r.value+')';document.getElementById('calcFxRateLabel').textContent=(lang==='en'?'Exchange rate · 1 ':lang==='zh-TW'?'匯率 · 1 ':'Tỷ giá · 1 ')+l.value+' = '+r.value;}if(typeof window.pesRefreshFxLanguage==='function')window.pesRefreshFxLanguage();if(typeof refreshDateButtons==='function')refreshDateButtons();}
 (function initLanguage(){let lang='vi';try{lang=localStorage.getItem(LANGUAGE_KEY)||'vi'}catch(e){}setLanguage(lang);})();
 let pesCalendarTarget=null,pesCalendarSelected=null,pesCalendarView=null;
