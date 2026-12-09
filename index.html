@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>PERSONAL ECONOMIC SYSTEM</title>
 <style>
-:root{color-scheme:dark;--bg:#111111;--panel:#1c1c1e;--panel2:#29292c;--line:#3a3a3d;--text:#f5f3ee;--muted:#aaa8a2;--green:#32c48d;--red:#ff6878;--blue:#d6b56d}
+:root{color-scheme:dark;--bg:#111111;--panel:#1c1c1e;--panel2:#29292c;--line:#3a3a3d;--text:#f5f3ee;--muted:#aaa8a2;--green:#32c48d;--red:#ff6878;--blue:#aeb4bf}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 14px calc(28px + env(safe-area-inset-bottom))}
 main{max-width:760px;margin:auto}.top{display:grid;grid-template-columns:minmax(0,1fr);align-items:center;gap:8px;padding:34px 2px 10px;min-height:0}.top h1{font-size:clamp(20px,5.2vw,24px);margin:0;text-align:center;letter-spacing:-.4px;line-height:1.16}.brand-title{grid-column:1;grid-row:1;width:100%;min-width:0;text-align:center;align-self:center}.brand-title .sub{text-align:center;white-space:nowrap;font-size:clamp(11px,3.25vw,14px);margin-top:6px}.legend-dot{display:inline-block;width:8px;height:8px;border-radius:50%;vertical-align:middle;margin-right:4px}.legend-income{background:var(--green)}.legend-expense{background:var(--red)}.currency-select{width:100%;min-width:0;max-width:none;margin:0;padding:9px 8px;font-size:13px}.sub{color:var(--muted);font-size:12px;margin-top:4px}.language-picker{grid-column:2;grid-row:1;justify-self:end;align-self:end;width:100%;max-width:148px;margin:0 0 2px}.language-picker label{display:block;font-size:clamp(11px,3.25vw,14px);margin:0 0 3px;color:var(--muted)}.language-picker select{display:block;width:100%;min-width:0;max-width:100%;min-height:32px;padding:4px 18px 4px 7px;font-size:15px;line-height:1.2;border-radius:8px;background:#222224;border-color:#454549}
 @media (max-width:560px){
@@ -24,13 +24,13 @@ section,.card{background:var(--panel);border:1px solid var(--line);border-radius
 h2{font-size:17px;margin:0 0 13px}.muted{color:var(--muted)}.small{font-size:12px;color:var(--muted)}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.metric{background:#262629;border-radius:13px;padding:12px;min-width:0}.metric .v{font-size:21px;font-weight:750;margin-top:6px;overflow-wrap:anywhere}.income{color:var(--green)}.expense{color:var(--red)}
 button,select,input{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:11px;min-height:42px}
-button{cursor:pointer;font-weight:650}button.primary{background:#b18a45;border-color:#b18a45;color:#171717}button.danger{color:#ff8a96}button.ghost{background:transparent}button:active{opacity:.75}
+button{cursor:pointer;font-weight:650}button.primary{background:#d1d5db;border-color:#d1d5db;color:#111111}button.danger{color:#ff8a96}button.ghost{background:transparent}button:active{opacity:.75}
 input,select{width:100%;min-width:0}
 input[type="date"]{display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box;-webkit-appearance:none;appearance:none}
 label{display:block;font-size:12px;color:var(--muted);margin:8px 0 5px}
 .row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.row .fit{flex:0 0 auto}.between{display:flex;align-items:center;justify-content:space-between;gap:10px}
 details{border:1px solid var(--line);border-radius:12px;margin-top:10px;padding:11px}summary{font-weight:650;cursor:pointer}
-.pills{display:flex;gap:7px;flex-wrap:wrap}.pills button{flex:1}.active{border-color:var(--blue);background:#3a3020}
+.pills{display:flex;gap:7px;flex-wrap:wrap}.pills button{flex:1}.active{border-color:var(--blue);background:#303238}
 .group{padding:12px;border:1px solid var(--line);border-radius:12px;text-align:left;background:var(--panel2)}
 .group.active{border:2px solid var(--blue)}.listitem{padding:11px 0;border-bottom:1px solid var(--line)}.listitem:last-child{border:0}
 .barwrap{height:190px;display:flex;align-items:end;gap:5px;padding:8px 0 0;margin-bottom:10px}.monthbar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:end;height:100%;gap:5px;min-width:0}.bars{height:150px;width:100%;display:flex;align-items:end;justify-content:center;gap:2px}.bar{width:42%;min-height:2px;border-radius:4px 4px 0 0}.bar.in{background:var(--green)}.bar.out{background:var(--red)}.monthbar span{font-size:10px;color:var(--muted)}
@@ -569,8 +569,8 @@ main>section .metric .v{
  scroll-snap-align:start; transition:background .18s,border-color .18s,transform .18s;
 }
 .pes-main-tab.active{
- background:var(--primary,#b58b43); border-color:var(--primary,#b58b43);
- color:#17130c; box-shadow:0 3px 10px rgba(181,139,67,.16);
+ background:#d1d5db; border-color:#d1d5db;
+ color:#111111; box-shadow:none;
 }
 .pes-main-tab:active{transform:scale(.98)}
 .pes-tab-panel{display:none; min-width:0; animation:pesPanelIn .18s ease-out}
@@ -597,6 +597,32 @@ main>section .metric .v{
 }
 @media(prefers-reduced-motion:reduce){.pes-tab-panel{animation:none}.pes-main-tab{transition:none}}
 
+</style>
+<style>
+/* PES unified surface: remove card/box segmentation while retaining readable hierarchy */
+main>section, section, .card{
+  background:transparent!important; border:0!important; border-radius:0!important;
+  box-shadow:none!important; padding:18px 2px!important; margin:0!important;
+}
+main>section+section{border-top:1px solid #303034!important}
+main>section>h2, main>section>.between>h2{border-bottom:0!important;padding-bottom:4px!important}
+main>section .metric, .metric{
+  background:transparent!important; border:0!important; border-radius:0!important;
+  box-shadow:none!important; padding:10px 2px!important;
+}
+main>section .grid{gap:0 18px!important}
+main>section .grid .metric:nth-child(odd){border-right:1px solid #303034!important;padding-right:12px!important}
+main>section .grid .metric:nth-child(even){padding-left:12px!important}
+main>section details, details{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:12px 0!important}
+main>section details+details{border-top:1px solid #303034!important}
+main>section .group,.group{background:transparent!important;border:0!important;border-bottom:1px solid #303034!important;border-radius:0!important}
+main>section .group.active,.group.active{border:0!important;border-bottom:2px solid #aeb4bf!important;background:#202023!important}
+main>section .settings-group,.settings-group{background:transparent!important;border:0!important;border-radius:0!important}
+.settings-backup{border:0!important;border-top:1px solid #303034!important;border-radius:0!important}
+.pes-settings .settings-heading-icon{background:#29292c!important;color:#d5d5d8!important;border:0!important}
+.pes-settings .settings-group{background:transparent!important;border:0!important;border-radius:0!important;padding:10px 2px!important}
+.pes-settings .settings-actions{border-top:1px solid #303034!important}
+@media(max-width:420px){main>section .grid{gap:0 12px!important}}
 </style>
 </head>
 <body><main>
