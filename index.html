@@ -1269,7 +1269,13 @@ const UI_TEXT={
 ,"Ngôn ngữ":{en:"Language",'zh-TW':"語言"}
 ,"繁體中文":{en:"Traditional Chinese",'zh-TW':"繁體中文"}
 ,"English":{en:"English",'zh-TW':"英文"}
-,"Tiếng Việt":{en:"Vietnamese",'zh-TW':"越南語"}
+,"Tiếng Việt":{en:"Vietnamese",'zh-TW':"越南語"},
+/* Central language dictionary: transaction form headings and actions */
+"Nhập thu nhập":{en:"Add income",'zh-TW':"新增收入"},
+"Danh mục thu nhập":{en:"Income category",'zh-TW':"收入類別"},
+"Lưu thu nhập":{en:"Save income",'zh-TW':"儲存收入"},
+"Nhập chi phí":{en:"Add expense",'zh-TW':"新增支出"},
+"Lưu chi phí":{en:"Save expense",'zh-TW':"儲存支出"}
 };
 function canonicalText(value){const t=value.trim();for(const [vi,langs] of Object.entries(UI_TEXT)){if(t===vi||t===langs.en||t===langs['zh-TW'])return vi;}return t;}
 function translateValue(value,lang){const lead=value.match(/^\s*/)?.[0]||'',trail=value.match(/\s*$/)?.[0]||'',core=value.trim();let vi=canonicalText(core);let out=UI_TEXT[vi]?.[lang]||vi;if(/^Tháng \d+$/.test(vi)){const n=vi.match(/\d+/)[0];out=lang==='en'?'Month '+n:lang==='zh-TW'?'月份 '+n:vi;}return lead+out+trail;}
