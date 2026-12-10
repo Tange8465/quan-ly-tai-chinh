@@ -605,12 +605,12 @@ main details.compact-report-details > summary.compact-report-title {
 </div>
 <div class="metric fx-rate">
 <label id="calcFxRateLabel">Tỷ giá · 1 USD = VND</label>
-<input aria-label="Tỷ giá tự động cập nhật" id="calcFxRate" min="0" readonly="" step="any" type="number" value="26000"/>
+<input aria-label="Tỷ giá tự động cập nhật" id="calcFxRate" min="0" readonly="" step="1" type="number" value="26000"/>
 </div>
 <div class="fx-row fx-amount-row" style="margin-top:12px">
-<div class="fx-side"><label id="calcFxLeftLabel">Số tiền (USD)</label><input id="calcFxLeftAmount" inputmode="decimal" placeholder="Nhập số tiền" step="any" type="number"/></div>
+<div class="fx-side"><label id="calcFxLeftLabel">Số tiền (USD)</label><input id="calcFxLeftAmount" inputmode="decimal" placeholder="Nhập số tiền" step="1" type="number"/></div>
 <div aria-hidden="true" class="fx-equals">⇄</div>
-<div class="fx-side"><label id="calcFxRightLabel">Số tiền (VND)</label><input id="calcFxRightAmount" inputmode="decimal" placeholder="Nhập số tiền" step="any" type="number"/></div>
+<div class="fx-side"><label id="calcFxRightLabel">Số tiền (VND)</label><input id="calcFxRightAmount" inputmode="decimal" placeholder="Nhập số tiền" step="1" type="number"/></div>
 </div>
 <div class="between" style="gap:10px;align-items:center;margin-top:10px"><p class="notice" id="calcFxStatus" style="margin:0;flex:1">Đang dùng tỷ giá tham chiếu; hệ thống tiếp tục cập nhật tỷ giá trực tuyến.</p></div>
 </section>
@@ -1373,13 +1373,13 @@ if ('serviceWorker' in navigator) {
   lastSide=side;labels();
   const rate=pairRate();
   if(!Number.isFinite(rate)||rate<=0){status.textContent=text('Chưa có tỷ giá hợp lệ.','No valid exchange rate yet.','尚無有效匯率。');return}
-  rateBox.value=String(Number(rate.toPrecision(10)));
+  rateBox.value=String(Math.round(rate));
   if(side==='left'){
    const v=leftAmount.value.trim()===''?null:Number(leftAmount.value);
-   rightAmount.value=v===null?'':Number.isFinite(v)?String(v*rate):'';
+   rightAmount.value=v===null?'':Number.isFinite(v)?String(Math.round(v*rate)):'';
   }else{
    const v=rightAmount.value.trim()===''?null:Number(rightAmount.value);
-   leftAmount.value=v===null?'':Number.isFinite(v)?String(v/rate):'';
+   leftAmount.value=v===null?'':Number.isFinite(v)?String(Math.round(v/rate)):'';
   }
   if(saveIt)save();
  }
