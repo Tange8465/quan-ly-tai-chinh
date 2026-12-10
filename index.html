@@ -612,7 +612,7 @@ main details.compact-report-details > summary.compact-report-title {
 <div aria-hidden="true" class="fx-equals">⇄</div>
 <div class="fx-side"><label id="calcFxRightLabel">Số tiền (VND)</label><input id="calcFxRightAmount" inputmode="decimal" placeholder="Nhập số tiền" step="any" type="number"/></div>
 </div>
-<div class="between" style="gap:10px;align-items:center;margin-top:10px"><p class="notice" id="calcFxStatus" style="margin:0;flex:1">Tỷ giá tham khảo đang tải...</p><button class="fit" id="calcFxRefresh" type="button" onclick="pesRefreshFxRates()">Cập nhật tỷ giá</button></div>
+<div class="between" style="gap:10px;align-items:center;margin-top:10px"><p class="notice" id="calcFxStatus" style="margin:0;flex:1">Đang dùng tỷ giá tham chiếu; hệ thống tiếp tục cập nhật tỷ giá trực tuyến.</p><button class="fit" id="calcFxRefresh" type="button" onclick="pesRefreshFxRates()">Cập nhật tỷ giá</button></div>
 </section>
 <section><h2>2. Quản lý thu nhập</h2><div class="grid" id="incomeMetrics"></div>
 <details class="compact-expense-details"><summary>Nhập thu nhập</summary>
@@ -1332,7 +1332,9 @@ $('pesCalendar').addEventListener('click',e=>{if(e.target===$('pesCalendar'))$('
   'Chưa tải được tỷ giá trực tuyến. Đang dùng mức tham chiếu lưu sẵn; sẽ thử lại sau 60 giây.':{en:'Unable to load live rates. Using the saved reference rate; will retry in 60 seconds.','zh-TW':'目前無法載入即時匯率。暫時使用已儲存的參考匯率，60 秒後再試。'},
   'Cập nhật tỷ giá':{en:'Refresh rates','zh-TW':'更新匯率'},
   'Đang cập nhật...':{en:'Updating...','zh-TW':'更新中...'},
-  'Không cập nhật được tỷ giá trực tuyến. Ứng dụng vẫn giữ tỷ giá gần nhất đã lưu.':{en:'Unable to refresh live rates. The app is keeping the most recently saved rates.','zh-TW':'無法更新即時匯率。系統將保留最近一次儲存的匯率。'}
+  'Không cập nhật được tỷ giá trực tuyến. Ứng dụng vẫn giữ tỷ giá gần nhất đã lưu.':{en:'Unable to refresh live rates. The app is keeping the most recently saved rates.','zh-TW':'無法更新即時匯率。系統將保留最近一次儲存的匯率。'},
+  'Đang dùng tỷ giá tham chiếu; hệ thống tiếp tục cập nhật tỷ giá trực tuyến.':{en:'Using reference rates while live rates are being refreshed.','zh-TW':'目前使用參考匯率，系統仍在更新即時匯率。'},
+  'Không tải được tỷ giá trực tuyến. Đang dùng tỷ giá tham chiếu hoặc đã lưu; tự thử lại sau 60 giây.':{en:'Live rates could not be loaded. Using reference or saved rates; will retry in 60 seconds.','zh-TW':'無法載入即時匯率。暫時使用參考或已儲存匯率，60 秒後重試。'}
  };
  const fxT=(key,vars={})=>{let lang=fxLang(),out=fxMessages[key]?.[lang]||key;return out.replace(/\{(\w+)\}/g,(_,k)=>vars[k]??'')};
  try{saved=JSON.parse(localStorage.getItem('financeFxCalculatorV1')||'{}')||{}}catch(e){}
@@ -1375,15 +1377,18 @@ $('pesCalendar').addEventListener('click',e=>{if(e.target===$('pesCalendar'))$('
  function changePair(){
   const l=$fx('calcFxLeftCur').value,r=$fx('calcFxRightCur').value;
   updateLabels();
-  if(l===r){$fx('calcFxRate').value='1';$fx('calcFxStatus').textContent=fxT('Hãy chọn hai loại tiền tệ khác nhau.');return;}
+  if(l===r){$fx('calcFxRate').value='1';$fx('calcFxStatus').textContent=fxT('Hãy chọn hai loại tiền tệ khác nhau.');calculate('left');return;}
   applyRate(true);
+  if(!rateTimestamp)setStatus(fxT('Đang dùng tỷ giá tham chiếu; hệ thống tiếp tục cập nhật tỷ giá trực tuyến.',{}));
  }
  function setStatus(message){$fx('calcFxStatus').textContent=message;}
  async function refreshLiveRates(showAlert=false){
   const refreshButton=$fx('calcFxRefresh');
   if(refreshButton){refreshButton.disabled=true;refreshButton.textContent=fxT('Đang cập nhật...');}
+  const controller=new AbortController();
+  const timeoutId=setTimeout(()=>controller.abort(),8000);
   try{
-   const response=await fetch('https://open.er-api.com/v6/latest/USD',{cache:'no-store'});
+   const response=await fetch('https://open.er-api.com/v6/latest/USD',{cache:'no-store',signal:controller.signal});
    if(!response.ok)throw new Error('HTTP '+response.status);
    const body=await response.json();
    if(body.result!=='success'||!(Number(body.rates?.TWD)>0)||!(Number(body.rates?.VND)>0))throw new Error(body['error-type']||'Dữ liệu tỷ giá không hợp lệ');
@@ -1391,13 +1396,19 @@ $('pesCalendar').addEventListener('click',e=>{if(e.target===$('pesCalendar'))$('
    rateTimestamp=body.time_last_update_utc||new Date().toISOString();
    applyRate(true);
    try{localStorage.setItem('financeBtcDisplayRatesV1',JSON.stringify(usdRates));}catch(e){}
-   const stamp=new Date(rateTimestamp).toLocaleString(activePESLang()==='zh-TW'?'zh-TW':activePESLang()==='en'?'en-US':'vi-VN',{timeZone:'Asia/Taipei'});
+   const lang=fxLang();
+   const stamp=new Date(rateTimestamp).toLocaleString(lang==='zh-TW'?'zh-TW':lang==='en'?'en-US':'vi-VN',{timeZone:'Asia/Taipei'});
    setStatus(fxT('Dữ liệu cập nhật lúc {stamp} (giờ Đài Loan).',{stamp}));
   }catch(error){
-   const stamp=rateTimestamp?new Date(rateTimestamp).toLocaleString(activePESLang()==='zh-TW'?'zh-TW':activePESLang()==='en'?'en-US':'vi-VN',{timeZone:'Asia/Taipei'}):'';
-   setStatus(rateTimestamp?fxT('Không kết nối được nguồn tỷ giá. Đang giữ tỷ giá gần nhất ({stamp} giờ Đài Loan).',{stamp}):fxT('Chưa tải được tỷ giá trực tuyến. Đang dùng mức tham chiếu lưu sẵn; sẽ thử lại sau 60 giây.'));
+   const lang=fxLang();
+   const stamp=rateTimestamp?new Date(rateTimestamp).toLocaleString(lang==='zh-TW'?'zh-TW':lang==='en'?'en-US':'vi-VN',{timeZone:'Asia/Taipei'}):'';
+   const message=rateTimestamp
+    ?fxT('Không kết nối được nguồn tỷ giá. Đang giữ tỷ giá gần nhất ({stamp} giờ Đài Loan).',{stamp})
+    :fxT('Không tải được tỷ giá trực tuyến. Đang dùng tỷ giá tham chiếu hoặc đã lưu; tự thử lại sau 60 giây.',{});
+   setStatus(message);
    if(showAlert)alert(fxT('Không cập nhật được tỷ giá trực tuyến. Ứng dụng vẫn giữ tỷ giá gần nhất đã lưu.',{}));
   }finally{
+   clearTimeout(timeoutId);
    if(refreshButton){refreshButton.disabled=false;refreshButton.textContent=fxT('Cập nhật tỷ giá');}
   }
  }
