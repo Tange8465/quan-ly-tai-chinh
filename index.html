@@ -761,10 +761,14 @@ function syncBtcExpenseTransactions(){
  if(!Array.isArray(data.incomes))data.incomes=[];
  if(!data.incomes.includes('Crypto'))data.incomes.push('Crypto');
  for(const trade of (data.btcTrades||[])){
-  const amount=Number(trade.amount),fx=Number(trade.fx);
-  if(!(amount>0)||!(fx>0)||!Number.isFinite(amount)||!Number.isFinite(fx))continue;
+  const amount=Number(trade.amount),tradeUsdPerUnit=Number(trade.fx);
+  if(!(amount>0)||!(tradeUsdPerUnit>0)||!Number.isFinite(amount)||!Number.isFinite(tradeUsdPerUnit))continue;
   const isBuy=trade.type==='buy';
-  data.tx.push({id:'btc-'+String(trade.id),type:isBuy?'expense':'income',group:isBuy?expenseGroup:'Đầu tư',category:'Crypto',amount,date:trade.date,currency:trade.currency||data.settings.baseCurrency||data.settings.currency,fxToUSD:fx,fxCapturedAt:trade.fxCapturedAt||new Date().toISOString(),fxStatus:'captured',createdAt:trade.createdAt||trade.date,btcTradeId:trade.id,btcFlow:isBuy?'buy':'sell'});
+  // BTC trades store fx as USD per 1 unit of transaction currency.
+  // The general PES ledger stores fxToUSD as units of local currency per 1 USD.
+  // Convert the convention here so reports do not multiply TWD/VND by the rate twice.
+  const ledgerLocalPerUSD=1/tradeUsdPerUnit;
+  data.tx.push({id:'btc-'+String(trade.id),type:isBuy?'expense':'income',group:isBuy?expenseGroup:'Đầu tư',category:'Crypto',amount,date:trade.date,currency:trade.currency||data.settings.baseCurrency||data.settings.currency,fxToUSD:ledgerLocalPerUSD,fxCapturedAt:trade.fxCapturedAt||new Date().toISOString(),fxStatus:'captured',createdAt:trade.createdAt||trade.date,btcTradeId:trade.id,btcFlow:isBuy?'buy':'sell'});
  }
 }
 function reportExpenseSum(list){return sumOutflow(list)}
@@ -1007,7 +1011,7 @@ function btcLedger(){let qty=0,cost=0,realized=0,totalBought=0;const trades=[...
 async function refreshBtcMarket(showAlert=false){const status=$('btcPriceStatus');if(status)status.textContent='Đang cập nhật giá…';try{const r=await fetch('https://api.binance.com/api/v3/ticker/price?symbol=BTCUSDT',{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const j=await r.json();btcMarketPrice=Number(j.price);if(!Number.isFinite(btcMarketPrice)||btcMarketPrice<=0)throw Error('Giá không hợp lệ');btcMarketUpdated=new Date();renderBtcPortfolio();if(status)status.textContent='Nguồn Binance · Cập nhật '+btcMarketUpdated.toLocaleTimeString(activePESLang()==='zh-TW'?'zh-TW':activePESLang()==='en'?'en-US':'vi-VN',{hour:'2-digit',minute:'2-digit',second:'2-digit',timeZone:'Asia/Taipei'})+' (giờ Đài Loan).'}catch(e){if(status)status.textContent='Không cập nhật được giá. '+(btcMarketPrice?'Đang giữ giá gần nhất.':'Chưa có giá thị trường.');if(showAlert)alert('Không lấy được giá trực tuyến. Kiểm tra kết nối mạng rồi thử lại.')}}
 async function fetchBtcDisplayRates(){const fxStatus=$('btcFxStatus');try{const r=await fetch('https://open.er-api.com/v6/latest/USD',{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const j=await r.json();const twd=Number(j.rates?.TWD),vnd=Number(j.rates?.VND);if(j.result!=='success'||!(twd>0)||!(vnd>0))throw Error('Dữ liệu tỷ giá không hợp lệ');btcDisplayRates={USD:1,TWD:twd,VND:vnd};localStorage.setItem('financeBtcDisplayRatesV1',JSON.stringify(btcDisplayRates));const stamp=new Date(j.time_last_update_utc||Date.now()).toLocaleString(activePESLang()==='zh-TW'?'zh-TW':activePESLang()==='en'?'en-US':'vi-VN',{timeZone:'Asia/Taipei'});if(fxStatus)fxStatus.textContent='Tỷ giá USD/TWD/VND đã cập nhật trực tuyến lúc '+stamp+' (giờ Đài Loan).';renderBtcPortfolio()}catch(e){const selected=$('btcCurrency')?.value||'USD';const available=Number(btcDisplayRates[selected])>0;if(fxStatus)fxStatus.textContent=available?'Không kết nối được nguồn tỷ giá. Đang dùng tỷ giá gần nhất đã lưu hoặc mức tham chiếu; sẽ tự thử lại.':'Chưa có tỷ giá '+selected+'; tạm thời chưa thể quy đổi chính xác. Hãy kết nối mạng và bấm cập nhật lại.';renderBtcPortfolio()}}
 function renderBtcPortfolio(){if(!Array.isArray(data.btcTrades))data.btcTrades=[];const l=btcLedger(),cur=data.settings?.currency||$('currency')?.value||'TWD',rate=Number(btcDisplayRates[cur])>0?Number(btcDisplayRates[cur]):(cur==='USD'?1:null),displayCur=cur,convert=n=>n*(rate||1),fmt=n=>btcFmt(convert(n),displayCur,displayCur==='VND'?0:2),val=btcMarketPrice===null?null:l.qty*btcMarketPrice;
-$('btcCost').textContent=fmt(l.totalBought);$('btcAvg').textContent=l.qty?btcFmt(convert(l.avg),displayCur,displayCur==='VND'?0:2):'—';$('btcValue').textContent=val===null?'—':fmt(val);const unrealized=val===null?null:val-l.cost;$('btcUnrealized').textContent=unrealized===null?'—':fmt(unrealized);
+$('btcCost').textContent=fmt(l.totalBought);$('btcAvg').textContent=l.qty?(btcFmt(convert(l.avg),displayCur,displayCur==='VND'?0:2)+' / BTC'):'—';$('btcValue').textContent=val===null?'—':fmt(val);const unrealized=val===null?null:val-l.cost;$('btcUnrealized').textContent=unrealized===null?'—':fmt(unrealized);
 const unrealizedEl=$('btcUnrealized');unrealizedEl.classList.remove('positive','negative');if(unrealized!==null)unrealizedEl.classList.add(unrealized>=0?'positive':'negative');
 if(!rate&&cur!=='USD')$('btcPriceStatus').textContent='Chưa có tỷ giá '+cur+'/USD; số liệu quy đổi đang chờ dữ liệu tỷ giá.';
 const lang=activePESLang(),tr=(key)=>translateValue(key,lang);
