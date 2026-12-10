@@ -1372,17 +1372,21 @@ $('pesCalendar').addEventListener('click',e=>{if(e.target===$('pesCalendar'))$('
  function setStatus(message){$fx('calcFxStatus').textContent=message;}
  async function refreshLiveRates(){
   try{
-   const response=await fetch('https://api.exchangerate.dev/v1/latest/USD?symbols=TWD,VND',{cache:'no-store'});
+   // Open Exchange Rates public endpoint (no API key); rates are quoted against USD.
+   const response=await fetch('https://open.er-api.com/v6/latest/USD',{cache:'no-store'});
    if(!response.ok)throw new Error('HTTP '+response.status);
    const body=await response.json();
-   if(body.result!=='success'||!(Number(body.rates?.TWD)>0)||!(Number(body.rates?.VND)>0))throw new Error(body.code||'Dữ liệu tỷ giá không hợp lệ');
+   if(body.result!=='success'||!(Number(body.rates?.TWD)>0)||!(Number(body.rates?.VND)>0))throw new Error(body['error-type']||'Dữ liệu tỷ giá không hợp lệ');
    usdRates={USD:1,TWD:Number(body.rates.TWD),VND:Number(body.rates.VND)};
-   rateTimestamp=body.data_updated_at||body.timestamp||new Date().toISOString();
+   rateTimestamp=body.time_last_update_utc||((Number(body.time_last_update_unix)>0)?new Date(Number(body.time_last_update_unix)*1000).toISOString():new Date().toISOString());
+   persistFx();
    applyRate(true);
    const stamp=new Date(rateTimestamp).toLocaleString(activePESLang()==='zh-TW'?'zh-TW':activePESLang()==='en'?'en-US':'vi-VN',{timeZone:'Asia/Taipei'});
    setStatus(fxT('Dữ liệu cập nhật lúc {stamp} (giờ Đài Loan).',{stamp}));
   }catch(error){
    const stamp=rateTimestamp?new Date(rateTimestamp).toLocaleString(activePESLang()==='zh-TW'?'zh-TW':activePESLang()==='en'?'en-US':'vi-VN',{timeZone:'Asia/Taipei'}):'';
+   updateLabels();
+   applyRate(true);
    setStatus(rateTimestamp?fxT('Không kết nối được nguồn tỷ giá. Đang giữ tỷ giá gần nhất ({stamp} giờ Đài Loan).',{stamp}):fxT('Chưa tải được tỷ giá trực tuyến. Đang dùng mức tham chiếu lưu sẵn; sẽ thử lại sau 60 giây.'));
   }
  }
@@ -1391,6 +1395,7 @@ $('pesCalendar').addEventListener('click',e=>{if(e.target===$('pesCalendar'))$('
  $fx('calcFxRightAmount').addEventListener('input',()=>calculate('right'));
  $fx('calcFxLeftCur').addEventListener('change',changePair);
  $fx('calcFxRightCur').addEventListener('change',changePair);
+ updateLabels();
  applyRate(false);
  if($fx('calcFxLeftAmount').value!=='')calculate('left');
  else if($fx('calcFxRightAmount').value!=='')calculate('right');
