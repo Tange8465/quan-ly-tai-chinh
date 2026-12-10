@@ -612,7 +612,7 @@ main details.compact-report-details > summary.compact-report-title {
 <div aria-hidden="true" class="fx-equals">⇄</div>
 <div class="fx-side"><label id="calcFxRightLabel">Số tiền (VND)</label><input id="calcFxRightAmount" inputmode="decimal" placeholder="Nhập số tiền" step="any" type="number"/></div>
 </div>
-<div class="between" style="gap:10px;align-items:center;margin-top:10px"><p class="notice" id="calcFxStatus" style="margin:0;flex:1">Đang dùng tỷ giá tham chiếu; hệ thống tiếp tục cập nhật tỷ giá trực tuyến.</p><button class="fit" id="calcFxRefresh" type="button" onclick="pesRefreshFxRates()">Cập nhật tỷ giá</button></div>
+<div class="between" style="gap:10px;align-items:center;margin-top:10px"><p class="notice" id="calcFxStatus" style="margin:0;flex:1">Đang dùng tỷ giá tham chiếu; hệ thống tiếp tục cập nhật tỷ giá trực tuyến.</p></div>
 </section>
 <section><h2>2. Quản lý thu nhập</h2><div class="grid" id="incomeMetrics"></div>
 <details class="compact-expense-details"><summary>Nhập thu nhập</summary>
@@ -1317,16 +1317,18 @@ function calendarConfirm(){const input=$(pesCalendarTarget);if(input){input.valu
 $('pesCalendar').addEventListener('click',e=>{if(e.target===$('pesCalendar'))$('pesCalendar').classList.add('hidden')});
 
 
-// ===== INDEPENDENT TWO-WAY CURRENCY CALCULATOR =====
+// ===== INDEPENDENT TWO-WAY CURRENCY CALCULATOR — FIXED =====
 (function initIndependentFx(){
  const $fx=id=>document.getElementById(id);
+ const ids=['calcFxLeftCur','calcFxRightCur','calcFxRate','calcFxLeftAmount','calcFxRightAmount','calcFxLeftLabel','calcFxRightLabel','calcFxRateLabel','calcFxStatus'];
+ if(ids.some(id=>!$fx(id)))return;
  const fallbackRates={USD:1,TWD:32.96,VND:26000};
- let usdRates={...fallbackRates},lastEdited='left',saved={};
+ const validCur=v=>['USD','TWD','VND'].includes(v);
+ let usdRates={...fallbackRates},lastEdited='left',saved={},rateTimestamp='',refreshing=false;
  const fxLang=()=>{try{return localStorage.getItem('pesLanguageV1')||'vi'}catch(e){return 'vi'}};
  const fxMessages={
   'Tỷ giá · 1 {l} = {r}':{en:'Exchange rate · 1 {l} = {r}','zh-TW':'匯率 · 1 {l} = {r}'},
   'Số tiền ({c})':{en:'Amount ({c})','zh-TW':'金額（{c}）'},
-  'Hãy chọn hai loại tiền tệ khác nhau.':{en:'Please select two different currencies.','zh-TW':'請選擇兩種不同的貨幣。'},
   'Dữ liệu cập nhật lúc {stamp} (giờ Đài Loan).':{en:'Data updated at {stamp} (Taiwan time).','zh-TW':'資料更新時間：{stamp}（台灣時間）。'},
   'Không kết nối được nguồn tỷ giá. Đang giữ tỷ giá gần nhất ({stamp} giờ Đài Loan).':{en:'Unable to connect to the exchange-rate source. Keeping the most recent rate ({stamp} Taiwan time).','zh-TW':'無法連線至匯率來源。保留最近一次匯率（台灣時間 {stamp}）。'},
   'Chưa tải được tỷ giá trực tuyến. Đang dùng mức tham chiếu lưu sẵn; sẽ thử lại sau 60 giây.':{en:'Unable to load live rates. Using the saved reference rate; will retry in 60 seconds.','zh-TW':'目前無法載入即時匯率。暫時使用已儲存的參考匯率，60 秒後再試。'},
@@ -1336,95 +1338,83 @@ $('pesCalendar').addEventListener('click',e=>{if(e.target===$('pesCalendar'))$('
   'Đang dùng tỷ giá tham chiếu; hệ thống tiếp tục cập nhật tỷ giá trực tuyến.':{en:'Using reference rates while live rates are being refreshed.','zh-TW':'目前使用參考匯率，系統仍在更新即時匯率。'},
   'Không tải được tỷ giá trực tuyến. Đang dùng tỷ giá tham chiếu hoặc đã lưu; tự thử lại sau 60 giây.':{en:'Live rates could not be loaded. Using reference or saved rates; will retry in 60 seconds.','zh-TW':'無法載入即時匯率。暫時使用參考或已儲存匯率，60 秒後重試。'}
  };
- const fxT=(key,vars={})=>{let lang=fxLang(),out=fxMessages[key]?.[lang]||key;return out.replace(/\{(\w+)\}/g,(_,k)=>vars[k]??'')};
- try{saved=JSON.parse(localStorage.getItem('financeFxCalculatorV1')||'{}')||{}}catch(e){}
- if(saved.leftCur)$fx('calcFxLeftCur').value=saved.leftCur;
- if(saved.rightCur)$fx('calcFxRightCur').value=saved.rightCur;
+ const fxT=(key,vars={})=>{const lang=fxLang(),out=fxMessages[key]?.[lang]||key;return out.replace(/\{(\w+)\}/g,(_,k)=>vars[k]??'')};
+ try{saved=JSON.parse(localStorage.getItem('financeFxCalculatorV1')||'{}')||{}}catch(e){saved={}}
+ const leftCur=$fx('calcFxLeftCur'),rightCur=$fx('calcFxRightCur');
+ leftCur.value=validCur(saved.leftCur)?saved.leftCur:'USD';
+ rightCur.value=validCur(saved.rightCur)?saved.rightCur:(leftCur.value==='VND'?'USD':'VND');
+ if(leftCur.value===rightCur.value)rightCur.value=leftCur.value==='USD'?'VND':'USD';
  if(saved.leftAmount!==undefined)$fx('calcFxLeftAmount').value=saved.leftAmount;
  if(saved.rightAmount!==undefined)$fx('calcFxRightAmount').value=saved.rightAmount;
- if(saved.usdRates&&Number(saved.usdRates.TWD)>0&&Number(saved.usdRates.VND)>0)usdRates={USD:1,TWD:Number(saved.usdRates.TWD),VND:Number(saved.usdRates.VND)};
- else{try{const cached=JSON.parse(localStorage.getItem('financeBtcDisplayRatesV1')||'null');if(cached&&Number(cached.TWD)>0&&Number(cached.VND)>0)usdRates={USD:1,TWD:Number(cached.TWD),VND:Number(cached.VND)}}catch(e){}}
- let rateTimestamp=saved.rateTimestamp||'';
- const pairKey=()=> $fx('calcFxLeftCur').value+'_'+$fx('calcFxRightCur').value;
- const livePairRate=()=>usdRates[$fx('calcFxRightCur').value]/usdRates[$fx('calcFxLeftCur').value];
+ const validRates=r=>r&&Number(r.TWD)>0&&Number(r.VND)>0&&Number.isFinite(Number(r.TWD))&&Number.isFinite(Number(r.VND));
+ if(validRates(saved.usdRates))usdRates={USD:1,TWD:Number(saved.usdRates.TWD),VND:Number(saved.usdRates.VND)};
+ else{try{const cached=JSON.parse(localStorage.getItem('financeBtcDisplayRatesV1')||'null');if(validRates(cached))usdRates={USD:1,TWD:Number(cached.TWD),VND:Number(cached.VND)}}catch(e){}}
+ rateTimestamp=typeof saved.rateTimestamp==='string'?saved.rateTimestamp:'';
+ const livePairRate=()=>Number(usdRates[rightCur.value])/Number(usdRates[leftCur.value]);
  function updateLabels(){
-  const l=$fx('calcFxLeftCur').value,r=$fx('calcFxRightCur').value;
+  const l=leftCur.value,r=rightCur.value;
   $fx('calcFxLeftLabel').textContent=fxT('Số tiền ({c})',{c:l});
   $fx('calcFxRightLabel').textContent=fxT('Số tiền ({c})',{c:r});
   $fx('calcFxRateLabel').textContent=fxT('Tỷ giá · 1 {l} = {r}',{l,r});
  }
  function persistFx(){
-  try{localStorage.setItem('financeFxCalculatorV1',JSON.stringify({leftCur:$fx('calcFxLeftCur').value,rightCur:$fx('calcFxRightCur').value,leftAmount:$fx('calcFxLeftAmount').value,rightAmount:$fx('calcFxRightAmount').value,usdRates,rateTimestamp}))}catch(e){}
+  try{localStorage.setItem('financeFxCalculatorV1',JSON.stringify({leftCur:leftCur.value,rightCur:rightCur.value,leftAmount:$fx('calcFxLeftAmount').value,rightAmount:$fx('calcFxRightAmount').value,usdRates,rateTimestamp}))}catch(e){}
  }
- function applyRate(recalculate=true){
-  const rate=livePairRate();
-  if(!(Number.isFinite(rate)&&rate>0))return;
-  $fx('calcFxRate').value=String(Number(rate.toPrecision(8)));
-  updateLabels();
-  if(recalculate)calculate(lastEdited,false);
-  persistFx();
- }
+ function setStatus(message){$fx('calcFxStatus').textContent=message}
  function calculate(side,save=true){
   lastEdited=side;
-  const l=$fx('calcFxLeftCur').value,r=$fx('calcFxRightCur').value,rate=Number($fx('calcFxRate').value);
-  const left=$fx('calcFxLeftAmount'),right=$fx('calcFxRightAmount');
   updateLabels();
-  if(l===r||!(rate>0)){if(side==='left')right.value='';else left.value='';if(save)persistFx();return}
-  if(side==='left')right.value=left.value.trim()===''?'':String(Number(left.value)*rate);
-  else left.value=right.value.trim()===''?'':String(Number(right.value)/rate);
+  const rate=livePairRate(),left=$fx('calcFxLeftAmount'),right=$fx('calcFxRightAmount');
+  if(!(Number.isFinite(rate)&&rate>0)){setStatus(fxT('Không tải được tỷ giá trực tuyến. Đang dùng tỷ giá tham chiếu hoặc đã lưu; tự thử lại sau 60 giây.',{}));return}
+  $fx('calcFxRate').value=String(Number(rate.toPrecision(10)));
+  if(side==='left'){
+   const amount=left.value.trim()===''?null:Number(left.value);
+   right.value=amount===null?'':Number.isFinite(amount)?String(amount*rate):'';
+  }else{
+   const amount=right.value.trim()===''?null:Number(right.value);
+   left.value=amount===null?'':Number.isFinite(amount)?String(amount/rate):'';
+  }
   if(save)persistFx();
  }
  function changePair(){
-  const l=$fx('calcFxLeftCur').value,r=$fx('calcFxRightCur').value;
-  updateLabels();
-  if(l===r){$fx('calcFxRate').value='1';$fx('calcFxStatus').textContent=fxT('Hãy chọn hai loại tiền tệ khác nhau.');calculate('left');return;}
-  applyRate(true);
-  if(!rateTimestamp)setStatus(fxT('Đang dùng tỷ giá tham chiếu; hệ thống tiếp tục cập nhật tỷ giá trực tuyến.',{}));
+  const rate=livePairRate();
+  if(Number.isFinite(rate)&&rate>0)$fx('calcFxRate').value=String(Number(rate.toPrecision(10)));
+  calculate(lastEdited);
  }
- function setStatus(message){$fx('calcFxStatus').textContent=message;}
- async function refreshLiveRates(showAlert=false){
-  const refreshButton=$fx('calcFxRefresh');
-  if(refreshButton){refreshButton.disabled=true;refreshButton.textContent=fxT('Đang cập nhật...');}
-  const controller=new AbortController();
-  const timeoutId=setTimeout(()=>controller.abort(),8000);
+ async function refreshLiveRates(){
+  if(refreshing)return;
+  refreshing=true;
+  const controller=new AbortController(),timeoutId=setTimeout(()=>controller.abort(),9000);
   try{
    const response=await fetch('https://open.er-api.com/v6/latest/USD',{cache:'no-store',signal:controller.signal});
    if(!response.ok)throw new Error('HTTP '+response.status);
    const body=await response.json();
-   if(body.result!=='success'||!(Number(body.rates?.TWD)>0)||!(Number(body.rates?.VND)>0))throw new Error(body['error-type']||'Dữ liệu tỷ giá không hợp lệ');
+   if(body.result!=='success'||!validRates(body.rates))throw new Error(body['error-type']||'Invalid exchange rates');
    usdRates={USD:1,TWD:Number(body.rates.TWD),VND:Number(body.rates.VND)};
    rateTimestamp=body.time_last_update_utc||new Date().toISOString();
-   applyRate(true);
-   try{localStorage.setItem('financeBtcDisplayRatesV1',JSON.stringify(usdRates));}catch(e){}
-   const lang=fxLang();
-   const stamp=new Date(rateTimestamp).toLocaleString(lang==='zh-TW'?'zh-TW':lang==='en'?'en-US':'vi-VN',{timeZone:'Asia/Taipei'});
+   try{localStorage.setItem('financeBtcDisplayRatesV1',JSON.stringify(usdRates))}catch(e){}
+   calculate(lastEdited,false);
+   persistFx();
+   const lang=fxLang(),stamp=new Date(rateTimestamp).toLocaleString(lang==='zh-TW'?'zh-TW':lang==='en'?'en-US':'vi-VN',{timeZone:'Asia/Taipei'});
    setStatus(fxT('Dữ liệu cập nhật lúc {stamp} (giờ Đài Loan).',{stamp}));
   }catch(error){
-   const lang=fxLang();
-   const stamp=rateTimestamp?new Date(rateTimestamp).toLocaleString(lang==='zh-TW'?'zh-TW':lang==='en'?'en-US':'vi-VN',{timeZone:'Asia/Taipei'}):'';
-   const message=rateTimestamp
-    ?fxT('Không kết nối được nguồn tỷ giá. Đang giữ tỷ giá gần nhất ({stamp} giờ Đài Loan).',{stamp})
-    :fxT('Không tải được tỷ giá trực tuyến. Đang dùng tỷ giá tham chiếu hoặc đã lưu; tự thử lại sau 60 giây.',{});
-   setStatus(message);
-   if(showAlert)alert(fxT('Không cập nhật được tỷ giá trực tuyến. Ứng dụng vẫn giữ tỷ giá gần nhất đã lưu.',{}));
+   const lang=fxLang(),stamp=rateTimestamp?new Date(rateTimestamp).toLocaleString(lang==='zh-TW'?'zh-TW':lang==='en'?'en-US':'vi-VN',{timeZone:'Asia/Taipei'}):'';
+   setStatus(rateTimestamp?fxT('Không kết nối được nguồn tỷ giá. Đang giữ tỷ giá gần nhất ({stamp} giờ Đài Loan).',{stamp}):fxT('Không tải được tỷ giá trực tuyến. Đang dùng tỷ giá tham chiếu hoặc đã lưu; tự thử lại sau 60 giây.',{}));
   }finally{
-   clearTimeout(timeoutId);
-   if(refreshButton){refreshButton.disabled=false;refreshButton.textContent=fxT('Cập nhật tỷ giá');}
+   clearTimeout(timeoutId);refreshing=false;
   }
  }
- window.pesRefreshFxRates=()=>refreshLiveRates(true);
- window.pesRefreshFxLanguage=()=>{updateLabels();refreshLiveRates(false)};
+ window.pesRefreshFxLanguage=()=>{updateLabels();if(rateTimestamp){const lang=fxLang(),stamp=new Date(rateTimestamp).toLocaleString(lang==='zh-TW'?'zh-TW':lang==='en'?'en-US':'vi-VN',{timeZone:'Asia/Taipei'});setStatus(fxT('Dữ liệu cập nhật lúc {stamp} (giờ Đài Loan).',{stamp}))}};
  $fx('calcFxLeftAmount').addEventListener('input',()=>calculate('left'));
  $fx('calcFxRightAmount').addEventListener('input',()=>calculate('right'));
- $fx('calcFxLeftCur').addEventListener('change',changePair);
- $fx('calcFxRightCur').addEventListener('change',changePair);
- applyRate(false);
- if($fx('calcFxLeftAmount').value!=='')calculate('left');
- else if($fx('calcFxRightAmount').value!=='')calculate('right');
+ leftCur.addEventListener('change',changePair);
+ rightCur.addEventListener('change',changePair);
+ calculate($fx('calcFxLeftAmount').value.trim()===''&&$fx('calcFxRightAmount').value.trim()!==''?'right':'left',false);
+ persistFx();
+ setStatus(fxT('Đang dùng tỷ giá tham chiếu; hệ thống tiếp tục cập nhật tỷ giá trực tuyến.',{}));
  refreshLiveRates();
- setInterval(refreshLiveRates,60000);
+ setInterval(()=>refreshLiveRates(false),60000);
 })();
-
 function syncLoanDisbursements(){
  if(!Array.isArray(data.loans))data.loans=[];
  if(!Array.isArray(data.tx))data.tx=[];
