@@ -715,7 +715,7 @@ main>section details.compact-expense-details.card{
 </main>
 <div aria-label="Calendar" aria-modal="true" class="calendar-backdrop hidden" id="pesCalendar" role="dialog"><div class="calendar-panel"><div class="calendar-head"><button aria-label="Previous month" onclick="calendarMove(-1)" type="button">‹</button><strong id="calendarTitle"></strong><button aria-label="Next month" onclick="calendarMove(1)" type="button">›</button></div><div class="calendar-week" id="calendarWeek"></div><div class="calendar-days" id="calendarDays"></div><div class="calendar-actions"><button id="calendarReset" onclick="calendarReset()" type="button">Reset</button><button class="confirm" id="calendarConfirm" onclick="calendarConfirm()" type="button">Done ✓</button></div></div></div>
 <script>
-const defaults={"groups":["Sinh hoạt","Giáo dục","Đầu tư","Gia đình","Tình cảm","Sức khoẻ"],"cats":{"Sinh hoạt":["Ăn uống","Mua sắm","Lưu trú","Đi lại","Wifi 5G","Khác"],"Giáo dục":["Học phí","Khác"],"Đầu tư":["Bitcoin","Khác"],"Gia đình":["Hỗ trợ","Khác"],"Tình cảm":["Quà tặng","Khác"],"Sức khoẻ":["Khám chữa bệnh","Khác"]},"incomes":["Lương","Thu nhập khác"],"alloc":{"Sinh hoạt":25,"Giáo dục":25,"Đầu tư":25,"Gia đình":10,"Tình cảm":10,"Sức khoẻ":5},"tx":[],"limits":{},"settings":{"currency":"TWD"}};
+const defaults={"groups":["Khác"],"cats":{"Khác":[]},"incomes":[],"alloc":{"Khác":100},"tx":[],"limits":{},"settings":{"currency":"TWD"}};
 let data;try{data=JSON.parse(localStorage.getItem("financeBoardV1"))||structuredClone(defaults)}catch(e){data=structuredClone(defaults)}
 if(!data.settings)data.settings={currency:"TWD"};
 if(!Array.isArray(data.btcTrades))data.btcTrades=[];
@@ -734,6 +734,17 @@ if(!data.meta.userCategoryListsResetV1){
  Object.keys(data.cats).forEach(group=>{data.cats[group]=[];});
  if(Array.isArray(data.groups))data.groups.forEach(group=>{data.cats[group]=[];});
  data.meta.userCategoryListsResetV1=true;
+}
+// One-time allocation reset: start with one customizable "Khác" group at 100%.
+// Preserve every transaction by assigning existing expense records to this group.
+if(!data.meta.singleOtherAllocationDefaultV1){
+ if(!Array.isArray(data.tx))data.tx=[];
+ data.tx.forEach(t=>{if(t&&t.type==='expense')t.group='Khác';});
+ data.groups=['Khác'];
+ data.cats={'Khác':[]};
+ data.alloc={'Khác':100};
+ data.limits={};
+ data.meta.singleOtherAllocationDefaultV1=true;
 }
 const PES_SCHEMA_VERSION=1;
 const legacyCurrency=data.settings.baseCurrency;
