@@ -570,26 +570,6 @@ main>section details.compact-expense-details.card{
 }
 
 /* PES v27: translate dynamically rendered empty categories and readonly gold asset name */
-
-/* PES Asset History — isolated add-on; existing module styles remain untouched */
-.asset-history{margin-top:14px;padding:13px;border:1px solid #3d3d42;border-radius:13px;background:#202023}
-.asset-history-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:11px}
-.asset-history-head h3{margin:0;font-size:15px;font-weight:750}
-.asset-history-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 12px}
-.asset-history-tabs button{min-width:0;padding:8px 4px;min-height:38px;font-size:13px}
-.asset-history-tabs button.active{border-color:var(--blue);background:#3a3020}
-.asset-history-summary{padding:12px;border-radius:11px;background:#27272a}
-.asset-history-value{font-size:clamp(22px,6vw,29px);font-weight:800;line-height:1.3;margin:4px 0;overflow-wrap:anywhere}
-.asset-history-chart{height:170px;display:flex;align-items:stretch;gap:5px;padding:14px 2px 0;overflow-x:auto}
-.asset-history-point{flex:1 0 0;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px}
-.asset-history-barbox{height:118px;width:100%;display:flex;align-items:flex-end;justify-content:center}
-.asset-history-bar{width:min(24px,70%);min-height:3px;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,#d6b56d,#8d6c32)}
-.asset-history-point span{font-size:10px;color:var(--muted);white-space:nowrap}
-.asset-history-point small{font-size:9px;color:var(--muted);white-space:nowrap}
-.asset-history-empty{width:100%;display:grid;place-items:center;text-align:center;color:var(--muted);font-size:12px;padding:18px}
-.asset-history-foot{margin-top:8px}
-@media(max-width:420px){.asset-history{padding:11px}.asset-history-chart{gap:3px}.asset-history-point span{font-size:9px}}
-
 </style>
 </head>
 <body><main>
@@ -627,24 +607,6 @@ main>section details.compact-expense-details.card{
 <div class="row" style="margin-top:8px"><button class="primary" data-i18n="Thêm tài sản" id="otherAssetSaveBtn" onclick="saveOtherAsset()" type="button">Thêm tài sản</button><button class="ghost hidden" data-i18n="Hủy" id="otherAssetCancelBtn" onclick="cancelOtherAssetEdit()" type="button">Hủy</button></div>
 <div id="otherAssetManageList"></div>
 </details>
-<div class="asset-history" id="assetHistoryModule">
- <div class="asset-history-head">
-  <div><h3 data-ah="title">Lịch sử tổng tài sản</h3><div class="small" data-ah="subtitle">Theo dõi biến động tài sản theo thời gian</div></div>
- </div>
- <div class="pills asset-history-tabs" role="group" aria-label="Chọn giai đoạn">
-  <button type="button" class="active" data-ah-period="week" onclick="setAssetHistoryPeriod('week')">Tuần</button>
-  <button type="button" data-ah-period="month" onclick="setAssetHistoryPeriod('month')">Tháng</button>
-  <button type="button" data-ah-period="quarter" onclick="setAssetHistoryPeriod('quarter')">Quý</button>
-  <button type="button" data-ah-period="year" onclick="setAssetHistoryPeriod('year')">Năm</button>
- </div>
- <div class="asset-history-summary">
-  <div class="small" data-ah="periodLabel">Giá trị gần nhất</div>
-  <div class="asset-history-value" id="assetHistoryCurrent">—</div>
-  <div class="small" id="assetHistoryChange">Chưa đủ dữ liệu để so sánh</div>
- </div>
- <div class="asset-history-chart" id="assetHistoryChart"><div class="assets-empty">Lịch sử sẽ được ghi nhận từ hôm nay.</div></div>
- <div class="asset-history-foot notice" id="assetHistoryNote">PES lưu một ảnh chụp tài sản mỗi ngày trên thiết bị này. Dữ liệu lịch sử bắt đầu từ ngày bật tính năng.</div>
-</div>
 </section>
 <section id="independentFx">
 <h2>1. Công cụ quy đổi tiền tệ</h2>
@@ -945,7 +907,7 @@ function getAssetQuoteCache(){try{return JSON.parse(localStorage.getItem(ASSET_Q
 function setAssetQuoteCache(v){try{localStorage.setItem(ASSET_QUOTE_CACHE_KEY,JSON.stringify(v))}catch(e){}}
 function syncOtherAssetFields(){if($('otherAssetName'))$('otherAssetName').value=translateValue('Vàng',activePESLang())}
 function assetMarketValue(a){if(a.type==='manual'||!a.type)return {value:Number(a.value)||0,currency:a.currency||data.settings.currency};const c=getAssetQuoteCache()[String(a.id)];if(!c||!(Number(c.price)>0)||!(Number(a.quantity)>0))return {value:null,currency:c?.currency||'USD'};let units=Number(a.quantity);if(a.type==='gold'){const grams={gram:1,tael:37.5,chi:3.75,oz:31.1034768}[a.goldUnit||'gram']||1;units*=grams/31.1034768;}return {value:units*Number(c.price),currency:c.currency||'USD',price:Number(c.price),updatedAt:c.updatedAt}}
-function renderTotalAssets(){if(!$('assetsTotal'))return;const cur=data.settings?.currency||'TWD',lang=activePESLang(),tr=k=>translateValue(k,lang);const cashFlow=allTimeCashFlow(),opening=openingCashDisplay(),cash=cashFlow.complete&&opening!==null?opening+cashFlow.total:null;const ledger=btcLedger(),rate=currencyRate(cur),btcValue=btcMarketPrice===null||!(rate>0)?null:ledger.qty*btcMarketPrice*rate,btcPnl=!(rate>0)?null:ledger.realized*rate;let other=0,otherOk=true;for(const a of (data.otherAssets||[])){const q=assetMarketValue(a),v=q.value===null?null:assetConvert(q.value,q.currency);if(v===null)otherOk=false;else other+=v;}const invest=btcValue===null||!otherOk?null:(btcValue+other);const total=cash===null||invest===null?null:cash+invest;let debt=0,debtOk=true;for(const loan of (data.loans||[])){const curLoan=loanCurrency(loan),v=loanToDisplay(loanOutstanding(loan),curLoan,loan.fxToUSD);if(v===null)debtOk=false;else debt+=v;}const fmt=v=>v===null?'—':assetFmt(v);$('assetsCash').textContent=fmt(cash);$('assetsBtc').textContent=fmt(btcValue);$('assetsOther').textContent=fmt(otherOk?other:null);$('assetsInvestments').textContent=fmt(invest);$('assetsTotal').textContent=fmt(total);$('assetsPnl').textContent=btcPnl===null?'—':assetFmt(btcPnl);$('assetsPnl').className=btcPnl===null?'':btcPnl>=0?'income':'expense';$('assetsCashFlow').textContent=cashFlow.complete?assetFmt(cashFlow.total):'—';$('assetsCashFlow').className=cashFlow.total>=0?'income':'expense';$('assetsDebt').textContent=debtOk?assetFmt(debt):'—';$('assetsNetWorth').textContent=total!==null&&debtOk?assetFmt(total-debt):'—';$('assetsNetWorth').className=total!==null&&debtOk&&total-debt>=0?'income':'expense';$('assetsOtherList').innerHTML=(data.otherAssets||[]).map(a=>{const q=assetMarketValue(a),v=q.value===null?null:assetConvert(q.value,q.currency),desc=a.type==='stock'?`${esc(a.symbol||'')} · ${Number(a.quantity)||0} shares`:a.type==='gold'?`${Number(a.quantity)||0} ${esc(a.goldUnit||'gram')} · XAU/USD`: `${esc(a.currency||'')} · ${tr('Giá trị hiện tại')}`;return `<div class="assets-line"><div class="left"><span class="assets-icon">${a.type==='gold'?'◆':a.type==='stock'?'▥':'◈'}</span><div><b>${esc(a.name)}</b><div class="small">${desc}${q.updatedAt?' · '+new Date(q.updatedAt).toLocaleString():q.value===null&&a.type?' · Chưa có giá':' · '+esc(q.currency||'')}</div></div></div><div class="amount">${v===null?'—':assetFmt(v)}<div class="actions"><button type="button" onclick="editOtherAsset(${Number(a.id)})">${tr('Sửa')}</button><button type="button" class="danger" onclick="deleteOtherAsset(${Number(a.id)})">${tr('Xóa')}</button></div></div></div>`}).join('');$('otherAssetManageList').innerHTML='';if(document.activeElement!==$('openingCashAmount'))$('openingCashAmount').value=Number(data.settings.openingCash?.amount)||'';if($('assetsDataNotice'))$('assetsDataNotice').textContent=!cashFlow.complete?tr('Một số giao dịch cũ thiếu tỷ giá lịch sử; dòng tiền và tổng tài sản chưa thể tính chính xác. Hãy bổ sung hoặc kiểm tra dữ liệu giao dịch cũ.'):btcMarketPrice===null?tr('Chưa có giá BTC trực tuyến; tổng tài sản đang chờ dữ liệu giá thị trường.'):'';if(typeof translatePage==='function')translatePage(lang);if(total!==null&&debtOk&&cash!==null&&invest!==null)saveAssetHistorySnapshot(total,cash,invest,debt,total-debt,cur);else renderAssetHistory()}
+function renderTotalAssets(){if(!$('assetsTotal'))return;const cur=data.settings?.currency||'TWD',lang=activePESLang(),tr=k=>translateValue(k,lang);const cashFlow=allTimeCashFlow(),opening=openingCashDisplay(),cash=cashFlow.complete&&opening!==null?opening+cashFlow.total:null;const ledger=btcLedger(),rate=currencyRate(cur),btcValue=btcMarketPrice===null||!(rate>0)?null:ledger.qty*btcMarketPrice*rate,btcPnl=!(rate>0)?null:ledger.realized*rate;let other=0,otherOk=true;for(const a of (data.otherAssets||[])){const q=assetMarketValue(a),v=q.value===null?null:assetConvert(q.value,q.currency);if(v===null)otherOk=false;else other+=v;}const invest=btcValue===null||!otherOk?null:(btcValue+other);const total=cash===null||invest===null?null:cash+invest;let debt=0,debtOk=true;for(const loan of (data.loans||[])){const curLoan=loanCurrency(loan),v=loanToDisplay(loanOutstanding(loan),curLoan,loan.fxToUSD);if(v===null)debtOk=false;else debt+=v;}const fmt=v=>v===null?'—':assetFmt(v);$('assetsCash').textContent=fmt(cash);$('assetsBtc').textContent=fmt(btcValue);$('assetsOther').textContent=fmt(otherOk?other:null);$('assetsInvestments').textContent=fmt(invest);$('assetsTotal').textContent=fmt(total);$('assetsPnl').textContent=btcPnl===null?'—':assetFmt(btcPnl);$('assetsPnl').className=btcPnl===null?'':btcPnl>=0?'income':'expense';$('assetsCashFlow').textContent=cashFlow.complete?assetFmt(cashFlow.total):'—';$('assetsCashFlow').className=cashFlow.total>=0?'income':'expense';$('assetsDebt').textContent=debtOk?assetFmt(debt):'—';$('assetsNetWorth').textContent=total!==null&&debtOk?assetFmt(total-debt):'—';$('assetsNetWorth').className=total!==null&&debtOk&&total-debt>=0?'income':'expense';$('assetsOtherList').innerHTML=(data.otherAssets||[]).map(a=>{const q=assetMarketValue(a),v=q.value===null?null:assetConvert(q.value,q.currency),desc=a.type==='stock'?`${esc(a.symbol||'')} · ${Number(a.quantity)||0} shares`:a.type==='gold'?`${Number(a.quantity)||0} ${esc(a.goldUnit||'gram')} · XAU/USD`: `${esc(a.currency||'')} · ${tr('Giá trị hiện tại')}`;return `<div class="assets-line"><div class="left"><span class="assets-icon">${a.type==='gold'?'◆':a.type==='stock'?'▥':'◈'}</span><div><b>${esc(a.name)}</b><div class="small">${desc}${q.updatedAt?' · '+new Date(q.updatedAt).toLocaleString():q.value===null&&a.type?' · Chưa có giá':' · '+esc(q.currency||'')}</div></div></div><div class="amount">${v===null?'—':assetFmt(v)}<div class="actions"><button type="button" onclick="editOtherAsset(${Number(a.id)})">${tr('Sửa')}</button><button type="button" class="danger" onclick="deleteOtherAsset(${Number(a.id)})">${tr('Xóa')}</button></div></div></div>`}).join('');$('otherAssetManageList').innerHTML='';if(document.activeElement!==$('openingCashAmount'))$('openingCashAmount').value=Number(data.settings.openingCash?.amount)||'';if($('assetsDataNotice'))$('assetsDataNotice').textContent=!cashFlow.complete?tr('Một số giao dịch cũ thiếu tỷ giá lịch sử; dòng tiền và tổng tài sản chưa thể tính chính xác. Hãy bổ sung hoặc kiểm tra dữ liệu giao dịch cũ.'):btcMarketPrice===null?tr('Chưa có giá BTC trực tuyến; tổng tài sản đang chờ dữ liệu giá thị trường.'):'';if(typeof translatePage==='function')translatePage(lang)}
 function saveOpeningCash(){const amount=Number($('openingCashAmount').value)||0,cur=data.settings.currency,fx=currencyRate(cur);if(amount<0)return alert(translateValue('Số dư không hợp lệ.',activePESLang()));if(amount>0&&!(fx>0))return alert(translateValue('Chưa có tỷ giá để lưu số dư theo đơn vị tiền đã chọn.',activePESLang()));data.settings.openingCash={amount,currency:cur,fxToUSD:fx||null};persist();renderTotalAssets()}
 function saveOtherAsset(){const quantity=Number($('otherAssetQuantity').value),goldUnit=$('otherAssetGoldUnit').value;if(!(quantity>0))return alert('Nhập số lượng vàng hợp lệ.');const item={id:otherAssetEditingId||Date.now(),name:'Vàng',type:'gold',quantity,goldUnit};if(otherAssetEditingId){const i=data.otherAssets.findIndex(a=>a.id===otherAssetEditingId);if(i>=0)data.otherAssets[i]={...data.otherAssets[i],...item}}else data.otherAssets.push(item);otherAssetEditingId=null;$('otherAssetQuantity').value='';syncOtherAssetFields();$('otherAssetSaveBtn').textContent=translateValue('Thêm tài sản',activePESLang());$('otherAssetCancelBtn').classList.add('hidden');persist();renderTotalAssets();refreshAssetQuotes(true)}
 function editOtherAsset(id){const a=data.otherAssets.find(x=>x.id===id);if(!a||a.type!=='gold')return;otherAssetEditingId=id;syncOtherAssetFields();$('otherAssetQuantity').value=a.quantity||'';$('otherAssetGoldUnit').value=a.goldUnit||'gram';$('otherAssetSaveBtn').textContent=translateValue('Lưu thay đổi',activePESLang());$('otherAssetCancelBtn').classList.remove('hidden')}
@@ -1414,69 +1376,6 @@ if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js').catch(err => console.warn('Không đăng ký được offline cache:', err));
   });
 }
-
-/* PES Asset History v1 — separate LocalStorage key; does not alter financeBoardV1 */
-const PES_ASSET_HISTORY_KEY='pesAssetHistorySnapshotsV1';
-let assetHistoryPeriod='month';
-function getAssetHistorySnapshots(){try{const a=JSON.parse(localStorage.getItem(PES_ASSET_HISTORY_KEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
-function saveAssetHistorySnapshot(total,cash,invest,debt,netWorth,currency){
- if(![total,cash,invest,debt,netWorth].every(v=>Number.isFinite(Number(v))))return;
- const now=new Date(),date=now.toLocaleDateString('sv-SE',{timeZone:'Asia/Taipei'}),rate=currencyRate(currency);
- if(!(rate>0))return;
- const snap={date,at:now.toISOString(),currency,rateToUSD:rate,totalUSD:Number(total)/rate,cashUSD:Number(cash)/rate,investUSD:Number(invest)/rate,debtUSD:Number(debt)/rate,netWorthUSD:Number(netWorth)/rate};
- const rows=getAssetHistorySnapshots(),idx=rows.findIndex(x=>x.date===date);
- if(idx>=0)rows[idx]=snap;else rows.push(snap);
- rows.sort((a,b)=>a.date.localeCompare(b.date));
- // Retain up to 5 years of daily observations.
- const cutoff=new Date(now);cutoff.setFullYear(cutoff.getFullYear()-5);
- const minDate=cutoff.toLocaleDateString('sv-SE',{timeZone:'Asia/Taipei'});
- const kept=rows.filter(x=>x.date>=minDate);
- try{localStorage.setItem(PES_ASSET_HISTORY_KEY,JSON.stringify(kept))}catch(e){}
- renderAssetHistory();
-}
-function setAssetHistoryPeriod(period){assetHistoryPeriod=['week','month','quarter','year'].includes(period)?period:'month';document.querySelectorAll('[data-ah-period]').forEach(b=>b.classList.toggle('active',b.dataset.ahPeriod===assetHistoryPeriod));renderAssetHistory()}
-function assetHistoryText(key){
- const lang=activePESLang(),dict={
- title:['Lịch sử tổng tài sản','Total Asset History','總資產歷史'],
- subtitle:['Theo dõi biến động tài sản theo thời gian','Track asset changes over time','追蹤資產隨時間的變化'],
- periodLabel:['Giá trị gần nhất','Latest recorded value','最近記錄價值'],
- week:['Tuần','Week','週'],month:['Tháng','Month','月'],quarter:['Quý','Quarter','季'],year:['Năm','Year','年'],
- insufficient:['Chưa đủ dữ liệu để so sánh','Not enough data to compare','資料不足，無法比較'],
- increase:['Tăng','Increase','增加'],decrease:['Giảm','Decrease','減少'],same:['Không thay đổi','No change','沒有變化'],
- note:['PES lưu một ảnh chụp tài sản mỗi ngày trên thiết bị này. Dữ liệu lịch sử bắt đầu từ ngày bật tính năng.','PES stores one daily asset snapshot on this device. History starts from the date this feature is enabled.','PES 每天在此裝置儲存一次資產快照。歷史資料從啟用此功能當天開始。'],
- noData:['Lịch sử sẽ được ghi nhận từ hôm nay.','History recording starts today.','歷史紀錄將從今天開始。']
- };
- const i=lang==='en'?1:lang==='zh-TW'?2:0;return (dict[key]||[])[i]||key;
-}
-function renderAssetHistory(){
- const host=$('assetHistoryChart');if(!host)return;
- const rows=getAssetHistorySnapshots(),rate=currencyRate(data.settings?.currency||'TWD'),cur=data.settings?.currency||'TWD';
- const periods={week:7,month:30,quarter:90,year:365},days=periods[assetHistoryPeriod]||30;
- const now=new Date(),today=now.toLocaleDateString('sv-SE',{timeZone:'Asia/Taipei'}),cut=new Date(now);cut.setDate(cut.getDate()-days+1);
- const cutoff=cut.toLocaleDateString('sv-SE',{timeZone:'Asia/Taipei'});
- let selected=rows.filter(x=>x.date>=cutoff&&x.date<=today);
- // Quarter/year views are compressed to weekly/monthly checkpoints for readability.
- if(assetHistoryPeriod==='quarter'||assetHistoryPeriod==='year'){
-  const map=new Map();
-  selected.forEach(x=>{const d=new Date(x.date+'T12:00:00');const key=assetHistoryPeriod==='quarter'?`${d.getFullYear()}-W${Math.ceil((Math.floor((d-new Date(d.getFullYear(),0,1))/86400000)+new Date(d.getFullYear(),0,1).getDay()+1)/7)}`:`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;map.set(key,x)});
-  selected=[...map.values()];
- }
- selected.sort((a,b)=>a.date.localeCompare(b.date));
- const fmt=v=>Number(v).toLocaleString('en-US',{maximumFractionDigits:cur==='USD'?2:0})+' '+cur;
- const convert=x=>Number(x.totalUSD)*rate;
- const latest=selected[selected.length-1],previous=selected.length>1?selected[selected.length-2]:null;
- $('assetHistoryCurrent').textContent=latest?fmt(convert(latest)):'—';
- if(latest&&previous){const diff=convert(latest)-convert(previous),pct=convert(previous)!==0?diff/convert(previous)*100:0;const sign=diff>0?'+':'';$('assetHistoryChange').textContent=(diff>0?assetHistoryText('increase'):diff<0?assetHistoryText('decrease'):assetHistoryText('same'))+`: ${sign}${fmt(Math.abs(diff))} (${sign}${pct.toFixed(2)}%)`; $('assetHistoryChange').style.color=diff>0?'var(--green)':diff<0?'var(--red)':'var(--muted)';}
- else{$('assetHistoryChange').textContent=assetHistoryText('insufficient');$('assetHistoryChange').style.color='var(--muted)'}
- if(!selected.length){host.innerHTML=`<div class="asset-history-empty">${assetHistoryText('noData')}</div>`}
- else{const vals=selected.map(convert),max=Math.max(...vals,1),min=Math.min(...vals,0),range=Math.max(1,max-min);host.innerHTML=selected.map((x,i)=>{const h=Math.max(4,(vals[i]-min)/range*100);const d=new Date(x.date+'T12:00:00');const label=assetHistoryPeriod==='year'?String(d.getMonth()+1)+'月':assetHistoryPeriod==='quarter'?`${d.getDate()}/${d.getMonth()+1}`:String(d.getDate())+'/'+String(d.getMonth()+1);return `<div class="asset-history-point" title="${x.date}: ${fmt(vals[i])}"><div class="asset-history-barbox"><i class="asset-history-bar" style="height:${h}%"></i></div><span>${label}</span></div>`}).join('')}
- const notes={week:'7 ngày gần nhất',month:'30 ngày gần nhất',quarter:'90 ngày gần nhất · hiển thị theo tuần',year:'365 ngày gần nhất · hiển thị theo tháng'};
- const note=assetHistoryText('note')+' '+(activePESLang()==='en'?({week:'Last 7 days',month:'Last 30 days',quarter:'Last 90 days · weekly points',year:'Last 365 days · monthly points'}[assetHistoryPeriod]):activePESLang()==='zh-TW'?({week:'最近 7 天',month:'最近 30 天',quarter:'最近 90 天 · 每週顯示',year:'最近 365 天 · 每月顯示'}[assetHistoryPeriod]):notes[assetHistoryPeriod]);
- $('assetHistoryNote').textContent=note;
- document.querySelectorAll('[data-ah]').forEach(el=>{const k=el.dataset.ah;if(k==='periodLabel')el.textContent=assetHistoryText(k);else el.textContent=assetHistoryText(k)});
- document.querySelectorAll('[data-ah-period]').forEach(b=>{const k=b.dataset.ahPeriod;b.textContent=assetHistoryText(k)});
-}
-
 </script>
 <script>
 // PES gold-only automatic spot quote; source cache refreshes about every 60 seconds.
