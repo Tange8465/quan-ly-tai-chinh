@@ -598,11 +598,10 @@ main>section details.compact-expense-details.card{
 <input id="openingCashAmount" inputmode="decimal" min="0" placeholder="0" step="any" type="number"/>
 <button class="primary" data-i18n="Lưu số dư ban đầu" onclick="saveOpeningCash()" style="width:100%;margin-top:8px" type="button">Lưu số dư ban đầu</button>
 <div class="divider"></div>
-<div class="small" style="margin:8px 0">Quản lý vàng · Giá XAU/USD tự động cập nhật trực tuyến</div>
 <label data-i18n="Tên tài sản">Tên tài sản</label><input id="otherAssetName" value="Vàng" readonly/>
 <label>Số lượng vàng</label><input id="otherAssetQuantity" type="number" min="0" step="any" placeholder="Nhập số lượng vàng"/>
 <label>Đơn vị vàng</label><select id="otherAssetGoldUnit"><option value="gram">Gram (g)</option><option value="tael">Lượng (37,5 g)</option><option value="chi">Chỉ (3,75 g)</option><option value="oz">Troy ounce (oz)</option></select>
-<div class="small" id="goldQuoteStatus" style="margin:8px 0">Giá vàng sẽ tự động cập nhật khi có kết nối Internet.</div>
+<div class="small" id="goldQuoteStatus" style="margin:8px 0">Dữ liệu cập nhật lúc — (giờ Đài Loan).</div>
 <div class="row" style="margin-top:8px"><button class="primary" data-i18n="Thêm tài sản" id="otherAssetSaveBtn" onclick="saveOtherAsset()" type="button">Thêm tài sản</button><button class="ghost hidden" data-i18n="Hủy" id="otherAssetCancelBtn" onclick="cancelOtherAssetEdit()" type="button">Hủy</button></div>
 <div id="otherAssetManageList"></div>
 </details>
@@ -727,6 +726,15 @@ if(!["USD","TWD","VND"].includes(data.settings.currency))data.settings.currency=
 // PES Data Model 1.0: giữ nguyên đơn vị tiền gốc của từng giao dịch.
 if(!data.settings.baseCurrency)data.settings.baseCurrency=data.settings.currency;
 if(!data.meta||typeof data.meta!=="object")data.meta={};
+// One-time reset: start with empty income/expense category lists so users define their own.
+// Preserve allocation groups, transaction history, budgets, and all other stored data.
+if(!data.meta.userCategoryListsResetV1){
+ if(!Array.isArray(data.incomes))data.incomes=[];else data.incomes=[];
+ if(!data.cats||typeof data.cats!=="object")data.cats={};
+ Object.keys(data.cats).forEach(group=>{data.cats[group]=[];});
+ if(Array.isArray(data.groups))data.groups.forEach(group=>{data.cats[group]=[];});
+ data.meta.userCategoryListsResetV1=true;
+}
 const PES_SCHEMA_VERSION=1;
 const legacyCurrency=data.settings.baseCurrency;
 if(!Array.isArray(data.tx))data.tx=[];
@@ -767,9 +775,7 @@ function syncBtcExpenseTransactions(){
  data.tx=data.tx.filter(t=>!t.btcTradeId);
  const expenseGroup=data.groups.includes('Đầu tư')?'Đầu tư':(data.groups[0]||'Sinh hoạt');
  if(!data.cats[expenseGroup])data.cats[expenseGroup]=[];
- if(!data.cats[expenseGroup].includes('Crypto'))data.cats[expenseGroup].unshift('Crypto');
  if(!Array.isArray(data.incomes))data.incomes=[];
- if(!data.incomes.includes('Crypto'))data.incomes.push('Crypto');
  for(const trade of (data.btcTrades||[])){
   const amount=Number(trade.amount),tradeUsdPerUnit=Number(trade.fx);
   if(!(amount>0)||!(tradeUsdPerUnit>0)||!Number.isFinite(amount)||!Number.isFinite(tradeUsdPerUnit))continue;
@@ -787,7 +793,7 @@ function syncCategories(kind='expense'){
  const isIncome=kind==='income';
  const cats=isIncome?data.incomes:(data.cats[$('expenseEntryGroup').value||selected]||[]);
  const lang=activePESLang(),target=$(isIncome?'incomeEntryCategory':'expenseEntryCategory');
- if(target)target.innerHTML=cats.map(c=>`<option value="${esc(c)}">${esc(translateValue(c,lang))}</option>`).join('');
+ if(target)target.innerHTML=(cats.length?cats.map(c=>`<option value="${esc(c)}">${esc(translateValue(c,lang))}</option>`).join(''):`<option value="">Chưa có danh mục</option>`);
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function addTransaction(kind='expense'){
@@ -828,15 +834,15 @@ function ensureAllocationData(){
  if(!data.cats||typeof data.cats!=="object")data.cats={};
  if(!data.alloc||typeof data.alloc!=="object")data.alloc={};
  if(!data.limits||typeof data.limits!=="object")data.limits={};
- data.groups.forEach(g=>{if(!Array.isArray(data.cats[g]))data.cats[g]=["Khác"];if(!Number.isFinite(Number(data.alloc[g])))data.alloc[g]=0;});
- if(!data.groups.length){data.groups=["Sinh hoạt"];data.cats["Sinh hoạt"]=["Khác"];data.alloc["Sinh hoạt"]=100;selected="Sinh hoạt";}
+ data.groups.forEach(g=>{if(!Array.isArray(data.cats[g]))data.cats[g]=[];if(!Number.isFinite(Number(data.alloc[g])))data.alloc[g]=0;});
+ if(!data.groups.length){data.groups=["Sinh hoạt"];data.cats["Sinh hoạt"]=[];data.alloc["Sinh hoạt"]=100;selected="Sinh hoạt";}
  if(!data.groups.includes(selected))selected=data.groups[0];
 }
 function addAllocationGroup(){
  const input=$("newAllocationGroup"),name=(input.value||"").trim();
  if(!name)return alert("Vui lòng nhập tên nhóm.");
  if(data.groups.some(g=>g.toLocaleLowerCase()===name.toLocaleLowerCase()))return alert("Tên nhóm đã tồn tại.");
- data.groups.push(name);data.cats[name]=["Khác"];data.alloc[name]=0;input.value="";persist();render();
+ data.groups.push(name);data.cats[name]=[];data.alloc[name]=0;input.value="";persist();render();
 }
 function renameAllocationGroup(index){
  const old=data.groups[index];if(!old)return;
@@ -844,7 +850,7 @@ function renameAllocationGroup(index){
  const name=answer.trim();if(!name)return alert("Tên nhóm không được để trống.");
  if(name===old)return;
  if(data.groups.some((g,i)=>i!==index&&g.toLocaleLowerCase()===name.toLocaleLowerCase()))return alert("Tên nhóm đã tồn tại.");
- data.groups[index]=name;data.cats[name]=data.cats[old]||["Khác"];delete data.cats[old];
+ data.groups[index]=name;data.cats[name]=data.cats[old]||[];delete data.cats[old];
  data.alloc[name]=Number(data.alloc[old])||0;delete data.alloc[old];
  data.tx.forEach(t=>{if(t.type==="expense"&&t.group===old)t.group=name;});
  Object.keys(data.limits).forEach(k=>{if(k.endsWith("-"+old)){const nk=k.slice(0,-old.length)+name;data.limits[nk]=data.limits[k];delete data.limits[k];}});
@@ -894,7 +900,8 @@ function saveOtherAsset(){const quantity=Number($('otherAssetQuantity').value),g
 function editOtherAsset(id){const a=data.otherAssets.find(x=>x.id===id);if(!a||a.type!=='gold')return;otherAssetEditingId=id;$('otherAssetName').value='Vàng';$('otherAssetQuantity').value=a.quantity||'';$('otherAssetGoldUnit').value=a.goldUnit||'gram';$('otherAssetSaveBtn').textContent=translateValue('Lưu thay đổi',activePESLang());$('otherAssetCancelBtn').classList.remove('hidden')}
 function cancelOtherAssetEdit(){otherAssetEditingId=null;$('otherAssetQuantity').value='';$('otherAssetName').value='Vàng';$('otherAssetSaveBtn').textContent=translateValue('Thêm tài sản',activePESLang());$('otherAssetCancelBtn').classList.add('hidden')}
 function deleteOtherAsset(id){if(!confirm(translateValue('Xóa tài sản này?',activePESLang())))return;data.otherAssets=data.otherAssets.filter(a=>a.id!==id);const c=getAssetQuoteCache();delete c[String(id)];setAssetQuoteCache(c);if(otherAssetEditingId===id)cancelOtherAssetEdit();persist();renderTotalAssets()}
-async function refreshAssetQuotes(force=false){const gold=(data.otherAssets||[]).filter(a=>a.type==='gold');if(!gold.length){renderTotalAssets();return}const cache=getAssetQuoteCache(),now=Date.now(),old=cache['XAU_SPOT'];if(!force&&old&&Number(old.fetchedAt)>0&&now-old.fetchedAt<5*60*1000){renderTotalAssets();return}const status=$('goldQuoteStatus');if(status)status.textContent='Đang cập nhật giá vàng…';try{const res=await fetch('https://xaus.com/api/v1/spot?compact=1',{headers:{'Accept':'application/json'}});if(!res.ok)throw Error('HTTP '+res.status);const j=await res.json(),price=Number(j.spot_usd_oz),state=j.data_state?.status;if(!(price>0)||!['fresh','stale'].includes(state))throw Error(j.error||'Nguồn giá chưa có dữ liệu hợp lệ');const quote={price,currency:'USD',updatedAt:j.price_as_of||j.data_state?.as_of||j.updated_at||new Date().toISOString(),fetchedAt:now,source:'XAUS XAU/USD',state};cache['XAU_SPOT']=quote;for(const a of gold)cache[String(a.id)]=quote;setAssetQuoteCache(cache);if(status)status.textContent=(state==='fresh'?'Giá vàng quốc tế đã cập nhật · ':'Giá nguồn đang dùng dữ liệu cũ · ')+new Date(quote.updatedAt).toLocaleString()+' · USD/oz';}catch(e){if(status)status.textContent='Không lấy được giá vàng trực tuyến. Sẽ thử lại tự động. '+String(e.message||e);console.warn('PES gold quote',e)}renderTotalAssets()}
+function goldQuoteTimestampText(iso){const el=$('goldQuoteStatus');if(!el)return;const lang=activePESLang(),d=iso?new Date(iso):null;const valid=d&&Number.isFinite(d.getTime());const formatted=valid?d.toLocaleString(lang==='zh-TW'?'zh-TW':lang==='en'?'en-US':'vi-VN',{timeZone:'Asia/Taipei'}):'—';el.textContent=lang==='en'?`Data updated at ${formatted} (Taiwan time).`:lang==='zh-TW'?`資料更新時間：${formatted}（台灣時間）。`:`Dữ liệu cập nhật lúc ${formatted} (giờ Đài Loan).`}
+async function refreshAssetQuotes(force=false){const gold=(data.otherAssets||[]).filter(a=>a.type==='gold');const cache=getAssetQuoteCache(),now=Date.now(),old=cache['XAU_SPOT'];if(!gold.length){goldQuoteTimestampText(old?.updatedAt);renderTotalAssets();return}if(!force&&old&&Number(old.fetchedAt)>0&&now-old.fetchedAt<5*60*1000){goldQuoteTimestampText(old.updatedAt);renderTotalAssets();return}try{const res=await fetch('https://xaus.com/api/v1/spot?compact=1',{headers:{'Accept':'application/json'}});if(!res.ok)throw Error('HTTP '+res.status);const j=await res.json(),price=Number(j.spot_usd_oz),state=j.data_state?.status;if(!(price>0)||!['fresh','stale'].includes(state))throw Error(j.error||'Nguồn giá chưa có dữ liệu hợp lệ');const quote={price,currency:'USD',updatedAt:j.price_as_of||j.data_state?.as_of||j.updated_at||new Date().toISOString(),fetchedAt:now,source:'XAUS XAU/USD',state};cache['XAU_SPOT']=quote;for(const a of gold)cache[String(a.id)]=quote;setAssetQuoteCache(cache);goldQuoteTimestampText(quote.updatedAt);}catch(e){goldQuoteTimestampText(old?.updatedAt);console.warn('PES gold quote',e)}renderTotalAssets()}
 
 
 
